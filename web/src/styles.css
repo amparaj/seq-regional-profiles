@@ -339,7 +339,7 @@ button.cmp-pill:hover { background: color-mix(in srgb, var(--cmp) 8%, transparen
 .map-legend .mk.cmp::after { border: 3px solid var(--cmp); background: var(--surface); box-sizing: border-box; }
 .map-legend .who { display: flex; gap: 12px; margin-top: 6px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
 .map-legend { max-height: calc(100% - 24px); overflow: auto; }
-.map-legend .lg-sec + .lg-sec, .map-legend .who + .lg-sec { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border); }
+.map-legend .lg-sec + .lg-sec, .map-legend .who + .lg-sec, .map-legend .fade + .lg-sec { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border); }
 .biv { display: grid; grid-template-columns: 46px 124px; column-gap: 6px; }
 .biv-ylab, .biv-xlab { grid-column: 1 / -1; font-size: 12px; color: var(--muted); max-width: 240px; }
 .biv-ylab { margin-bottom: 5px; }
@@ -355,10 +355,13 @@ button.cmp-pill:hover { background: color-mix(in srgb, var(--cmp) 8%, transparen
 .mk2.cmp { border: 3px solid var(--cmp); background: var(--surface); }
 .mk2.sel.pair { transform: translate(-95%, -50%); }
 .mk2.cmp.pair { transform: translate(-5%, -50%); }
-.grow-key { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; color: var(--text); }
-.grow-key svg { display: block; overflow: visible; }
-.grow-shades { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--muted); }
-.grow-shades i, .ctr-key i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -2px; }
+.grow-key { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--text); max-width: 250px; }
+.grow-key small { color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+.grow-key .gdot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #23151a; margin: 0 8px 1px 3px; vertical-align: middle; box-shadow: 0 0 0 1px #ffffff; }
+.map-legend .fade { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.map-legend .fade input { width: 100%; min-width: 90px; accent-color: var(--accent); margin: 0; }
+.map-legend .fade b { color: var(--text); font-weight: 700; min-width: 3.2ch; text-align: right; }
+.ctr-key i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -2px; }
 .ctr-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
 .ctr-key i { width: 10px; height: 10px; border-radius: 1px; transform: rotate(45deg); margin: 0 8px 0 2px; }
 .ctr-key .c-pri { background: #23151a; box-shadow: 0 0 0 1.5px #ffffff; }

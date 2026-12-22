@@ -159,9 +159,13 @@ paying over 30% of income). ABS publishes rent stress through TableBuilder only,
   of nine colours. Redder means higher on the first indicator, bluer higher on the second, and dark means high on
   both. Each uses the year picked, or its latest earlier year if it has no figure for that year. With 12
   councils some cells hold only one area, so patterns show best at SA2 or suburb level.
-- **Projected growth**: QGSO's medium series, from the 2021 base to the year picked, for sub-regions, councils
-  and SA2s (QGSO doesn't project suburbs). A circle's area is the number of extra people, and its shade is the
-  growth rate, in thirds over the areas shown. An empty ring marks a fall.
+- **Projected growth**: QGSO's medium series by SA2, from the 2021 base to the year picked, as dots: one for
+  every 250 extra residents. Each SA2's dots are scattered at random within the part of it that is in the
+  ShapingSEQ 2023 Urban Footprint, where the plan puts new housing (12 SA2s with almost no footprint use their
+  whole area). So the dots show roughly where growth is planned, but a single dot is not a site. SA2s projected
+  to shrink have no dots. The dots always come from SA2s, at every area level; the hover box gives each area's
+  own projected change (`pipeline/growth.py` places them, with a fixed seed).
+- **Transparency**: a slider in the legend fades the area colours so the basemap shows through.
 - **ShapingSEQ centres**: the regional activity centres above. Capital city and principal centres are filled
   diamonds, major centres are open diamonds, and rural centres are drawn a size smaller.
 

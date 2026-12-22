@@ -1,15 +1,16 @@
 // The map: any indicator, or two at once, by sub-region, council, SA2 or suburb. One indicator is shaded yellow to green in five
 // equal groups. Two are each split into thirds and crossed into a 3×3 grid: maroon rises with the first, teal with the second.
-// Two overlays can go on top: QGSO projected growth as circles (size: extra people; shade: growth rate) and the ShapingSEQ 2023
-// regional activity centres. The selected area is outlined in maroon, the compared one in dashed teal, and the legend marks where
+// Two overlays can go on top: QGSO projected growth as dots (one per 250 extra residents, scattered within each SA2's part of the
+// ShapingSEQ Urban Footprint, so they sit where the growth is planned) and the ShapingSEQ 2023 regional activity centres.
+// A transparency slider fades the area colours. The selected area is outlined in maroon, the compared one in dashed teal, and the legend marks where
 // both sit. Hover for the value; click to choose an area, Shift-click to compare with it. Loaded lazily (MapLibre is big).
 
 import maplibregl, { type ExpressionSpecification, type GeoJSONSource, type MapMouseEvent } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { color } from "../colors";
-import { covers, geoUrl, TYPE_LABEL, type Indicator } from "../data";
-import { compact, fmtInd, tick } from "../format";
+import { covers, geoFileUrl, geoUrl, TYPE_LABEL, type Indicator } from "../data";
+import { fmtInd, tick } from "../format";
 import { loadGeo, type FC } from "../geo";
 import { useApp, yearFor } from "../state";
 import { useTheme } from "../theme";
@@ -28,7 +29,7 @@ const BIV = [["#e8e8e8", "#e4acac", "#c85a5a"], ["#b0d5df", "#ad9ea5", "#985356"
 const INK = "#23151a";                       // overlay marks: dark on the light fills in both themes
 const GROW_BASE = 2021;                      // QGSO's base year
 const GROW_YEARS = [2031, 2036, 2041, 2046];
-const GROW_SHADE = [0.28, 0.55, 0.85];       // fill opacity for the lower, middle and upper third of growth rates
+const FILL_OPACITY = 0.82;
 const TIER: Record<string, string> = {
   capital: "Capital city centre", principal: "Principal regional activity centre", major: "Major regional activity centre",
   rural_principal: "Principal rural activity centre", rural_major: "Major rural activity centre",
@@ -51,10 +52,7 @@ function diamond(fill: string, stroke: string): ImageData {
   g.fillStyle = fill; g.fill(); g.lineWidth = 3.5; g.strokeStyle = stroke; g.lineJoin = "round"; g.stroke();
   return g.getImageData(0, 0, n, n);
 }
-function nice(v: number): number {
-  const p = 10 ** Math.floor(Math.log10(v));
-  return [5, 2, 1].map((m) => m * p).find((x) => x <= v) ?? p;
-}
+interface Dots { dot: number; base: number; sa2: Record<string, number[]> }
 
 interface Tip { x: number; y: number; id: string | null; centre: { name: string; tier: string } | null }
 
@@ -69,7 +67,7 @@ export default function MapTab() {
   const y2 = ind2 ? yearFor(ind2.years.filter((x) => x <= 2025), y) : y;
   const growParam = Number(params.get("grow"));
   const growYear = GROW_YEARS.includes(growParam) ? growParam : null;
-  const growOn = growYear !== null && level !== "sal";
+  const growOn = growYear !== null;
   const centresOn = params.get("centres") === "1";
 
   const box = useRef<HTMLDivElement>(null);
@@ -77,6 +75,8 @@ export default function MapTab() {
   const [ready, setReady] = useState(0);
   const [geo, setGeo] = useState<FC | null>(null);
   const [centres, setCentres] = useState<object | null>(null);
+  const [dots, setDots] = useState<Dots | null>(null);
+  const [fade, setFade] = useState(0);   // transparency of the area colours, 0-100
   const [tip, setTip] = useState<Tip | null>(null);
 
   useEffect(() => {
@@ -89,6 +89,9 @@ export default function MapTab() {
   }, [level]);
 
   useEffect(() => setTip(null), [level]);
+  useEffect(() => {
+    if (growOn && !dots) fetch(geoFileUrl("growth_dots.json")).then((r) => r.json()).then(setDots);
+  }, [growOn, dots]);
   useEffect(() => {
     if (centresOn && !centres) fetch(geoUrl("centres")).then((r) => r.json()).then(setCentres);
   }, [centresOn, centres]);
@@ -107,19 +110,19 @@ export default function MapTab() {
       m.addSource("growth", { type: "geojson", data: empty });
       m.addSource("centres", { type: "geojson", data: empty });
       const firstSymbol = m.getStyle().layers.find((l) => l.type === "symbol")?.id;
-      m.addLayer({ id: "fill", type: "fill", source: "areas", paint: { "fill-color": ["get", "c"], "fill-opacity": 0.82 } }, firstSymbol);
+      m.addLayer({ id: "fill", type: "fill", source: "areas", paint: { "fill-color": ["get", "c"], "fill-opacity": FILL_OPACITY } }, firstSymbol);
       m.addLayer({ id: "edge", type: "line", source: "areas", paint: { "line-color": dark ? "#1d1215" : "#ffffff", "line-width": 0.5, "line-opacity": 0.8 } }, firstSymbol);
       m.addLayer({ id: "region-edge", type: "line", source: "region", paint: { "line-color": color.text, "line-width": 1.2, "line-opacity": 0.6 } });
       m.addLayer({ id: "hover", type: "line", source: "areas", paint: { "line-color": color.text, "line-width": 1.6 }, filter: ["==", ["get", "id"], ""] });
       m.addLayer({ id: "cmp", type: "line", source: "pick", paint: { "line-color": color.cmp, "line-width": 3, "line-dasharray": [2, 1.2] }, filter: ["==", ["get", "role"], "cmp"] });
       m.addLayer({ id: "sel-halo", type: "line", source: "pick", paint: { "line-color": dark ? "#1d1215" : "#ffffff", "line-width": 6 }, filter: ["==", ["get", "role"], "sel"] });
       m.addLayer({ id: "sel", type: "line", source: "pick", paint: { "line-color": color.sel, "line-width": 3.2 }, filter: ["==", ["get", "role"], "sel"] });
-      // projected growth: biggest circles drawn first so the small ones stay on top; a decline is an empty ring
-      m.addLayer({ id: "grow", type: "circle", source: "growth", layout: { "circle-sort-key": ["-", 0, ["get", "r"]] }, paint: {
-        "circle-radius": ["get", "r"], "circle-color": INK, "circle-opacity": ["get", "op"],
-        "circle-stroke-color": ["case", ["get", "neg"], INK, "#ffffff"], "circle-stroke-width": 1.2,
+      // projected growth: small dots that grow a little as you zoom in, with a white rim once they spread apart
+      m.addLayer({ id: "grow", type: "circle", source: "growth", paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 1.3, 10, 2.2, 13, 3.4], "circle-color": INK, "circle-opacity": 0.78,
+        "circle-stroke-color": "#ffffff", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 8, 0, 11, 0.6],
       } });
-      // ShapingSEQ centres as diamonds, so they never read as growth circles: filled for the capital city and principal centres,
+      // ShapingSEQ centres as diamonds, so they never read as growth dots: filled for the capital city and principal centres,
       // open for major ones, rural centres a size smaller
       const filled: ExpressionSpecification = ["in", ["get", "tier"], ["literal", ["capital", "principal", "rural_principal"]]];
       m.addImage("ctr-filled", diamond(INK, "#ffffff"), { pixelRatio: 2 });
@@ -192,28 +195,29 @@ export default function MapTab() {
     loadGeo("custom").then((c) => (m.getSource("region") as GeoJSONSource | undefined)?.setData({ type: "FeatureCollection", features: c.features.filter((f) => f.properties.id === site.regionId) } as never));
   }, [ready, geo, values, values2, cuts, cuts2, ind2, ramp, site]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  // projected growth for the areas shown: extra people (circle area) and the growth rate (shade, in thirds)
-  const rMax = level === "sa2" ? 16 : 30;
-  const growth = useMemo(() => {
-    if (!growOn) return null;
-    const rows = ids.flatMap((id) => {
-      const a = site.area.get(id), b = site.value("proj_pop", id, GROW_BASE), e = site.value("proj_pop", id, growYear!);
-      return a && b !== null && e !== null && b > 0 ? [{ id, lon: a.lon, lat: a.lat, g: e - b, rate: (e - b) / b }] : [];
-    });
-    if (!rows.length) return null;
-    const gMax = Math.max(...rows.map((r) => Math.abs(r.g))) || 1;
-    return { rows, gMax, rateCuts: breaks(rows.map((r) => r.rate), 3), byId: new Map(rows.map((r) => [r.id, r])) };
-  }, [growOn, ids, site, growYear]);
-  const radius = (g: number) => (growth ? Math.max(2, rMax * Math.sqrt(Math.abs(g) / growth.gMax)) : 0);
+  // projected growth: for each SA2, the first (gain / dot) of its pre-placed dots
+  const growDots = useMemo(() => {
+    if (!growOn || !dots) return null;
+    const pts: [number, number][] = [];
+    for (const [id, xy] of Object.entries(dots.sa2)) {
+      const b = site.value("proj_pop", id, dots.base), e = site.value("proj_pop", id, growYear!);
+      const n = b !== null && e !== null ? Math.min(xy.length / 2, Math.floor((e - b) / dots.dot)) : 0;
+      for (let k = 0; k < n; k++) pts.push([xy[2 * k], xy[2 * k + 1]]);
+    }
+    return pts;
+  }, [growOn, dots, site, growYear]);
 
   useEffect(() => {
     const m = map.current;
     if (!m || !ready) return;
-    (m.getSource("growth") as GeoJSONSource).setData({ type: "FeatureCollection", features: (growth?.rows ?? []).map((r) => ({
-      type: "Feature", geometry: { type: "Point", coordinates: [r.lon, r.lat] },
-      properties: { r: radius(r.g), neg: r.g < 0, op: r.g < 0 ? 0 : GROW_SHADE[classOf(r.rate, growth!.rateCuts, 1)] },
-    })) } as never);
-  }, [ready, growth]);   // eslint-disable-line react-hooks/exhaustive-deps
+    (m.getSource("growth") as GeoJSONSource).setData({ type: "FeatureCollection", features: (growDots ?? []).map((c) => (
+      { type: "Feature", geometry: { type: "Point", coordinates: c }, properties: {} })) } as never);
+  }, [ready, growDots]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (m && ready) m.setPaintProperty("fill", "fill-opacity", FILL_OPACITY * (1 - fade / 100));
+  }, [ready, fade]);
 
   useEffect(() => {
     const m = map.current;
@@ -251,10 +255,13 @@ export default function MapTab() {
   const selV2 = ind2 ? site.value(ind2.id, area.id, y2) : null, cmpV2 = ind2 && cmp ? site.value(ind2.id, cmp.id, y2) : null;
   const selCell = ind2 ? cell(selV, selV2) : null, cmpCell = ind2 && cmp ? cell(cmpV, cmpV2) : null;
   const tipArea = tip?.id ? site.area.get(tip.id) : undefined;
-  const tipGrow = tip?.id ? growth?.byId.get(tip.id) : undefined;
+  const tipGrow = (() => {
+    if (!growOn || !tip?.id) return null;
+    const b = site.value("proj_pop", tip.id, GROW_BASE), e = site.value("proj_pop", tip.id, growYear!);
+    return b !== null && e !== null && b > 0 ? { g: e - b, rate: (e - b) / b } : null;
+  })();
   const lvlName = LEVELS.find((l) => l.value === level)?.label.toLowerCase();
   const bivReady = ind2 && cuts.length > 0 && cuts2.length > 0;
-  const sizeKey = growth ? [nice(growth.gMax), nice(growth.gMax) / 4] : [];
   const who = (v: number | null, v2: number | null) => (ind2 ? `${fmtInd(ind, v)} and ${fmtInd(ind2, v2)}` : fmtInd(ind, v));
 
   return (
@@ -275,7 +282,7 @@ export default function MapTab() {
           {ind.years.length > 4 && (
             <label>Year<select value={y} onChange={(e) => go({ set: { y: e.target.value } })}>{[...ind.years].filter((v) => v <= 2025).reverse().map((v) => <option key={v} value={v}>{v}</option>)}</select></label>
           )}
-          <button className="tgl" aria-pressed={growOn} disabled={level === "sal"} title={level === "sal" ? "QGSO projects SA2s and larger areas, not suburbs" : undefined}
+          <button className="tgl" aria-pressed={growOn}
             onClick={() => go({ set: { grow: growOn ? null : String(growYear ?? 2046) } })}>
             <span className="tgl-sw" aria-hidden="true" />Projected growth
           </button>
@@ -286,7 +293,7 @@ export default function MapTab() {
         </div>
         <div className="map-wrap">
           <div ref={box} className="map" role="region" aria-label={`Map of ${ind.label}, ${y}${ind2 ? ` and ${ind2.label}, ${y2}` : ""}`} />
-          {(cuts.length > 0 || growth || centresOn) && (
+          {(cuts.length > 0 || growOn || centresOn) && (
             <div className="map-legend">
               {!ind2 && cuts.length > 0 && (
                 <div className="lg-sec">
@@ -324,31 +331,19 @@ export default function MapTab() {
                   {cmp && <span><i className="dot cmp" /> {cmp.name} {who(cmpV, cmpV2)}</span>}
                 </div>
               )}
-              {growth && (
+              {cuts.length > 0 && (
+                <label className="fade">
+                  <span>Transparency</span>
+                  <input type="range" min={0} max={100} step={5} value={fade} onChange={(e) => setFade(Number(e.target.value))} aria-valuetext={`${fade}%`} />
+                  <b>{fade}%</b>
+                </label>
+              )}
+              {growOn && (
                 <div className="lg-sec">
                   <div className="ttl">Projected growth, {GROW_BASE}–{growYear}</div>
                   <div className="grow-key">
-                    <svg width={radius(sizeKey[0]) * 2 + 92} height={radius(sizeKey[0]) * 2 + 2} aria-hidden="true">
-                      {sizeKey.map((g) => {
-                        const r = radius(g), R = radius(sizeKey[0]);
-                        return (
-                          <g key={g}>
-                            <circle cx={R + 1} cy={2 * R + 1 - r} r={r} fill="none" stroke="currentColor" strokeWidth={1} />
-                            <line x1={R + 1} x2={2 * R + 8} y1={2 * R + 1 - 2 * r} y2={2 * R + 1 - 2 * r} stroke="currentColor" strokeWidth={0.6} strokeDasharray="2 2" />
-                            <text x={2 * R + 11} y={2 * R + 5 - 2 * r} fontSize={11} fill="currentColor">+{compact.format(g)} people</text>
-                          </g>
-                        );
-                      })}
-                    </svg>
-                    {growth.rateCuts.length === 2 && (
-                      <div className="grow-shades">
-                        {GROW_SHADE.map((op, i) => (
-                          <span key={op}><i style={{ background: `linear-gradient(rgb(35 21 26 / ${op}), rgb(35 21 26 / ${op})), #ece6e8` }} />
-                            {i === 0 ? `up to ${pct(growth.rateCuts[0])}` : i === 1 ? `${pct(growth.rateCuts[0])} to ${pct(growth.rateCuts[1])}` : `over ${pct(growth.rateCuts[1])}`}
-                          </span>
-                        ))}
-                      </div>
-                    )}
+                    <span><i className="gdot" />1 dot = {dots?.dot ?? 250} new residents</span>
+                    <small>Placed at random within each SA2's ShapingSEQ Urban Footprint</small>
                   </div>
                 </div>
               )}
@@ -383,7 +378,7 @@ export default function MapTab() {
             ? `Each indicator is split into thirds over the areas shown and the two are crossed: redder means a higher ${ind.label.toLowerCase()}, bluer a higher ${ind2.label.toLowerCase()}, and dark where both are high. `
             : "Colours split the areas shown into five equal-sized groups. "}
           {ind.note ?? ""}{ind2?.note ? ` ${ind2.note}` : ""}
-          {growth && ` Circles: QGSO 2025 medium-series projections, ${GROW_BASE} to ${growYear}. A circle's area is the extra people; its shade is the growth rate, in thirds; an empty ring is a fall.`}
+          {growOn && ` Dots: QGSO 2025 medium-series projections, ${GROW_BASE} to ${growYear}, by SA2. Each dot is ${dots?.dot ?? 250} extra residents, placed at random within the part of its SA2 that is in the ShapingSEQ 2023 Urban Footprint (or anywhere in the SA2 if almost none of it is), so a dot shows the SA2's growth, not a site. SA2s projected to shrink have no dots.`}
           {centresOn && " Centres: ShapingSEQ 2023 Table 7, each placed at its core (a station, town centre or main shopping centre), as the plan has yet to draw their boundaries."}
           {" "}Basemap © OpenFreeMap, OpenMapTiles, OpenStreetMap contributors.
         </p>

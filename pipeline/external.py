@@ -172,4 +172,6 @@ def build(refresh: bool = False) -> pd.DataFrame:
     df = df[["area_id", "indicator", "year", "value", "method"]]
     df.to_parquet(DATA / "external.parquet", index=False)
     print(f"  external: {len(df)} values ({df['indicator'].value_counts().to_dict()})")
+    from . import growth
+    growth.build(df, refresh)
     return df

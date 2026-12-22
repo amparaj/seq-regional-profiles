@@ -3,7 +3,7 @@
   meta.json        areas, screens, indicator and breakdown definitions, sources, QA summary
   values.json      {indicator: {year: [value per area, in meta.areas order]}}
   breakdowns.json  {breakdown: {year: {category: [count per area]}}}
-  geo/*.geojson    shapes (copied from data/geo), and geo/centres.geojson, the ShapingSEQ regional activity centres as
+  geo/*.geojson    shapes (copied from data/geo, with growth_dots.json for the projected growth layer), and geo/centres.geojson, the ShapingSEQ regional activity centres as
                    points (from sources/shapingseq/centres.csv; see tools/shapingseq_centres.py)
   methodology.md   the Methods page
 """
@@ -139,7 +139,7 @@ def run() -> None:
     _write(WEB_DATA / "breakdowns.json", breakdowns)
     geo_out = WEB_DATA / "geo"
     geo_out.mkdir(exist_ok=True)
-    for f in (DATA / "geo").glob("*.geojson"):
+    for f in [*(DATA / "geo").glob("*.geojson"), *(DATA / "geo").glob("*.json")]:
         shutil.copyfile(f, geo_out / f.name)
     if CENTRES.exists():
         with CENTRES.open(encoding="utf-8") as f:

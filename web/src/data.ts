@@ -100,6 +100,11 @@ export function geoUrl(kind: string): string {
   return url(`geo/${kind}.geojson`);
 }
 
+/** Any other file in data/geo, by name. */
+export function geoFileUrl(name: string): string {
+  return url(`geo/${name}`);
+}
+
 export function methodologyUrl(): string {
   return url("methodology.md");
 }

@@ -31,6 +31,10 @@ sources:
     region:
       url: "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/StatePlanning/MapServer/90/query"
       where: "plan_name = 'South East Queensland Regional Plan (ShapingSEQ)'"
+    # ShapingSEQ 2023 Urban Footprint (regional land use category), where the growth dots are placed.
+    urban_footprint:
+      url: "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/StatePlanning/MapServer/140/query"
+      where: "rluc2023 = 'Urban Footprint'"
   abs_api:
     base: "https://data.api.abs.gov.au/rest/data"
     erp:
