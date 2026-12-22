@@ -1,0 +1,140 @@
+"""Writes what the website reads, into web/public/data/ (no network; reads data/ only):
+
+  meta.json        areas, screens, indicator and breakdown definitions, sources, QA summary
+  values.json      {indicator: {year: [value per area, in meta.areas order]}}
+  breakdowns.json  {breakdown: {year: {category: [count per area]}}}
+  geo/*.geojson    shapes (copied from data/geo)
+  methodology.md   the Methods page
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import shutil
+from datetime import datetime, timezone
+
+import pandas as pd
+
+from . import areas, config
+from .paths import DATA, METHODOLOGY, WEB_DATA
+
+DIGITS = {"int": 0, "dollars": 0, "pct1": 2, "dec0": 1, "dec1": 2, "dec2": 3}
+
+SOURCES = [
+    {"name": "ABS, 2021 Census of Population and Housing: General Community Profile DataPacks",
+     "url": "https://www.abs.gov.au/census/find-census-data/datapacks", "licence": "CC BY 4.0"},
+    {"name": "ABS, 2021 Census: Time Series Profile DataPacks (2011, 2016 and 2021 on 2021 boundaries)",
+     "url": "https://www.abs.gov.au/census/find-census-data/datapacks", "licence": "CC BY 4.0"},
+    {"name": "ABS, 2021 Census: Working Population Profile DataPacks (people counted where they work)",
+     "url": "https://www.abs.gov.au/census/find-census-data/datapacks", "licence": "CC BY 4.0"},
+    {"name": "Queensland Government Statistician's Office, Queensland Government population projections, 2025 edition",
+     "url": "https://www.qgso.qld.gov.au/statistics/theme/population/population-projections/regions", "licence": "CC BY 4.0"},
+    {"name": "ABS, Regional population and Data by Region (estimated resident population)",
+     "url": "https://www.abs.gov.au/about/data-services/application-programming-interfaces-apis/data-api-user-guide",
+     "licence": "CC BY 4.0"},
+    {"name": "ABS, Socio-Economic Indexes for Areas (SEIFA) 2021",
+     "url": "https://www.abs.gov.au/statistics/people/people-and-communities/socio-economic-indexes-areas-seifa-australia/latest-release",
+     "licence": "CC BY 4.0"},
+    {"name": "ABS, Australian Statistical Geography Standard (ASGS) Edition 3 boundaries",
+     "url": "https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3",
+     "licence": "CC BY 4.0"},
+    {"name": "Queensland Government, ShapingSEQ 2023 regional plan boundary",
+     "url": "https://www.data.qld.gov.au/dataset/south-east-queensland-regional-plan-2017-shapingseq-series",
+     "licence": "CC BY 4.0"},
+]
+
+
+def _clean(v, digits: int):
+    if v is None or (isinstance(v, float) and not math.isfinite(v)):
+        return None
+    return int(round(v)) if digits == 0 else round(float(v), digits)
+
+
+def run() -> None:
+    cfg = config.load()
+    area_df = areas.load()
+    order = list(area_df["area_id"])
+    pos = {a: i for i, a in enumerate(order)}
+    ind_df = pd.concat([pd.read_parquet(DATA / "indicators.parquet"), pd.read_parquet(DATA / "external.parquet")])
+    bd_df = pd.read_parquet(DATA / "breakdowns.parquet")
+
+    values, ind_meta = {}, []
+    for ind in cfg["indicators"]:
+        sub = ind_df[ind_df["indicator"] == ind["id"]]
+        digits = DIGITS[ind["format"]]
+        by_year = {}
+        for year, g in sub.groupby("year"):
+            arr = [None] * len(order)
+            for a, v in zip(g["area_id"], g["value"]):
+                if a in pos:
+                    arr[pos[a]] = _clean(v, digits)
+            by_year[str(int(year))] = arr
+        values[ind["id"]] = by_year
+        methods = sub.drop_duplicates(["area_id"]).set_index("area_id")["method"]
+        types = area_df.set_index("area_id")["type"]
+        method_by_type = {t: m for t, m in zip(methods.index.map(types), methods)}
+        ind_meta.append({k: ind.get(k) for k in ("id", "label", "screen", "type", "format", "unit", "description", "note")}
+                        | {"years": sorted(int(y) for y in by_year), "methods": method_by_type}
+                        | ({"hidden": True} if ind.get("hidden") else {}))
+
+    breakdowns, bd_meta = {}, []
+    for bd in cfg["breakdowns"]:
+        sub = bd_df[bd_df["breakdown"] == bd["id"]]
+        out = {}
+        for year, gy in sub.groupby("year"):
+            cats = {}
+            for cat in bd["categories"]:
+                arr = [None] * len(order)
+                g = gy[gy["category"] == cat["label"]]
+                for a, v in zip(g["area_id"], g["value"]):
+                    if a in pos:
+                        arr[pos[a]] = _clean(v, 0)
+                cats[cat["label"]] = arr
+            out[str(int(year))] = cats
+        breakdowns[bd["id"]] = out
+        bd_meta.append({"id": bd["id"], "label": bd["label"], "screen": bd["screen"], "unit": bd["unit"],
+                        "categories": [c["label"] for c in bd["categories"]], "years": sorted(int(y) for y in out)})
+
+    area_rows = []
+    for r in area_df.itertuples():
+        area_rows.append({"id": r.area_id, "type": r.type, "code": r.code, "name": r.name,
+                          "parent": f"lga:{r.parent_lga}" if isinstance(r.parent_lga, str) else None,
+                          "subregion": f"subregion:{r.subregion}" if isinstance(r.subregion, str) and r.type != "subregion" else None,
+                          "partial": bool(r.partial), "sqkm": _clean(r.area_sqkm, 1),
+                          "lon": round(r.lon, 4), "lat": round(r.lat, 4),
+                          "components": list(r.components) if r.components is not None else None})
+
+    qa_path = DATA / "meta" / "qa.json"
+    qa = json.loads(qa_path.read_text(encoding="utf-8")) if qa_path.exists() else None
+    meta = {
+        "generated": (qa or {}).get("built") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+        "region": cfg["scope"]["region"],
+        "subregions_verified": bool(cfg["regions"]["subregions"].get("verified")),
+        "screens": cfg["screens"],
+        "overview": cfg["overview"],
+        "indicators": ind_meta,
+        "breakdowns": bd_meta,
+        "comparators": [f"{c['type']}:{c['code']}" for c in cfg["comparators"]],
+        "areas": area_rows,
+        "sources": SOURCES,
+        "qa": qa,
+    }
+
+    WEB_DATA.mkdir(parents=True, exist_ok=True)
+    _write(WEB_DATA / "meta.json", meta)
+    _write(WEB_DATA / "values.json", values)
+    _write(WEB_DATA / "breakdowns.json", breakdowns)
+    geo_out = WEB_DATA / "geo"
+    geo_out.mkdir(exist_ok=True)
+    for f in (DATA / "geo").glob("*.geojson"):
+        shutil.copyfile(f, geo_out / f.name)
+    if METHODOLOGY.exists():
+        shutil.copyfile(METHODOLOGY, WEB_DATA / "methodology.md")
+    sizes = {p.name: f"{p.stat().st_size / 1e6:.2f} MB" for p in WEB_DATA.glob("*.json")}
+    print(f"  export: {len(order)} areas, {len(values)} indicators, {len(breakdowns)} breakdowns -> {sizes}")
+
+
+def _write(path, obj) -> None:
+    # allow_nan=False: NaN/Infinity aren't JSON and would stop the site loading.
+    path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False, allow_nan=False), encoding="utf-8")

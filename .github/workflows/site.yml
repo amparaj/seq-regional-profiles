@@ -1,0 +1,68 @@
+# Builds the website from the committed data/ and deploys it to GitHub Pages.
+#
+# Runs on every push to main that touches the site, its data or the pipeline, and on demand
+# (Actions > site > Run workflow).
+#
+# The data itself is rebuilt locally (`uv run python -m pipeline all`) and committed: ABS releases
+# a few times a year, and the downloads are ~150 MB. Here `export` only turns data/ into the JSON
+# the site reads, so this needs no network beyond package installs.
+#
+# One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions.
+
+name: site
+
+on:
+  push:
+    branches: [main]
+    paths: [web/**, data/**, pipeline/**, config/**, tests/**, METHODOLOGY.md, pyproject.toml, uv.lock, .github/workflows/site.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Tests
+        run: uv run pytest -q
+
+      - name: Export data for the site
+        run: uv run python -m pipeline export
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          touch dist/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

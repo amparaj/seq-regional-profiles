@@ -1,0 +1,375 @@
+{
+  "built": "2026-12-22T03:57Z",
+  "tsp_vs_gcp": [
+    {
+      "indicator": "population",
+      "type": "count",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "median_age",
+      "type": "median",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "children_share",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "seniors_share",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "indigenous_share",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "born_overseas_share",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "other_language_share",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "moved_5yr_share",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "households",
+      "type": "count",
+      "areas": 354,
+      "max_diff": 0.006211180124223602,
+      "median_diff": 0.0006497521290934056,
+      "worst_area": "sa2:305031129",
+      "ok": true
+    },
+    {
+      "indicator": "household_size",
+      "type": "median",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "family_household_share",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 0.4417691213182309,
+      "median_diff": 0.04581827373612413,
+      "worst_area": "sa2:305031129",
+      "ok": true
+    },
+    {
+      "indicator": "lone_person_share",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 0.1427123005222839,
+      "median_diff": 0.013555834083549989,
+      "worst_area": "sa2:305031129",
+      "ok": true
+    },
+    {
+      "indicator": "separate_house_share",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "townhouse_share",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "apartment_share",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "owned_outright_share",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 1.7665942593007813,
+      "median_diff": 0.08073148718126966,
+      "worst_area": "sa2:316031427",
+      "ok": true
+    },
+    {
+      "indicator": "mortgage_share",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 1.716558251379599,
+      "median_diff": 0.13340798844205892,
+      "worst_area": "sa2:301021550",
+      "ok": true
+    },
+    {
+      "indicator": "renting_share",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 2.3084748897863534,
+      "median_diff": 0.10099275699334598,
+      "worst_area": "sa2:301021550",
+      "ok": true
+    },
+    {
+      "indicator": "social_housing_share",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 1.0771649659339646,
+      "median_diff": 0.015585410258126431,
+      "worst_area": "sa2:301021550",
+      "ok": true
+    },
+    {
+      "indicator": "median_rent",
+      "type": "median",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "median_mortgage",
+      "type": "median",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "median_household_income",
+      "type": "median",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "median_personal_income",
+      "type": "median",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "median_family_income",
+      "type": "median",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "bachelor_share",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "vocational_share",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "labour_force",
+      "type": "count",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "participation_rate",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "unemployment_rate",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "full_time_share",
+      "type": "share",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    },
+    {
+      "indicator": "employed",
+      "type": "count",
+      "areas": 354,
+      "max_diff": 0.0,
+      "median_diff": 0.0,
+      "worst_area": "lga:31000",
+      "ok": true
+    }
+  ],
+  "medians": [
+    {
+      "indicator": "median_age",
+      "areas": 356,
+      "median_abs_pct_err": 1.380851006791132,
+      "p90_abs_pct_err": 2.442077418366332,
+      "max_abs_pct_err": 3.393103448275868
+    },
+    {
+      "indicator": "household_size",
+      "areas": 356,
+      "median_abs_pct_err": 1.0111982697163804,
+      "p90_abs_pct_err": 2.188607187780941,
+      "max_abs_pct_err": 60.71428571428572
+    },
+    {
+      "indicator": "median_rent",
+      "areas": 353,
+      "median_abs_pct_err": 1.6343390804597675,
+      "p90_abs_pct_err": 3.6937867394648953,
+      "max_abs_pct_err": 12.244897959183666
+    },
+    {
+      "indicator": "median_mortgage",
+      "areas": 354,
+      "median_abs_pct_err": 1.039213998350432,
+      "p90_abs_pct_err": 2.797479464781861,
+      "max_abs_pct_err": 163.67831245880026
+    },
+    {
+      "indicator": "median_household_income",
+      "areas": 354,
+      "median_abs_pct_err": 0.15253748274769655,
+      "p90_abs_pct_err": 0.550255994552456,
+      "max_abs_pct_err": 50.09236453201971
+    }
+  ],
+  "census_vs_erp": {
+    "lga": {
+      "areas": 12,
+      "min": 1.0102312693168496,
+      "median": 1.014882249429756,
+      "max": 1.017913859900178,
+      "outside_0.9_1.15": []
+    },
+    "sa2": {
+      "areas": 346,
+      "min": 0.875,
+      "median": 1.0141977393670567,
+      "max": 1.25,
+      "outside_0.9_1.15": [
+        "sa2:301031014",
+        "sa2:310041298"
+      ]
+    },
+    "region": {
+      "areas": 1,
+      "min": 1.0152597649942006,
+      "median": 1.0152597649942006,
+      "max": 1.0152597649942006,
+      "outside_0.9_1.15": []
+    },
+    "subregion": {
+      "areas": 4,
+      "min": 1.0117064780525475,
+      "median": 1.0135391457979201,
+      "max": 1.0164407041566148,
+      "outside_0.9_1.15": []
+    },
+    "ste": {
+      "areas": 1,
+      "min": 1.0115737786692287,
+      "median": 1.0115737786692287,
+      "max": 1.0115737786692287,
+      "outside_0.9_1.15": []
+    },
+    "gccsa": {
+      "areas": 1,
+      "min": 1.0164180888736531,
+      "median": 1.0164180888736531,
+      "max": 1.0164180888736531,
+      "outside_0.9_1.15": []
+    }
+  },
+  "coverage": {
+    "region_population": 3727908.0,
+    "sa2_population": 3727932.0,
+    "sa2_share_of_region": 1.0000064379271163,
+    "sal_population": 3725883.0,
+    "sal_share_of_region": 0.9994567998995684
+  }
+}

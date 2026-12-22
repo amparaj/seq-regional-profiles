@@ -1,0 +1,129 @@
+# Methods
+
+SEQ Community Profiles brings public statistics for South East Queensland together, area by area. Every number
+comes from a public source under a Creative Commons licence. A Python pipeline in this repository rebuilds them
+from scratch. This page explains where each number comes from and how far to trust it.
+
+## Areas
+
+| Area | What it is | Source |
+| --- | --- | --- |
+| Council (LGA) | Local government areas, ASGS 2021 boundaries | ABS |
+| SA2 | Statistical Area Level 2: ABS's "suburb-sized" areas of about 3,000-25,000 people | ABS |
+| Suburb or locality | ABS's approximation of gazetted suburbs and localities (SAL) | ABS |
+| South East Queensland | The ShapingSEQ 2023 regional plan area | Queensland Government, built from ABS areas |
+| Sub-regions | Metro, Northern, Southern and Western sub-regions of ShapingSEQ 2023 | Built from ABS areas |
+| Queensland, Greater Brisbane | Shown for comparison | ABS |
+
+**The region.** ShapingSEQ covers 11 whole councils (Brisbane, Gold Coast, Ipswich, Lockyer Valley, Logan,
+Moreton Bay, Noosa, Redland, Scenic Rim, Somerset and Sunshine Coast) and the urban part of Toowoomba. Here the
+region is the sum of those 11 councils plus the Toowoomba SA2s whose representative point lies inside the
+regional plan boundary (13 SA2s). The whole Toowoomba council still has its own profile. Its page says that
+only part of it is in the region.
+
+**SA2s and suburbs** are included when their representative point (a point guaranteed to be inside the shape)
+lies inside the regional plan boundary. Each is placed in the council that contains that point. SA2s and
+suburbs don't always nest inside councils, so a few straddle a council boundary. In total the SA2s kept hold
+100% of the region's Census population and the suburbs 99.9%.
+
+**Sub-regions** group whole councils (and Toowoomba's urban SA2s) as in ShapingSEQ 2023 Map 21. *The grouping
+used here hasn't yet been checked against the plan document*. Treat sub-region figures as provisional until
+then. The grouping lives in `config/config.yml`.
+
+## Sources
+
+- **2021 Census General Community Profile (GCP) DataPacks** (ABS): every 2021 Census figure, for councils,
+  SA2s, suburbs, Queensland and Greater Brisbane.
+- **2021 Census Time Series Profile (TSP) DataPacks** (ABS): the 2011 and 2016 Censuses recast onto 2021
+  boundaries, so the three years compare like with like. ABS doesn't publish a TSP for suburbs, so suburbs
+  show 2021 only.
+- **Estimated resident population (ERP)** (ABS Data API): 30 June each year from 2001. Councils come from
+  *ERP by LGA* (2001-2021) and *Data by Region* (2020 on), both on 2021 council boundaries. SA2s, Queensland
+  and Greater Brisbane come from the annual ERP series. ERP isn't published for suburbs.
+- **2021 Census Working Population Profile (WPP) DataPacks** (ABS): jobs located in each council and SA2
+  (people counted where they work on Census day, by industry and occupation). Not published for suburbs, and
+  2021 only.
+- **Queensland population projections, 2025 edition** (Queensland Government Statistician's Office): residents
+  in 2026-2046 in five-year steps. Councils have low, medium and high series; SA2s the medium series only.
+- **SEIFA 2021** (ABS Data API): Index of Relative Socio-economic Disadvantage (IRSD) score and Australian
+  decile, and the Index of Relative Socio-economic Advantage and Disadvantage (IRSAD) score.
+- **Boundaries**: ABS ASGS Edition 3 (2021) map services, simplified for the web. The ShapingSEQ 2023
+  regional plan boundary comes from the Queensland Government's planning map service.
+
+## How each number is made
+
+Each value is tagged with how it was produced:
+
+| Method | Meaning |
+| --- | --- |
+| Published | ABS's own figure: a count, or a median ABS publishes for that area |
+| Derived | A share or ratio calculated from ABS counts for an ABS area (for example renters ÷ households with a stated tenure) |
+| Aggregated | A count, share or ratio for the region or a sub-region, from the summed counts of its parts |
+| Estimated | A median for the region or a sub-region, interpolated from grouped counts (marked "est.") |
+
+**Shares** leave out "not stated" answers from the denominator where ABS publishes them separately. Each
+indicator's exact columns are in `config/config.yml`.
+
+**Medians for custom areas.** ABS doesn't publish medians for areas it doesn't define. For the region and
+sub-regions the pipeline sums the grouped counts (weekly rent bands, income bands, single years of age) and
+interpolates within the group that holds the middle value. The same method applied to councils and SA2s, where
+ABS does publish the median, lands within about 1-2% of ABS's figure (the Methods checks below give the exact
+numbers). Medians for 2011 and 2016 aren't estimated for custom areas, because the TSP groups change between
+Censuses. Average household size for custom areas is people in occupied private dwellings ÷ occupied private
+dwellings.
+
+**Population growth** is the average annual growth in ERP over the five years to the year shown.
+
+**Projections** for the region and sub-regions are sums of their councils (and Toowoomba's urban SA2s). For
+an SA2 in a council only partly in the region, the low and high series are scaled from its council's ratio to
+the medium series, and marked estimated.
+
+**Jobs per employed resident** is jobs located in the area ÷ employed residents (Census). Above 1, the area
+draws workers in; below 1, more residents work elsewhere.
+
+**Rent as a share of income** is median weekly rent ÷ median weekly household income. The two medians come from
+different households, so it's a rough affordability gauge, not rent stress (the share of renting households
+paying over 30% of income). ABS publishes rent stress through TableBuilder only, not the DataPacks.
+
+**Age pyramids** are five-year age groups by sex as a share of all residents; the compared area is outlined.
+
+## Things to keep in mind
+
+- **Census figures are counts on Census night**, by place of usual residence. They differ from ERP, which
+  adds people missed by the Census and adjusts to 30 June. ERP is about 1.5% above the Census count across the
+  region.
+- **Small numbers are adjusted.** ABS slightly perturbs small cells to protect privacy, so in small areas
+  percentages can be off by a few points. Parts don't always add exactly to totals. Profiles for areas under
+  1,000 people say so.
+- **Dollar values are not adjusted for inflation.** The 2011, 2016 and 2021 medians are in each Census's dollars.
+- **Commuting** is method of travel on Census day (10 August 2021). Working from home was still elevated after
+  COVID-19, so 2021 commuting looks different from a typical year.
+- **Dwelling type over time.** ABS changed how some attached dwellings were coded between Censuses. In a few
+  areas (for example around Toowoomba) the split between townhouses and flats moves more between 2011 and 2016
+  than building could explain.
+- **SEIFA** scores rank areas. They can't be added up, so the region and sub-regions have no SEIFA score.
+
+## The PDF report
+
+The PDF report button builds a profile in the browser for the area on screen (and the compared area, if any):
+a cover with the key figures and a QR code back to the live page, then the chosen sections. It uses the same
+figures as the site.
+
+## Reproducing the data
+
+```
+uv sync
+uv run python -m pipeline all     # downloads to raw/, writes data/ and web/public/data/
+uv run pytest
+cd web && npm ci && npm run dev
+```
+
+No API keys are needed. Downloads are cached in `raw/`, and `--refresh` fetches them again. The `qa` stage
+writes `data/meta/qa.json`: a check of every 2011/2016 column mapping against the 2021 tables, the median
+estimates against ABS's own, ERP against Census counts, and the coverage of SA2s and suburbs.
+
+## Licence
+
+Data: © Commonwealth of Australia (Australian Bureau of Statistics) and © State of Queensland (Queensland
+Government Statistician's Office), CC BY 4.0.
+This site is not endorsed by either. Basemap © OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors.

@@ -1,0 +1,814 @@
+# Single source of truth for the pipeline: scope, sources, areas and indicators.
+# Change the scope here, not in code.
+
+scope:
+  state_code: "3"            # Queensland (ASGS 2021 state code)
+  state_abbr: QLD            # as used in DataPack file names
+  # Small areas (SA2, suburbs) are kept when their representative point falls inside
+  # the region boundary below. LGAs listed in regions.seq.lgas are kept whole.
+  region: seq
+
+# ---------------------------------------------------------------------------- sources
+
+sources:
+  datapacks:
+    url: "https://www.abs.gov.au/census/find-census-data/datapacks/download/2021_{pack}_{geo}_for_{state}_short-header.zip"
+    # GCP = General Community Profile (2021). TSP = Time Series Profile (2011, 2016, 2021 on 2021 boundaries).
+    packs:
+      GCP: [LGA, SA2, SAL, STE, GCCSA]
+      TSP: [LGA, SA2, STE, GCCSA]     # ABS publishes no TSP for suburbs (SAL)
+      WPP: [LGA, SA2, STE, GCCSA]     # Working Population Profile: people by place of work (W tables)
+  boundaries:
+    # ABS ASGS Edition 3 (2021) map services. Geometry is generalised on the server.
+    url: "https://geo.abs.gov.au/arcgis/rest/services/ASGS2021/{layer}/MapServer/0/query"
+    layers:
+      lga:   {layer: LGA,   code: lga_code_2021,   name: lga_name_2021,   offset: 0.0004}
+      sa2:   {layer: SA2,   code: sa2_code_2021,   name: sa2_name_2021,   offset: 0.0002}
+      sal:   {layer: SAL,   code: sal_code_2021,   name: sal_name_2021,   offset: 0.0002}
+      ste:   {layer: STE,   code: state_code_2021, name: state_name_2021, offset: 0.002}
+      gccsa: {layer: GCCSA, code: gccsa_code_2021, name: gccsa_name_2021, offset: 0.001}
+    # ShapingSEQ 2023 regional plan boundary (Queensland Government, CC BY 4.0).
+    region:
+      url: "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/StatePlanning/MapServer/90/query"
+      where: "plan_name = 'South East Queensland Regional Plan (ShapingSEQ)'"
+  abs_api:
+    base: "https://data.api.abs.gov.au/rest/data"
+    erp:
+      lga:   {flow: "ABS,ABS_REGIONAL_LGA2021,1.7.0", key: "ERP_P_20...A"}        # 2020 on
+      lga_history: {flow: "ABS,ABS_ANNUAL_ERP_LGA2021,1.0.0", key: "ERP.3.TOT..A"}  # 2001-2021
+      other: {flow: "ABS,ABS_ANNUAL_ERP_ASGS2021,1.2.0", key: "ERP.SA2+STE+GCCSA..A"}
+    seifa:
+      lga: "ABS,ABS_SEIFA2021_LGA,1.1.0"
+      sa2: "ABS,ABS_SEIFA2021_SA2,1.0.0"
+      sal: "ABS,ABS_SEIFA2021_SAL,1.0.0"
+
+  qgso:
+    # Queensland Government population projections, 2025 edition (CC BY 4.0).
+    lga: "https://www.qgso.qld.gov.au/issues/5281/qld-population-projections-regions-tables-lgas-qld-low-med-high-series-2021-2046.xlsx"
+    sa2: "https://www.qgso.qld.gov.au/issues/5281/qld-population-projections-regions-tables-sa2s-sa3s-sa4s-qld-med-series-2021-2046.xlsx"
+
+# Comparison areas shown next to every profile.
+comparators:
+  - {type: ste, code: "3", label: Queensland}
+  - {type: gccsa, code: 3GBRI, label: Greater Brisbane}
+
+# ---------------------------------------------------------------------------- areas
+
+# Custom areas are built from whole LGAs plus, for Toowoomba, the SA2s whose
+# representative point is inside the ShapingSEQ boundary (the "urban extent").
+regions:
+  seq:
+    name: South East Queensland
+    lgas: ["31000", "33430", "33960", "34580", "34590", "35010", "35740", "36250", "36510", "36580", "36720"]
+    partial_lgas: ["36910"]     # Toowoomba: only its SA2s inside the regional plan boundary
+  subregions:
+    # Membership follows ShapingSEQ 2023 Map 21 as understood at the time of writing.
+    # NOT YET CHECKED against the plan document (planning.qld.gov.au refuses automated access).
+    verified: false
+    metro:    {name: Metro,    lgas: ["31000", "33960", "34590", "35010", "36250"]}
+    northern: {name: Northern, lgas: ["35740", "36720"]}
+    southern: {name: Southern, lgas: ["33430"]}
+    western:  {name: Western,  lgas: ["34580", "36510", "36580"], partial_lgas: ["36910"]}
+
+# ---------------------------------------------------------------------------- indicators
+#
+# Each variable is "TABLE:COLUMN" from a DataPack. A leading "-" subtracts it.
+# gcp: 2021 General Community Profile (every area type, suburbs included).
+# tsp: Time Series Profile, for 2011 and 2016 (2021 is checked against gcp in QA).
+#      {yy} -> 11/16/21, {yyyy} -> 2011/2016/2021. A mapping {2011: [...], 2016: [...], 2021: [...]}
+#      gives per-year columns where ABS changed the names.
+# type:
+#   count   sum of num
+#   share   100 * num / den
+#   ratio   num / den
+#   median  the published value for ABS areas; for custom areas `estimate` (bins or ratio)
+# Custom areas (region, sub-regions) are summed from their parts; medians are interpolated.
+
+screens:
+  - {id: overview,   label: Overview}
+  - {id: map,        label: Map}
+  - {id: people,     label: People}
+  - {id: households, label: Households}
+  - {id: housing,    label: Housing}
+  - {id: income,     label: Income}
+  - {id: work,       label: Education and work}
+  - {id: commute,    label: Commute}
+  - {id: methods,    label: Methods}
+
+indicators:
+  # ------------------------------------------------------------------ people
+  - id: population
+    label: Population (Census)
+    screen: people
+    type: count
+    format: int
+    description: People counted in the area on Census night by usual residence.
+    gcp: {num: ["G01:Tot_P_P"]}
+    tsp: {num: ["T01:Tot_persons_C{yy}_P"]}
+  - id: erp
+    label: Estimated resident population
+    screen: people
+    type: external
+    format: int
+    description: ABS estimated resident population at 30 June each year.
+  - id: erp_growth
+    label: Population growth (5 years)
+    screen: people
+    type: external
+    format: pct1
+    description: Average annual growth in estimated resident population over the five years to the year shown.
+  - id: median_age
+    label: Median age
+    screen: people
+    type: median
+    format: dec0
+    unit: years
+    gcp: {num: ["G02:Median_age_persons"]}
+    tsp: {num: ["T02:Med_age_persns_C{yyyy}"]}
+    estimate:
+      bins_gcp: age_single_years
+  - id: children_share
+    label: Children (0-14)
+    screen: people
+    type: share
+    format: pct1
+    gcp: {num: ["G01:Age_0_4_yr_P", "G01:Age_5_14_yr_P"], den: ["G01:Tot_P_P"]}
+    tsp: {num: ["T01:Age_0_4_C{yy}_P", "T01:Age_5_14_C{yy}_P"], den: ["T01:Tot_persons_C{yy}_P"]}
+  - id: seniors_share
+    label: Aged 65 and over
+    screen: people
+    type: share
+    format: pct1
+    gcp: {num: ["G01:Age_65_74_yr_P", "G01:Age_75_84_yr_P", "G01:Age_85ov_P"], den: ["G01:Tot_P_P"]}
+    tsp: {num: ["T01:Age_65_74_C{yy}_P", "T01:Age_75_84_C{yy}_P", "T01:Age_grp_85over_C{yy}_P"], den: ["T01:Tot_persons_C{yy}_P"]}
+  - id: indigenous_share
+    label: Aboriginal and Torres Strait Islander people
+    screen: people
+    type: share
+    format: pct1
+    gcp: {num: ["G01:Indigenous_P_Tot_P"], den: ["G01:Tot_P_P"]}
+    tsp: {num: ["T01:IP_Tot_{yyyy}_Ce_P"], den: ["T01:Tot_persons_C{yy}_P"]}
+  - id: born_overseas_share
+    label: Born overseas
+    screen: people
+    type: share
+    format: pct1
+    description: Share of people who stated a birthplace.
+    gcp: {num: ["G01:Birthplace_Elsewhere_P"], den: ["G01:Birthplace_Australia_P", "G01:Birthplace_Elsewhere_P"]}
+    tsp: {num: ["T01:Brthplace_Elsewhere_{yyyy}_Ce_P"], den: ["T01:Brthplace_Aust_{yyyy}_Ce_P", "T01:Brthplace_Elsewhere_{yyyy}_Ce_P"]}
+  - id: other_language_share
+    label: Speak a language other than English at home
+    screen: people
+    type: share
+    format: pct1
+    gcp: {num: ["G01:Lang_used_home_Oth_Lang_P"], den: ["G01:Lang_used_home_Eng_only_P", "G01:Lang_used_home_Oth_Lang_P"]}
+    tsp: {num: ["T01:LSH_Oth_Lan_{yyyy}_Ce_P"], den: ["T01:LSH_Eng_only_{yyyy}_Ce_P", "T01:LSH_Oth_Lan_{yyyy}_Ce_P"]}
+  - id: moved_5yr_share
+    label: Moved house in the last 5 years
+    screen: people
+    type: share
+    format: pct1
+    gcp: {num: ["G43:Mign_Lvd_Diff_add_5_yrs_ago_P"], den: ["G43:Migtn_Lvd_sme_add_5_yrs_ago_P", "G43:Mign_Lvd_Diff_add_5_yrs_ago_P"]}
+    tsp: {num: ["T29:Mi_Liv_DA_5yrs_ag_C{yy}_P"], den: ["T29:Mi_Liv_SA_5yrs_ag_C{yy}_P", "T29:Mi_Liv_DA_5yrs_ag_C{yy}_P"]}
+
+  # ------------------------------------------------------------------ households
+  - id: households
+    label: Households
+    screen: households
+    type: count
+    format: int
+    description: Family, lone-person and group households (excludes visitor-only and other non-classifiable households).
+    gcp: {num: ["G35:Total_Total"]}
+    tsp: {num: ["T14:C{yy}_Tot_FH_Tot", "T14:C{yy}_Tot_LP_H", "T14:C{yy}_Tot_GH"]}
+  - id: household_size
+    label: Average household size
+    screen: households
+    type: median
+    format: dec1
+    unit: people
+    gcp: {num: ["G02:Average_household_size"]}
+    tsp: {num: ["T02:Average_hh_size_C{yyyy}"]}
+    estimate:
+      ratio: {num: ["G36:OPDs_Tot_OPDs_Persons"], den: ["G36:OPDs_Tot_OPDs_Dwellings"]}
+  - id: family_household_share
+    label: Family households
+    screen: households
+    type: share
+    format: pct1
+    gcp: {num: ["G35:Total_FamHhold"], den: ["G35:Total_Total"]}
+    tsp: {num: ["T14:C{yy}_Tot_FH_Tot"], den: ["T14:C{yy}_Tot_FH_Tot", "T14:C{yy}_Tot_LP_H", "T14:C{yy}_Tot_GH"]}
+  - id: lone_person_share
+    label: Lone-person households
+    screen: households
+    type: share
+    format: pct1
+    gcp: {num: ["G35:Num_Psns_UR_1_Total"], den: ["G35:Total_Total"]}
+    tsp: {num: ["T14:C{yy}_Tot_LP_H"], den: ["T14:C{yy}_Tot_FH_Tot", "T14:C{yy}_Tot_LP_H", "T14:C{yy}_Tot_GH"]}
+  - id: no_car_share
+    label: Households with no car
+    screen: households
+    type: share
+    format: pct1
+    gcp: {num: ["G34:Num_MVs_per_dweling_0_MVs"], den: ["G34:Num_MVs_per_dweling_Tot"]}
+
+  # ------------------------------------------------------------------ housing
+  - id: dwellings
+    label: Private dwellings
+    screen: housing
+    type: count
+    format: int
+    gcp: {num: ["G36:Total_PDs_Dwellings"]}
+  - id: unoccupied_share
+    label: Unoccupied dwellings
+    screen: housing
+    type: share
+    format: pct1
+    description: Private dwellings empty on Census night (holiday homes, homes for sale or rent, and so on).
+    gcp: {num: ["G36:Unoccupied_PDs_Dwgs"], den: ["G36:Total_PDs_Dwellings"]}
+  - id: separate_house_share
+    label: Separate houses
+    screen: housing
+    type: share
+    format: pct1
+    gcp: {num: ["G36:OPDs_Separate_house_Dwellings"], den: ["G36:OPDs_Tot_OPDs_Dwellings", "-G36:OPDs_Dwlling_structur_NS_Dwgs"]}
+    tsp: {num: ["T15:C{yy}_Se_h_Tot"], den: ["T15:C{yy}_Tot_Tot", "-T15:C{yy}_Dwg_st_NS_Tot"]}
+  - id: townhouse_share
+    label: Semi-detached, row and townhouses
+    screen: housing
+    type: share
+    format: pct1
+    gcp: {num: ["G36:OPDs_SD_r_t_h_th_Tot_Dwgs"], den: ["G36:OPDs_Tot_OPDs_Dwellings", "-G36:OPDs_Dwlling_structur_NS_Dwgs"]}
+    tsp:
+      num: {2011: ["T15:C11_SDRTHT_Tot"], 2016: ["T15:C16_SDRTHT_Tot_Tot"], 2021: ["T15:C21_SDRTHT_Tot_Tot"]}
+      den: ["T15:C{yy}_Tot_Tot", "-T15:C{yy}_Dwg_st_NS_Tot"]
+  - id: apartment_share
+    label: Flats and apartments
+    screen: housing
+    type: share
+    format: pct1
+    gcp: {num: ["G36:OPDs_Flt_apart_Tot_Dwgs"], den: ["G36:OPDs_Tot_OPDs_Dwellings", "-G36:OPDs_Dwlling_structur_NS_Dwgs"]}
+    tsp: {num: ["T15:C{yy}_F_a_Tot_Tot"], den: ["T15:C{yy}_Tot_Tot", "-T15:C{yy}_Dwg_st_NS_Tot"]}
+  - id: owned_outright_share
+    label: Owned outright
+    screen: housing
+    type: share
+    format: pct1
+    gcp: {num: ["G37:O_OR_Total"], den: ["G37:Total_Total", "-G37:Ten_type_NS_Total"]}
+    tsp:
+      num: {2011: ["T18:C11_Owned_Outright_Tot"], 2016: ["T18:C16_OO_Tot"], 2021: ["T18:C21_OO_Tot"]}
+      den: ["T18:C{yy}_Tot_Tot", "-T18:C{yy}_TT_NS_Tot"]
+  - id: mortgage_share
+    label: Owned with a mortgage
+    screen: housing
+    type: share
+    format: pct1
+    gcp: {num: ["G37:O_MTG_Total"], den: ["G37:Total_Total", "-G37:Ten_type_NS_Total"]}
+    tsp:
+      num: {2011: ["T18:C11_Owned_with_mortgage_Tot"], 2016: ["T18:C16_OWM_Tot"], 2021: ["T18:C21_OWM_Tot"]}
+      den: ["T18:C{yy}_Tot_Tot", "-T18:C{yy}_TT_NS_Tot"]
+  - id: renting_share
+    label: Renting
+    screen: housing
+    type: share
+    format: pct1
+    gcp: {num: ["G37:R_Tot_Total"], den: ["G37:Total_Total", "-G37:Ten_type_NS_Total"]}
+    tsp: {num: ["T18:C{yy}_R_Tot_Tot"], den: ["T18:C{yy}_Tot_Tot", "-T18:C{yy}_TT_NS_Tot"]}
+  - id: social_housing_share
+    label: Social housing
+    screen: housing
+    type: share
+    format: pct1
+    description: Rented from a state housing authority or a community housing provider.
+    gcp: {num: ["G37:R_ST_h_auth_Total", "G37:R_Com_Hp_Total"], den: ["G37:Total_Total", "-G37:Ten_type_NS_Total"]}
+    tsp:
+      num: {2011: ["T18:C11_R_ST_House_Auth_Tot", "T18:C11_R_CHP_Tot"], 2016: ["T18:C16_R_STHA_Tot", "T18:C16_R_CHP_Tot"], 2021: ["T18:C21_R_STHA_Tot", "T18:C21_R_CHP_Tot"]}
+      den: ["T18:C{yy}_Tot_Tot", "-T18:C{yy}_TT_NS_Tot"]
+  - id: median_rent
+    label: Median weekly rent
+    screen: housing
+    type: median
+    format: dollars
+    unit: $/week
+    gcp: {num: ["G02:Median_rent_weekly"]}
+    tsp: {num: ["T02:Med_rent_weekly_C{yyyy}"]}
+    estimate:
+      bins_gcp: rent_weekly
+  - id: median_mortgage
+    label: Median monthly mortgage repayment
+    screen: housing
+    type: median
+    format: dollars
+    unit: $/month
+    gcp: {num: ["G02:Median_mortgage_repay_monthly"]}
+    tsp: {num: ["T02:Med_mortg_rep_mon_C{yyyy}"]}
+    estimate:
+      bins_gcp: mortgage_monthly
+
+  # ------------------------------------------------------------------ income
+  - id: median_household_income
+    label: Median weekly household income
+    screen: income
+    type: median
+    format: dollars
+    unit: $/week
+    gcp: {num: ["G02:Median_tot_hhd_inc_weekly"]}
+    tsp: {num: ["T02:Med_tot_hh_inc_wee_C{yyyy}"]}
+    estimate:
+      bins_gcp: household_income_weekly
+  - id: median_personal_income
+    label: Median weekly personal income
+    screen: income
+    type: median
+    format: dollars
+    unit: $/week
+    description: People aged 15 and over.
+    gcp: {num: ["G02:Median_tot_prsnl_inc_weekly"]}
+    tsp: {num: ["T02:Med_person_inc_we_C{yyyy}"]}
+  - id: median_family_income
+    label: Median weekly family income
+    screen: income
+    type: median
+    format: dollars
+    unit: $/week
+    gcp: {num: ["G02:Median_tot_fam_inc_weekly"]}
+    tsp: {num: ["T02:Med_Famly_inc_we_C{yyyy}"]}
+  - id: low_income_household_share
+    label: Households under $650 a week
+    screen: income
+    type: share
+    format: pct1
+    description: Share of households that stated their full income. 2021 dollars, not adjusted for inflation.
+    gcp:
+      num: ["G33:Negative_Nil_income_Tot", "G33:HI_1_149_Tot", "G33:HI_150_299_Tot", "G33:HI_300_399_Tot", "G33:HI_400_499_Tot", "G33:HI_500_649_Tot"]
+      den: ["G33:Tot_Tot", "-G33:Partial_income_stated_Tot", "-G33:All_incomes_not_stated_Tot"]
+  - id: high_income_household_share
+    label: Households on $3,000 a week or more
+    screen: income
+    type: share
+    format: pct1
+    gcp:
+      num: ["G33:HI_3000_3499_Tot", "G33:HI_3500_3999_Tot", "G33:HI_4000_more_Tot"]
+      den: ["G33:Tot_Tot", "-G33:Partial_income_stated_Tot", "-G33:All_incomes_not_stated_Tot"]
+  - id: irsd_score
+    label: SEIFA disadvantage score (IRSD)
+    screen: income
+    type: external
+    format: int
+    description: Index of Relative Socio-economic Disadvantage. Lower means more disadvantaged; the Australian average is about 1000.
+  - id: irsd_decile
+    label: SEIFA disadvantage decile (IRSD, Australia)
+    screen: income
+    type: external
+    format: int
+    description: 1 = most disadvantaged 10% of areas in Australia, 10 = least disadvantaged.
+  - id: irsad_score
+    label: SEIFA advantage and disadvantage score (IRSAD)
+    screen: income
+    type: external
+    format: int
+
+  # ------------------------------------------------------------------ education and work
+  - id: bachelor_share
+    label: Bachelor degree or higher
+    screen: work
+    type: share
+    format: pct1
+    description: People aged 15 and over.
+    gcp: {num: ["G43:non_sch_qual_PostGrad_Dgre_P", "G43:non_sch_qual_Gr_Dip_Gr_Crt_P", "G43:non_sch_qual_Bchelr_Degree_P"], den: ["G43:P_15_yrs_over_P"]}
+    tsp: {num: ["T29:H_no_sc_qu_Po_De_C{yy}_P", "T29:H_n_s_q_Gr_D_G_Ce_C{yy}_P", "T29:H_n_s_q_BD_C{yy}_P"], den: ["T29:Per_age_15over_C{yy}_P"]}
+  - id: vocational_share
+    label: Certificate III/IV or diploma
+    screen: work
+    type: share
+    format: pct1
+    description: People aged 15 and over whose highest qualification is a Certificate III or IV, diploma or advanced diploma.
+    gcp: {num: ["G43:non_sch_qual_Cert3a4_Level_P", "G43:non_sch_qual_Advnd_Dip_Dip_P"], den: ["G43:P_15_yrs_over_P"]}
+    tsp: {num: ["T29:H_n_s_q_Cert_III_IV_C{yy}_P", "T29:H_n_s_q_AdDip_DL_C{yy}_P"], den: ["T29:Per_age_15over_C{yy}_P"]}
+  - id: year12_share
+    label: Completed Year 12
+    screen: work
+    type: share
+    format: pct1
+    description: People aged 15 and over no longer at school who stated their highest year.
+    gcp:
+      num: ["G01:High_yr_schl_comp_Yr_12_eq_P"]
+      den: ["G01:High_yr_schl_comp_Yr_12_eq_P", "G01:High_yr_schl_comp_Yr_11_eq_P", "G01:High_yr_schl_comp_Yr_10_eq_P", "G01:High_yr_schl_comp_Yr_9_eq_P", "G01:High_yr_schl_comp_Yr_8_belw_P", "G01:High_yr_schl_comp_D_n_g_sch_P"]
+  - id: labour_force
+    label: Labour force
+    screen: work
+    type: count
+    format: int
+    gcp: {num: ["G43:lfs_Tot_LF_P"]}
+    tsp: {num: ["T29:Lfs_Tot_LForc_C{yy}_P"]}
+  - id: participation_rate
+    label: Labour force participation
+    screen: work
+    type: share
+    format: pct1
+    gcp: {num: ["G43:lfs_Tot_LF_P"], den: ["G43:lfs_Tot_LF_P", "G43:lfs_N_the_labour_force_P"]}
+    tsp: {num: ["T29:Lfs_Tot_LForc_C{yy}_P"], den: ["T29:Lfs_Tot_LForc_C{yy}_P", "T29:N_LForc_C{yy}_P"]}
+  - id: unemployment_rate
+    label: Unemployment rate (Census)
+    screen: work
+    type: share
+    format: pct1
+    gcp: {num: ["G43:lfs_Unmplyed_lookng_for_wrk_P"], den: ["G43:lfs_Tot_LF_P"]}
+    tsp: {num: ["T29:Lfs_Unem_LFW_C{yy}_P"], den: ["T29:Lfs_Tot_LForc_C{yy}_P"]}
+  - id: full_time_share
+    label: Employed full time
+    screen: work
+    type: share
+    format: pct1
+    description: Share of employed people who worked 35 hours or more in the week before the Census.
+    gcp: {num: ["G43:lfs_Emplyed_wrked_full_time_P"], den: ["G43:lfs_Emplyed_wrked_full_time_P", "G43:lfs_Emplyed_wrked_part_time_P", "G43:lfs_Employed_away_from_work_P"]}
+    tsp: {num: ["T29:Lfs_Em_FT_C{yy}_P"], den: ["T29:Lfs_Em_FT_C{yy}_P", "T29:Lfs_Em_PT_C{yy}_P", "T29:Lfs_Em_AFWr_C{yy}_P"]}
+
+  # ------------------------------------------------------------------ commute (2021 only)
+  - id: car_driver_share
+    label: Drove to work
+    screen: commute
+    type: share
+    format: pct1
+    note: Share of employed residents who travelled to work on Census day, leaving out those who worked at home or did not go to work. The method-of-travel chart counts all employed residents.
+    description: Employed people who travelled to work on Census day, by car as driver only.
+    gcp: {num: ["G62:One_method_Car_as_driver_P"], den: ["G62:Tot_P", "-G62:Did_not_go_to_work_P", "-G62:Worked_home_P", "-G62:Method_travel_to_work_ns_P"]}
+  - id: public_transport_share
+    label: Public transport to work
+    screen: commute
+    type: share
+    format: pct1
+    note: Share of employed residents who travelled to work on Census day, leaving out those who worked at home or did not go to work. The method-of-travel chart counts all employed residents.
+    description: Train, bus, ferry or tram alone, or a train or bus with other methods.
+    gcp:
+      num: ["G62:One_method_Train_P", "G62:One_method_Bus_P", "G62:One_method_Ferry_P", "G62:One_met_Tram_or_lt_rail_P", "G62:Two_methods_Train_Tot_P", "G62:Two_methods_Bus_Tot_P", "G62:Three_meth_Tr_2_oth_meth_P", "G62:Three_met_Bs_2_ot_met_ex_tr_P"]
+      den: ["G62:Tot_P", "-G62:Did_not_go_to_work_P", "-G62:Worked_home_P", "-G62:Method_travel_to_work_ns_P"]
+  - id: active_share
+    label: Walked or cycled to work
+    screen: commute
+    type: share
+    format: pct1
+    note: Share of employed residents who travelled to work on Census day, leaving out those who worked at home or did not go to work. The method-of-travel chart counts all employed residents.
+    gcp: {num: ["G62:One_method_Walked_only_P", "G62:One_method_Bicycle_P"], den: ["G62:Tot_P", "-G62:Did_not_go_to_work_P", "-G62:Worked_home_P", "-G62:Method_travel_to_work_ns_P"]}
+  - id: worked_home_share
+    label: Worked at home on Census day
+    screen: commute
+    type: share
+    format: pct1
+    gcp: {num: ["G62:Worked_home_P"], den: ["G62:Tot_P", "-G62:Did_not_go_to_work_P", "-G62:Method_travel_to_work_ns_P"]}
+
+# Bins for interpolating medians of custom areas: [variable, lower bound, upper bound].
+# The top bin is open; a median falling in it is reported as its lower bound.
+  - id: employed
+    label: Employed residents
+    screen: work
+    type: count
+    format: int
+    note: People aged 15 and over who live here and had a job.
+    gcp: {num: ["G43:lfs_Tot_LF_P", "-G43:lfs_Unmplyed_lookng_for_wrk_P"]}
+    tsp: {num: ["T29:Lfs_Tot_LForc_C{yy}_P", "-T29:Lfs_Unem_LFW_C{yy}_P"]}
+  - id: jobs
+    label: Jobs located here
+    screen: work
+    type: count
+    format: int
+    note: Employed people whose place of work is in the area (Census Working Population Profile). Not published for suburbs.
+    gcp: {num: ["W09B:Tot_P"]}
+  - id: jobs_per_worker
+    label: Jobs per employed resident
+    screen: work
+    type: ratio
+    format: dec2
+    note: Jobs located here divided by employed residents. Above 1 the area draws workers in; below 1 its residents commute out.
+    gcp: {num: ["W09B:Tot_P"], den: ["G43:lfs_Tot_LF_P", "-G43:lfs_Unmplyed_lookng_for_wrk_P"]}
+  - id: rent_to_income
+    label: Median rent as a share of median household income
+    screen: housing
+    type: external
+    format: pct1
+    note: Median weekly rent divided by median weekly household income. A rough affordability gauge; ABS doesn't publish rent stress in the DataPacks.
+  - id: proj_pop
+    label: Projected population (QGSO medium series)
+    screen: people
+    type: external
+    format: int
+    note: Queensland Government population projections, 2025 edition, medium series. 2021 is the base (ERP).
+  - id: proj_low
+    label: Projected population (QGSO low series)
+    screen: people
+    type: external
+    format: int
+    hidden: true
+  - id: proj_high
+    label: Projected population (QGSO high series)
+    screen: people
+    type: external
+    format: int
+    hidden: true
+
+bins:
+  rent_weekly:
+    - ["G40:R_1_74_Tot", 1, 75]
+    - ["G40:R_75_99_Tot", 75, 100]
+    - ["G40:R_100_149_Tot", 100, 150]
+    - ["G40:R_150_199_Tot", 150, 200]
+    - ["G40:R_200_224_Tot", 200, 225]
+    - ["G40:R_225_274_Tot", 225, 275]
+    - ["G40:R_275_349_Tot", 275, 350]
+    - ["G40:R_350_449_Tot", 350, 450]
+    - ["G40:R_450_549_Tot", 450, 550]
+    - ["G40:R_550_649_Tot", 550, 650]
+    - ["G40:R_650_749_Tot", 650, 750]
+    - ["G40:R_750_849_Tot", 750, 850]
+    - ["G40:R_850_949_Tot", 850, 950]
+    - ["G40:R_950_over_Tot", 950, null]
+  mortgage_monthly:
+    - ["G38:M_0_299_Tot", 0, 300]
+    - ["G38:M_300_449_Tot", 300, 450]
+    - ["G38:M_450_599_Tot", 450, 600]
+    - ["G38:M_600_799_Tot", 600, 800]
+    - ["G38:M_800_999_Tot", 800, 1000]
+    - ["G38:M_1000_1399_Tot", 1000, 1400]
+    - ["G38:M_1400_1799_Tot", 1400, 1800]
+    - ["G38:M_1800_2399_Tot", 1800, 2400]
+    - ["G38:M_2400_2999_Tot", 2400, 3000]
+    - ["G38:M_3000_3999_Tot", 3000, 4000]
+    - ["G38:M_4000_over_Tot", 4000, null]
+  household_income_weekly:
+    - ["G33:Negative_Nil_income_Tot", 0, 1]
+    - ["G33:HI_1_149_Tot", 1, 150]
+    - ["G33:HI_150_299_Tot", 150, 300]
+    - ["G33:HI_300_399_Tot", 300, 400]
+    - ["G33:HI_400_499_Tot", 400, 500]
+    - ["G33:HI_500_649_Tot", 500, 650]
+    - ["G33:HI_650_799_Tot", 650, 800]
+    - ["G33:HI_800_999_Tot", 800, 1000]
+    - ["G33:HI_1000_1249_Tot", 1000, 1250]
+    - ["G33:HI_1250_1499_Tot", 1250, 1500]
+    - ["G33:HI_1500_1749_Tot", 1500, 1750]
+    - ["G33:HI_1750_1999_Tot", 1750, 2000]
+    - ["G33:HI_2000_2499_Tot", 2000, 2500]
+    - ["G33:HI_2500_2999_Tot", 2500, 3000]
+    - ["G33:HI_3000_3499_Tot", 3000, 3500]
+    - ["G33:HI_3500_3999_Tot", 3500, 4000]
+    - ["G33:HI_4000_more_Tot", 4000, null]
+  # Single years 0-79 come from G04A/G04B; generated in code (see census.age_bins).
+  age_single_years: generated
+
+# ---------------------------------------------------------------------------- breakdowns
+# Category counts behind the charts. Same variable syntax as indicators.
+
+breakdowns:
+  - id: age
+    label: Age
+    screen: people
+    unit: people
+    categories:
+      - {label: "0-4",   gcp: ["G01:Age_0_4_yr_P"],   tsp: ["T01:Age_0_4_C{yy}_P"]}
+      - {label: "5-14",  gcp: ["G01:Age_5_14_yr_P"],  tsp: ["T01:Age_5_14_C{yy}_P"]}
+      - {label: "15-19", gcp: ["G01:Age_15_19_yr_P"], tsp: ["T01:Age_15_19_C{yy}_P"]}
+      - {label: "20-24", gcp: ["G01:Age_20_24_yr_P"], tsp: ["T01:Age_20_24_C{yy}_P"]}
+      - {label: "25-34", gcp: ["G01:Age_25_34_yr_P"], tsp: ["T01:Age_25_34_C{yy}_P"]}
+      - {label: "35-44", gcp: ["G01:Age_35_44_yr_P"], tsp: ["T01:Age_35_44_C{yy}_P"]}
+      - {label: "45-54", gcp: ["G01:Age_45_54_yr_P"], tsp: ["T01:Age_45_54_C{yy}_P"]}
+      - {label: "55-64", gcp: ["G01:Age_55_64_yr_P"], tsp: ["T01:Age_55_64_C{yy}_P"]}
+      - {label: "65-74", gcp: ["G01:Age_65_74_yr_P"], tsp: ["T01:Age_65_74_C{yy}_P"]}
+      - {label: "75-84", gcp: ["G01:Age_75_84_yr_P"], tsp: ["T01:Age_75_84_C{yy}_P"]}
+      - {label: "85+",   gcp: ["G01:Age_85ov_P"],     tsp: ["T01:Age_grp_85over_C{yy}_P"]}
+  - id: household_type
+    label: Household type
+    screen: households
+    unit: households
+    categories:
+      - {label: Family,       gcp: ["G35:Total_FamHhold"],   tsp: ["T14:C{yy}_Tot_FH_Tot"]}
+      - {label: Lone person,  gcp: ["G35:Num_Psns_UR_1_Total"], tsp: ["T14:C{yy}_Tot_LP_H"]}
+      - {label: Group,        gcp: ["G35:Total_NonFamHhold", "-G35:Num_Psns_UR_1_Total"], tsp: ["T14:C{yy}_Tot_GH"]}
+  - id: household_size
+    label: People in the household
+    screen: households
+    unit: households
+    categories:
+      - {label: "1",  gcp: ["G35:Num_Psns_UR_1_Total"]}
+      - {label: "2",  gcp: ["G35:Num_Psns_UR_2_Total"]}
+      - {label: "3",  gcp: ["G35:Num_Psns_UR_3_Total"]}
+      - {label: "4",  gcp: ["G35:Num_Psns_UR_4_Total"]}
+      - {label: "5",  gcp: ["G35:Num_Psns_UR_5_Total"]}
+      - {label: "6+", gcp: ["G35:Num_Psns_UR_6mo_Total"]}
+  - id: vehicles
+    label: Cars per household
+    screen: households
+    unit: households
+    categories:
+      - {label: "None", gcp: ["G34:Num_MVs_per_dweling_0_MVs"]}
+      - {label: "1",    gcp: ["G34:Num_MVs_per_dweling_1_MVs"]}
+      - {label: "2",    gcp: ["G34:Num_MVs_per_dweling_2_MVs"]}
+      - {label: "3",    gcp: ["G34:Num_MVs_per_dweling_3_MVs"]}
+      - {label: "4+",   gcp: ["G34:Num_MVs_per_dweling_4mo_MVs"]}
+  - id: dwelling_type
+    label: Dwelling type
+    screen: housing
+    unit: occupied dwellings
+    categories:
+      - {label: Separate house, gcp: ["G36:OPDs_Separate_house_Dwellings"], tsp: ["T15:C{yy}_Se_h_Tot"]}
+      - label: Semi-detached or townhouse
+        gcp: ["G36:OPDs_SD_r_t_h_th_Tot_Dwgs"]
+        tsp: {2011: ["T15:C11_SDRTHT_Tot"], 2016: ["T15:C16_SDRTHT_Tot_Tot"], 2021: ["T15:C21_SDRTHT_Tot_Tot"]}
+      - {label: Flat or apartment, gcp: ["G36:OPDs_Flt_apart_Tot_Dwgs"], tsp: ["T15:C{yy}_F_a_Tot_Tot"]}
+      - {label: Other, gcp: ["G36:OPDs_Other_dwelling_Tot_Dwgs"], tsp: ["T15:C{yy}_OD_Tot_Tot"]}
+  - id: tenure
+    label: Tenure
+    screen: housing
+    unit: occupied dwellings
+    categories:
+      - label: Owned outright
+        gcp: ["G37:O_OR_Total"]
+        tsp: {2011: ["T18:C11_Owned_Outright_Tot"], 2016: ["T18:C16_OO_Tot"], 2021: ["T18:C21_OO_Tot"]}
+      - label: Mortgage
+        gcp: ["G37:O_MTG_Total"]
+        tsp: {2011: ["T18:C11_Owned_with_mortgage_Tot"], 2016: ["T18:C16_OWM_Tot"], 2021: ["T18:C21_OWM_Tot"]}
+      - label: Rented privately
+        gcp: ["G37:R_Tot_Total", "-G37:R_ST_h_auth_Total", "-G37:R_Com_Hp_Total"]
+        tsp: {2011: ["T18:C11_R_Tot_Tot", "-T18:C11_R_ST_House_Auth_Tot", "-T18:C11_R_CHP_Tot"], 2016: ["T18:C16_R_Tot_Tot", "-T18:C16_R_STHA_Tot", "-T18:C16_R_CHP_Tot"], 2021: ["T18:C21_R_Tot_Tot", "-T18:C21_R_STHA_Tot", "-T18:C21_R_CHP_Tot"]}
+      - label: Social housing
+        gcp: ["G37:R_ST_h_auth_Total", "G37:R_Com_Hp_Total"]
+        tsp: {2011: ["T18:C11_R_ST_House_Auth_Tot", "T18:C11_R_CHP_Tot"], 2016: ["T18:C16_R_STHA_Tot", "T18:C16_R_CHP_Tot"], 2021: ["T18:C21_R_STHA_Tot", "T18:C21_R_CHP_Tot"]}
+      - {label: Other, gcp: ["G37:Oth_ten_type_Total"], tsp: ["T18:C{yy}_OTT_Tot"]}
+  - id: household_income
+    label: Weekly household income (2021 dollars)
+    screen: income
+    unit: households
+    categories:
+      - {label: "Under $500",      gcp: ["G33:Negative_Nil_income_Tot", "G33:HI_1_149_Tot", "G33:HI_150_299_Tot", "G33:HI_300_399_Tot", "G33:HI_400_499_Tot"]}
+      - {label: "$500-$999",       gcp: ["G33:HI_500_649_Tot", "G33:HI_650_799_Tot", "G33:HI_800_999_Tot"]}
+      - {label: "$1,000-$1,499",   gcp: ["G33:HI_1000_1249_Tot", "G33:HI_1250_1499_Tot"]}
+      - {label: "$1,500-$1,999",   gcp: ["G33:HI_1500_1749_Tot", "G33:HI_1750_1999_Tot"]}
+      - {label: "$2,000-$2,999",   gcp: ["G33:HI_2000_2499_Tot", "G33:HI_2500_2999_Tot"]}
+      - {label: "$3,000 or more",  gcp: ["G33:HI_3000_3499_Tot", "G33:HI_3500_3999_Tot", "G33:HI_4000_more_Tot"]}
+  - id: qualification
+    label: Highest qualification (aged 15+)
+    screen: work
+    unit: people
+    categories:
+      - {label: Postgraduate,          gcp: ["G43:non_sch_qual_PostGrad_Dgre_P"],  tsp: ["T29:H_no_sc_qu_Po_De_C{yy}_P"]}
+      - {label: Graduate diploma,      gcp: ["G43:non_sch_qual_Gr_Dip_Gr_Crt_P"],  tsp: ["T29:H_n_s_q_Gr_D_G_Ce_C{yy}_P"]}
+      - {label: Bachelor,              gcp: ["G43:non_sch_qual_Bchelr_Degree_P"],  tsp: ["T29:H_n_s_q_BD_C{yy}_P"]}
+      - {label: Diploma,               gcp: ["G43:non_sch_qual_Advnd_Dip_Dip_P"],  tsp: ["T29:H_n_s_q_AdDip_DL_C{yy}_P"]}
+      - {label: Certificate III/IV,    gcp: ["G43:non_sch_qual_Cert3a4_Level_P"],  tsp: ["T29:H_n_s_q_Cert_III_IV_C{yy}_P"]}
+      - {label: Certificate I/II,      gcp: ["G43:non_sch_qual_Cert1a2_Level_P"],  tsp: ["T29:H_n_s_q_Cert_I_II_C{yy}_P"]}
+  - id: labour_force_status
+    label: Labour force status (aged 15+)
+    screen: work
+    unit: people
+    categories:
+      - {label: Full time,           gcp: ["G43:lfs_Emplyed_wrked_full_time_P"], tsp: ["T29:Lfs_Em_FT_C{yy}_P"]}
+      - {label: Part time,           gcp: ["G43:lfs_Emplyed_wrked_part_time_P"], tsp: ["T29:Lfs_Em_PT_C{yy}_P"]}
+      - {label: Employed, away,      gcp: ["G43:lfs_Employed_away_from_work_P"], tsp: ["T29:Lfs_Em_AFWr_C{yy}_P"]}
+      - {label: Unemployed,          gcp: ["G43:lfs_Unmplyed_lookng_for_wrk_P"], tsp: ["T29:Lfs_Unem_LFW_C{yy}_P"]}
+      - {label: Not in labour force, gcp: ["G43:lfs_N_the_labour_force_P"],      tsp: ["T29:N_LForc_C{yy}_P"]}
+  - id: commute_mode
+    label: Travel to work on Census day
+    screen: commute
+    unit: employed people
+    categories:
+      - {label: Car as driver,     gcp: ["G62:One_method_Car_as_driver_P"]}
+      - {label: Car as passenger,  gcp: ["G62:One_method_Car_as_passenger_P"]}
+      - label: Public transport
+        gcp: ["G62:One_method_Train_P", "G62:One_method_Bus_P", "G62:One_method_Ferry_P", "G62:One_met_Tram_or_lt_rail_P", "G62:Two_methods_Train_Tot_P", "G62:Two_methods_Bus_Tot_P", "G62:Three_meth_Tr_2_oth_meth_P", "G62:Three_met_Bs_2_ot_met_ex_tr_P"]
+      - {label: Walked or cycled,  gcp: ["G62:One_method_Walked_only_P", "G62:One_method_Bicycle_P"]}
+      - label: Other
+        gcp: ["G62:One_method_Tot_one_method_P", "G62:Two_methods_Tot_two_methods_P", "G62:Three_meth_Tot_three_meth_P", "-G62:One_method_Car_as_driver_P", "-G62:One_method_Car_as_passenger_P", "-G62:One_method_Train_P", "-G62:One_method_Bus_P", "-G62:One_method_Ferry_P", "-G62:One_met_Tram_or_lt_rail_P", "-G62:Two_methods_Train_Tot_P", "-G62:Two_methods_Bus_Tot_P", "-G62:Three_meth_Tr_2_oth_meth_P", "-G62:Three_met_Bs_2_ot_met_ex_tr_P", "-G62:One_method_Walked_only_P", "-G62:One_method_Bicycle_P"]
+      - {label: Worked at home,    gcp: ["G62:Worked_home_P"]}
+
+# Headline tiles on the Overview screen, in order.
+  - id: pyramid_male
+    label: Males by age
+    screen: people
+    unit: people
+    categories:
+      - {label: "0-4", gcp: ["G04A:Age_yr_0_4_M"], tsp: ["T03A:Age_0_4_C{yy}_M"]}
+      - {label: "5-9", gcp: ["G04A:Age_yr_5_9_M"], tsp: ["T03A:Age_5_9_C{yy}_M"]}
+      - {label: "10-14", gcp: ["G04A:Age_yr_10_14_M"], tsp: ["T03A:Age_10_14_C{yy}_M"]}
+      - {label: "15-19", gcp: ["G04A:Age_yr_15_19_M"], tsp: ["T03B:Age_15_19_C{yy}_M"]}
+      - {label: "20-24", gcp: ["G04A:Age_yr_20_24_M"], tsp: ["T03B:Age_20_24_C{yy}_M"]}
+      - {label: "25-29", gcp: ["G04A:Age_yr_25_29_M"], tsp: ["T03B:Age_25_29_C{yy}_M"]}
+      - {label: "30-34", gcp: ["G04A:Age_yr_30_34_M"], tsp: ["T03B:Age_30_34_C{yy}_M"]}
+      - {label: "35-39", gcp: ["G04A:Age_yr_35_39_M"], tsp: ["T03C:Age_35_39_C{yy}_M"]}
+      - {label: "40-44", gcp: ["G04A:Age_yr_40_44_M"], tsp: ["T03C:Age_40_44_C{yy}_M"]}
+      - {label: "45-49", gcp: ["G04A:Age_yr_45_49_M"], tsp: ["T03C:Age_45_49_C{yy}_M"]}
+      - {label: "50-54", gcp: ["G04A:Age_yr_50_54_M"], tsp: ["T03C:Age_50_54_C{yy}_M"]}
+      - {label: "55-59", gcp: ["G04B:Age_yr_55_59_M"], tsp: ["T03D:Age_55_59_C{yy}_M"]}
+      - {label: "60-64", gcp: ["G04B:Age_yr_60_64_M"], tsp: ["T03D:Age_60_64_C{yy}_M"]}
+      - {label: "65-69", gcp: ["G04B:Age_yr_65_69_M"], tsp: ["T03D:Age_65_69_C{yy}_M"]}
+      - {label: "70-74", gcp: ["G04B:Age_yr_70_74_M"], tsp: ["T03E:Age_70_74_C{yy}_M"]}
+      - {label: "75-79", gcp: ["G04B:Age_yr_75_79_M"], tsp: ["T03E:Age_75_79_C{yy}_M"]}
+      - {label: "80-84", gcp: ["G04B:Age_yr_80_84_M"], tsp: ["T03E:Age_80_84_C{yy}_M"]}
+      - {label: "85+", gcp: ["G04B:Age_yr_85_89_M", "G04B:Age_yr_90_94_M", "G04B:Age_yr_95_99_M", "G04B:Age_yr_100_yr_over_M"], tsp: ["T03E:Age_85over_C{yy}_M"]}
+  - id: pyramid_female
+    label: Females by age
+    screen: people
+    unit: people
+    categories:
+      - {label: "0-4", gcp: ["G04A:Age_yr_0_4_F"], tsp: ["T03A:Age_0_4_C{yy}_F"]}
+      - {label: "5-9", gcp: ["G04A:Age_yr_5_9_F"], tsp: ["T03A:Age_5_9_C{yy}_F"]}
+      - {label: "10-14", gcp: ["G04A:Age_yr_10_14_F"], tsp: ["T03A:Age_10_14_C{yy}_F"]}
+      - {label: "15-19", gcp: ["G04A:Age_yr_15_19_F"], tsp: ["T03B:Age_15_19_C{yy}_F"]}
+      - {label: "20-24", gcp: ["G04A:Age_yr_20_24_F"], tsp: ["T03B:Age_20_24_C{yy}_F"]}
+      - {label: "25-29", gcp: ["G04A:Age_yr_25_29_F"], tsp: ["T03B:Age_25_29_C{yy}_F"]}
+      - {label: "30-34", gcp: ["G04A:Age_yr_30_34_F"], tsp: ["T03B:Age_30_34_C{yy}_F"]}
+      - {label: "35-39", gcp: ["G04A:Age_yr_35_39_F"], tsp: ["T03C:Age_35_39_C{yy}_F"]}
+      - {label: "40-44", gcp: ["G04A:Age_yr_40_44_F"], tsp: ["T03C:Age_40_44_C{yy}_F"]}
+      - {label: "45-49", gcp: ["G04A:Age_yr_45_49_F"], tsp: ["T03C:Age_45_49_C{yy}_F"]}
+      - {label: "50-54", gcp: ["G04A:Age_yr_50_54_F"], tsp: ["T03C:Age_50_54_C{yy}_F"]}
+      - {label: "55-59", gcp: ["G04B:Age_yr_55_59_F"], tsp: ["T03D:Age_55_59_C{yy}_F"]}
+      - {label: "60-64", gcp: ["G04B:Age_yr_60_64_F"], tsp: ["T03D:Age_60_64_C{yy}_F"]}
+      - {label: "65-69", gcp: ["G04B:Age_yr_65_69_F"], tsp: ["T03D:Age_65_69_C{yy}_F"]}
+      - {label: "70-74", gcp: ["G04B:Age_yr_70_74_F"], tsp: ["T03E:Age_70_74_C{yy}_F"]}
+      - {label: "75-79", gcp: ["G04B:Age_yr_75_79_F"], tsp: ["T03E:Age_75_79_C{yy}_F"]}
+      - {label: "80-84", gcp: ["G04B:Age_yr_80_84_F"], tsp: ["T03E:Age_80_84_C{yy}_F"]}
+      - {label: "85+", gcp: ["G04B:Age_yr_85_89_F", "G04B:Age_yr_90_94_F", "G04B:Age_yr_95_99_F", "G04B:Age_yr_100_yr_over_F"], tsp: ["T03E:Age_85over_C{yy}_F"]}
+  - id: jobs_industry
+    label: Jobs located here, by industry
+    screen: work
+    unit: jobs
+    categories:
+      - {label: "Agriculture, forestry and fishing", gcp: ["W09A:AgFF_Tot_P"]}
+      - {label: "Mining", gcp: ["W09A:Min_Tot_P"]}
+      - {label: "Manufacturing", gcp: ["W09A:Mnf_Tot_P"]}
+      - {label: "Electricity, gas, water and waste", gcp: ["W09A:EGWWS_Tot_P"]}
+      - {label: "Construction", gcp: ["W09A:Const_Tot_P"]}
+      - {label: "Wholesale trade", gcp: ["W09A:WST_Tot_P"]}
+      - {label: "Retail trade", gcp: ["W09A:RetT_Tot_P"]}
+      - {label: "Accommodation and food services", gcp: ["W09A:AcFd_Tot_P"]}
+      - {label: "Transport, postal and warehousing", gcp: ["W09B:TPW_Tot_P"]}
+      - {label: "Information media and telecoms", gcp: ["W09B:IMT_Tot_P"]}
+      - {label: "Financial and insurance services", gcp: ["W09B:FinIns_Tot_P"]}
+      - {label: "Rental, hiring and real estate", gcp: ["W09B:RHRE_Tot_P"]}
+      - {label: "Professional, scientific and technical", gcp: ["W09B:ProSTS_Tot_P"]}
+      - {label: "Administrative and support services", gcp: ["W09B:AdSup_Tot_P"]}
+      - {label: "Public administration and safety", gcp: ["W09B:PubAS_Tot_P"]}
+      - {label: "Education and training", gcp: ["W09B:EdTrn_Tot_P"]}
+      - {label: "Health care and social assistance", gcp: ["W09B:HC_SA_Tot_P"]}
+      - {label: "Arts and recreation services", gcp: ["W09B:ArtsR_Tot_P"]}
+      - {label: "Other services", gcp: ["W09B:OthSvs_Tot_P"]}
+  - id: resident_industry
+    label: Employed residents, by industry
+    screen: work
+    unit: employed residents
+    categories:
+      - {label: "Agriculture, forestry and fishing", gcp: ["G54C:P_Ag_For_Fshg_Tot"]}
+      - {label: "Mining", gcp: ["G54C:P_Mining_Tot"]}
+      - {label: "Manufacturing", gcp: ["G54C:P_Manufact_Tot"]}
+      - {label: "Electricity, gas, water and waste", gcp: ["G54C:P_El_Gas_Wt_Waste_Tot"]}
+      - {label: "Construction", gcp: ["G54C:P_Constru_Tot"]}
+      - {label: "Wholesale trade", gcp: ["G54C:P_WhlesaleTde_Tot"]}
+      - {label: "Retail trade", gcp: ["G54C:P_RetTde_Tot"]}
+      - {label: "Accommodation and food services", gcp: ["G54C:P_Accom_food_Tot"]}
+      - {label: "Transport, postal and warehousing", gcp: ["G54C:P_Trans_post_wrehsg_Tot"]}
+      - {label: "Information media and telecoms", gcp: ["G54C:P_Info_media_teleco_Tot"]}
+      - {label: "Financial and insurance services", gcp: ["G54C:P_Fin_Insur_Tot"]}
+      - {label: "Rental, hiring and real estate", gcp: ["G54C:P_RtnHir_REst_Tot"]}
+      - {label: "Professional, scientific and technical", gcp: ["G54C:P_Pro_scien_tec_Tot"]}
+      - {label: "Administrative and support services", gcp: ["G54C:P_Admin_supp_Tot"]}
+      - {label: "Public administration and safety", gcp: ["G54C:P_Public_admin_sfty_Tot"]}
+      - {label: "Education and training", gcp: ["G54C:P_Educ_trng_Tot"]}
+      - {label: "Health care and social assistance", gcp: ["G54C:P_HlthCare_SocAs_Tot"]}
+      - {label: "Arts and recreation services", gcp: ["G54C:P_Art_recn_Tot"]}
+      - {label: "Other services", gcp: ["G54D:P_Oth_scs_Tot"]}
+  - id: jobs_occupation
+    label: Jobs located here, by occupation
+    screen: work
+    unit: jobs
+    categories:
+      - {label: "Managers", gcp: ["W13:Mng_Tot_P"]}
+      - {label: "Professionals", gcp: ["W13:Pro_Tot_P"]}
+      - {label: "Technicians and trades workers", gcp: ["W13:TecTW_Tot_P"]}
+      - {label: "Community and personal service workers", gcp: ["W13:CoPSW_Tot_P"]}
+      - {label: "Clerical and administrative workers", gcp: ["W13:ClAW_Tot_P"]}
+      - {label: "Sales workers", gcp: ["W13:SWs_Tot_P"]}
+      - {label: "Machinery operators and drivers", gcp: ["W13:MaOpD_Tot_P"]}
+      - {label: "Labourers", gcp: ["W13:Lab_Tot_P"]}
+  - id: resident_occupation
+    label: Employed residents, by occupation
+    screen: work
+    unit: employed residents
+    categories:
+      - {label: "Managers", gcp: ["G60B:P_Tot_Managers"]}
+      - {label: "Professionals", gcp: ["G60B:P_Tot_Professionals"]}
+      - {label: "Technicians and trades workers", gcp: ["G60B:P_Tot_TechnicTrades_W"]}
+      - {label: "Community and personal service workers", gcp: ["G60B:P_Tot_CommunPersnlSvc_W"]}
+      - {label: "Clerical and administrative workers", gcp: ["G60B:P_Tot_ClericalAdminis_W"]}
+      - {label: "Sales workers", gcp: ["G60B:P_Tot_Sales_W"]}
+      - {label: "Machinery operators and drivers", gcp: ["G60B:P_Tot_Mach_oper_drivers"]}
+      - {label: "Labourers", gcp: ["G60B:P_Tot_Labourers"]}
+  - id: bedrooms
+    label: Bedrooms
+    screen: housing
+    unit: occupied dwellings
+    categories:
+      - {label: "None or studio", gcp: ["G41:Total_NofB_0_i_b"]}
+      - {label: "1", gcp: ["G41:Total_NofB_1"]}
+      - {label: "2", gcp: ["G41:Total_NofB_2"]}
+      - {label: "3", gcp: ["G41:Total_NofB_3"]}
+      - {label: "4", gcp: ["G41:Total_NofB_4"]}
+      - {label: "5+", gcp: ["G41:Total_NofB_5", "G41:Total_NofB_6_or_m"]}
+
+overview: [erp, households, dwellings, jobs, median_age, median_household_income]
