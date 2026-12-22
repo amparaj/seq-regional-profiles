@@ -6,11 +6,9 @@ Queensland. Overview, People, Housing, Economy, Transport, an all-indicators tab
 compare-two-areas mode; three Censuses of change, population every year since 2001 and projections to
 2046; and a PDF report for any area.
 
-It's an Australian take on WFRC's
-[APP-Community-Profiles](https://github.com/WFRCAnalytics/APP-Community-Profiles) for the
-Wasatch Front. It presents much the same data, with its own design: a maroon masthead with the topics as
-folder tabs across it, a card header with a locator map, key-figure cards that rank each area among its
-peers, and a light page of chart cards. Built on open data only:
+The design: a maroon masthead with the topics as folder tabs across it, a card header with a locator
+map, key-figure cards that rank each area among its peers, and a light page of chart cards. Built on
+open data only:
 
 | What | Source |
 |---|---|
