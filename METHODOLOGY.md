@@ -61,8 +61,16 @@ compare picker offers an area's sub-region.
   These are ABS's own counts, not estimates: the councils (and Greater Brisbane and Queensland) are on the same
   boundaries in 2016 as in 2021, and in 2011 too, except that Noosa was still part of Sunshine Coast. So Noosa
   and Sunshine Coast have no 2011 figures for these measures, but their combined 2011 count fills the Northern
-  sub-region. SA2s, suburbs, and the region and Western sub-region (which take in Toowoomba's urban SA2s) show
-  2021 only for these measures for now. The 2011 income bands break at $600, not $650, so the share of households
+  sub-region.
+  SA2s use custom areas uploaded to TableBuilder: each 2021 SA2 is built from the 2016 mesh blocks or 2011 SA1s
+  that fall inside it (ABS correspondences; the area lists are in `sources/tablebuilder/<year>/sa2_groups.csv`),
+  so TableBuilder sums whole small areas and applies its privacy adjustment once per SA2. In 2016 every SEQ mesh
+  block lies wholly inside one 2021 SA2, so the SA2 figures are exact. In 2011, 46 SA2s share an SA1 with a
+  neighbour (listed in `sources/tablebuilder/2011/sa2_inexact.txt`); those show no 2011 figure for these measures,
+  but they still count towards the region and Western sub-region, which they share whole. The region and Western
+  sub-region therefore have 2011 and 2016 figures too. Suburbs stay 2021 only, and jobs (counted where people work)
+  stay at council level, because TableBuilder's place-of-work data can't be grouped into custom areas.
+  The 2011 income bands break at $600, not $650, so the share of households
   under $650 a week and the income chart start in 2016.
 - **Estimated resident population (ERP)** (ABS Data API): 30 June each year from 2001. Councils come from
   *ERP by LGA* (2001-2021) and *Data by Region* (2020 on), both on 2021 council boundaries. SA2s, Queensland

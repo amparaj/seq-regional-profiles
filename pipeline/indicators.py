@@ -107,6 +107,7 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame]:
     gcp = with_custom(frames["GCP"], area_df)
     tsp = with_custom(frames["TSP"], area_df)
     tb = {y: with_custom(f, area_df) for y, f in tablebuilder.load().items()}
+    tb = {y: f.drop(index=[i for i in tablebuilder.hidden(y) if i in f.index]) for y, f in tb.items()}
 
     out = []
     for ind in cfg["indicators"]:

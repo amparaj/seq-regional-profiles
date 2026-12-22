@@ -106,14 +106,20 @@ def tablebuilder_vs_tsp(frames) -> list[dict]:
             "occupied dwellings": ("D3:in_scope", [f"T15:C{yy}_Tot_Tot"]),
         }
         for name, (col, spec_) in pairs.items():
-            diffs = {}
-            for a in tb.index:
+            over, worst, n = [], (0.0, None), 0         # (relative difference, area) among areas of 1,000+
+            for a in tb.index.difference(list(tablebuilder.hidden(year))):
+                if col not in tb or pd.isna(tb.at[a, col]):
+                    continue
                 parts = [p for p in tablebuilder.parts_of(a) if p in tsp.index]
                 ref = indicators.spec.total(tsp.loc[parts], spec_, None).sum()
-                diffs[a] = abs(tb.at[a, col] / ref - 1) if ref else np.inf
-            worst = max(diffs, key=diffs.get)
-            rows.append({"year": year, "count": name, "areas": len(diffs), "max_rel_diff": diffs[worst],
-                         "worst_area": worst, "ok": bool(diffs[worst] <= 0.005)})
+                got, n = tb.at[a, col], n + 1
+                # as the import checks it: within 0.5%, or a few people either way in a small area
+                if abs(got - ref) > max(0.005 * ref, tablebuilder.SMALL):
+                    over.append(a)
+                if ref >= MIN_POPULATION and abs(got / ref - 1) > worst[0]:
+                    worst = (abs(got / ref - 1), a)
+            rows.append({"year": year, "count": name, "areas": n, "max_rel_diff": float(worst[0]),
+                         "worst_area": worst[1], "outside_tolerance": over, "ok": not over})
     return rows
 
 
@@ -149,7 +155,7 @@ def run() -> dict:
           "of the region's Census population")
     for r in report["tablebuilder_vs_tsp"]:
         print(f"  TableBuilder vs TSP {r['year']} {r['count']}: max diff {r['max_rel_diff']:.2%} over {r['areas']} areas"
-              + ("" if r["ok"] else f"  ! worst {r['worst_area']}"))
+              + ("" if r["ok"] else f"  ! outside tolerance: {r['outside_tolerance'][:8]}"))
     return report
 
 

@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-22T12:57Z",
+  "built": "2026-12-22T22:35Z",
   "tsp_vs_gcp": [
     {
       "indicator": "population",
@@ -376,49 +376,57 @@
     {
       "year": 2011,
       "count": "people",
-      "areas": 13,
-      "max_rel_diff": 8.582954252855934e-05,
-      "worst_area": "lga:34580",
+      "areas": 316,
+      "max_rel_diff": 0.0017196904557179593,
+      "worst_area": "sa2:309101269",
+      "outside_tolerance": [],
       "ok": true
     },
     {
       "year": 2011,
       "count": "employed",
-      "areas": 13,
-      "max_rel_diff": 0.0005460005460005135,
-      "worst_area": "lga:34580",
+      "areas": 316,
+      "max_rel_diff": 0.005063291139240533,
+      "worst_area": "sa2:316071546",
+      "outside_tolerance": [],
       "ok": true
     },
     {
       "year": 2011,
       "count": "occupied dwellings",
-      "areas": 13,
-      "max_rel_diff": 0.0001680672268907779,
-      "worst_area": "lga:34580",
+      "areas": 316,
+      "max_rel_diff": 0.006476683937823857,
+      "worst_area": "sa2:309101268",
+      "outside_tolerance": [],
       "ok": true
     },
     {
       "year": 2016,
       "count": "people",
-      "areas": 14,
+      "areas": 363,
       "max_rel_diff": 0.0,
-      "worst_area": "gccsa:3GBRI",
+      "worst_area": null,
+      "outside_tolerance": [],
       "ok": true
     },
     {
       "year": 2016,
       "count": "employed",
-      "areas": 14,
-      "max_rel_diff": 0.0005451571869888872,
-      "worst_area": "lga:35740",
-      "ok": true
+      "areas": 363,
+      "max_rel_diff": 0.007260726072607304,
+      "worst_area": "sa2:309071555",
+      "outside_tolerance": [
+        "sa2:309071555"
+      ],
+      "ok": false
     },
     {
       "year": 2016,
       "count": "occupied dwellings",
-      "areas": 14,
-      "max_rel_diff": 0.0004662548082527973,
-      "worst_area": "lga:36580",
+      "areas": 363,
+      "max_rel_diff": 0.006118881118881037,
+      "worst_area": "sa2:313021367",
+      "outside_tolerance": [],
       "ok": true
     }
   ]

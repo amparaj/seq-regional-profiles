@@ -11,7 +11,7 @@ Areas are matched by name to the 2021 areas. Boundaries:
     councils together): it fills the Northern sub-region, but neither council on its own.
   - SA2s are custom groups uploaded to TableBuilder (tools/tablebuilder_sa2.py): for 2016, the mesh blocks of each
     2021 SA2, which is exact (no SEQ mesh block crosses a 2021 SA2 boundary); for 2011, SA1s, so the SA2s an SA1 is
-    split between are listed in sources/tablebuilder/2011/sa2_inexact.txt and left out. Jobs (place of work) have
+    split between are listed in sources/tablebuilder/2011/sa2_inexact.txt: not shown, but counted in the region. Jobs (place of work) have
     no small areas in TableBuilder, so jobs stop at councils.
 Every match is checked against the Time Series Profile's population (on 2021 boundaries): an area whose
 TableBuilder population is off by more than 0.5% is dropped, since its boundary must differ.
@@ -187,8 +187,6 @@ def build() -> pd.DataFrame:
             df = pd.concat(parts)
             df.index = [ids.get(f"{level}:{_plain(n)}") for n in df.index]
             df = df[df.index.notna()]
-            if level == "SA2":
-                df = df.drop(index=[i for i in df.index if i in _inexact(year)])
             frame = pd.DataFrame({f"{table}:{c}": df[c] for c in df.columns} | derive(table, df))
             cols.setdefault(table, []).append(frame)
         wide = pd.concat([pd.concat(v) for v in cols.values()], axis=1)
@@ -206,19 +204,30 @@ def build() -> pd.DataFrame:
     return out
 
 
-def _inexact(year: int) -> set[str]:
-    """SA2s whose custom group can't match the 2021 SA2 exactly (2011: an SA1 split between SA2s); left out."""
+def hidden(year: int) -> set[str]:
+    """SA2s whose custom group can't match the 2021 SA2 exactly (2011: an SA1 split between SA2s). They aren't shown,
+    but they still count towards the region and the Western sub-region (Toowoomba's urban SA2s), whose sums they
+    don't disturb: of the two split 2011 SA1s there, one lies between two of those SA2s, and only about 2% of the
+    other (a handful of people) is inside the region. Checked by tools/tablebuilder_sa2.py's split listing."""
     f = SRC / str(year) / "sa2_inexact.txt"
     return {f"sa2:{c}" for c in f.read_text(encoding="utf-8").split()} if f.exists() else set()
 
 
 def _check(wide: pd.DataFrame, tsp: pd.DataFrame, year: int) -> pd.DataFrame:
-    """Drop areas whose population (everyone in table P1) doesn't match the Time Series Profile on 2021 boundaries."""
+    """Drop areas whose population (everyone in a persons table) doesn't match the Time Series Profile on 2021 boundaries."""
     col = f"T01:Tot_persons_C{str(year)[2:]}_P"
     keep = []
     for a in wide.index:
+        if a in hidden(year):                       # not shown on their own (see hidden()), so not checked here
+            keep.append(a)
+            continue
         ref = tsp.loc[[p for p in parts_of(a) if p in tsp.index], col].sum()
-        got = wide.at[a, "P1:Total"] if "P1:Total" in wide else np.nan
+        # every persons table's Total is everyone counted; use the first this area has
+        got = next((wide.at[a, c] for c in ("P1:Total", "P2:Total", "P3:Total", "P4:Total")
+                    if c in wide and pd.notna(wide.at[a, c])), np.nan)
+        if pd.isna(got):
+            print(f"  ! {year} {a}: no persons table to check its population against; left out")
+            continue
         off = abs(got - ref) / ref if ref else np.inf
         # Small areas: ABS perturbs each table's cells separately, so allow a few people either way.
         if off > TOLERANCE and abs(got - ref) > SMALL:

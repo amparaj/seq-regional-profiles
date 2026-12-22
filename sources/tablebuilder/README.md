@@ -26,8 +26,12 @@ Finished batches are kept in `raw/tablebuilder-parts/`, so a re-run after a logo
 the 2021 areas, checks each against the Time Series Profile's population, and derives the groupings the 2021 tables use
 (see `METHODOLOGY.md`). The config's `tb:` entries then say which columns each measure uses.
 
-The rest of this page is what the script picks, if you'd rather do it by hand. SA2s will come from a custom geography
-(2016/2011 mesh blocks grouped into 2021 SA2s, uploaded with TableBuilder's Custom data); that isn't in the script yet.
+SA2 files (`*_SA2*.csv`) use custom areas: `tools/tablebuilder_sa2.py` groups the 2016 mesh blocks and 2011 SA1s into
+2021 SA2s (lists in `<year>/sa2_groups.csv`; 2011 SA2s split by an SA1 in `2011/sa2_inexact.txt`), the script uploads
+them with `--upload-sa2` (Custom data, "SA2 <code>" groups), and `--level SA2` exports the tables, in batches of SA2s
+small enough to download directly.
+
+The rest of this page is what the script picks, if you'd rather do it by hand.
 
 ## Step 0: check the geography first
 

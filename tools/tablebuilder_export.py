@@ -239,10 +239,18 @@ def wait_for_login(page: Page, minutes: int = 30) -> None:
     print(f"Log in to TableBuilder in the browser window. Waiting for the dataset list (up to {minutes} minutes)...",
           flush=True)
     end = time.time() + minutes * 60
+    blank_since = time.time()
     while True:
         try:
             if label(page, r"Census of Population and Housing$").is_visible():
                 break
+            if page.evaluate("document.body ? document.body.innerText.trim().length : 0"):
+                blank_since = time.time()
+            elif time.time() - blank_since > 15:    # stale session in the saved profile: start it afresh
+                print("The page is blank: clearing the old TableBuilder session and reloading.", flush=True)
+                page.context.clear_cookies()
+                page.goto(START)
+                blank_since = time.time()
         except PWError:                             # the page changed under us (login redirect): try again
             pass
         if time.time() > end:
@@ -280,11 +288,16 @@ def clear_table(page: Page) -> None:
 def search_variable(page: Page, text: str) -> None:
     by_id(page, "search").fill(text)
     press(page, "search button")
-    try:
-        page.locator("#searchStatusMessage").wait_for(state="hidden", timeout=30000)
+    status = page.locator("#searchStatusMessage")
+    try:                                    # wait for the search to start, then to finish (slow with a big table)
+        status.wait_for(state="visible", timeout=5000)
     except PWTimeout:
         pass
-    settle(page)
+    try:
+        status.wait_for(state="hidden", timeout=120000)
+    except PWTimeout:
+        pass
+    settle(page, 30000)
 
 
 def add_geography(page: Page, year: int, level: str, part: slice = slice(None)) -> int:
@@ -337,7 +350,7 @@ def find_variable(page: Page, t: Table) -> Locator:
         lab = page.locator("span.label:visible").filter(has_text=re.compile(t.label)).first
         for _ in range(3):
             try:
-                lab.wait_for(state="visible", timeout=4000)
+                lab.wait_for(state="visible", timeout=15000)
                 return lab
             except PWTimeout:
                 pass
