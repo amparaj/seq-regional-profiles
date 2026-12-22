@@ -1,0 +1,21 @@
+Australian Bureau of Statistics
+
+"2016 Census - Counting Dwellings, Place of Enumeration (MB)"
+"GCCSA by BEDRD Number of Bedrooms in Private Dwelling (ranges)"
+"Counting: Dwellings Location on Census Night"
+
+Filters:
+"Default summation","Dwellings Location on Census Night"
+
+"BEDRD Number of Bedrooms in Private Dwelling (ranges)","None (includes bedsitters)","One bedroom","Two bedrooms","Three bedrooms","Four bedrooms","Five bedrooms","Six bedrooms or more","Not stated","Not applicable","Total",
+"GCCSA",
+"Greater Brisbane",3391,34283,122520,308975,243257,53699,11990,55288,69492,902891,
+"Total",3391,34283,122520,308975,243257,53699,11990,55288,69492,902891,
+
+"Data source: Census of Population and Housing, 2016, TableBuilder"
+
+"INFO","Cells in this table have been randomly adjusted to avoid the release of confidential data. The sum of cells may differ to table totals. No reliance can be placed on small cells, as adjustments can have a greater impact."
+
+
+"Copyright Commonwealth of Australia, 2026, see abs.gov.au/copyright"
+"ABS data licensed under Creative Commons, see abs.gov.au/ccby"

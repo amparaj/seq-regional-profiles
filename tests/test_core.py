@@ -91,3 +91,44 @@ def test_config_columns_are_well_formed():
         for c in names:
             table, col = c.split(":")
             assert table[0] == pack[0] and col and "{" not in col
+
+
+# ---------------------------------------------------------------- TableBuilder
+
+def test_tablebuilder_income_ranges_skip_split_bands():
+    from pipeline import tablebuilder
+    df = pd.DataFrame({"Negative income": [1.0], "Nil income": [2.0], "$1-$399 ($1-$20,799)": [3.0],
+                       "$400-$599 ($20,800-$31,199)": [4.0], "$600-$2,999 (x)": [5.0], "$3,000 or more (x)": [6.0]})
+    out = tablebuilder._income(df)
+    assert out["D5:stated"].iloc[0] == 21
+    assert out["D5:3000_plus"].iloc[0] == 6
+    assert "D5:under_650" not in out          # 650 falls inside $600-$2,999: left out, not estimated
+    assert "D5:under_500" not in out
+
+
+def test_tablebuilder_travel_groups_like_g62():
+    from pipeline import tablebuilder
+    cols = {"Train": 1, "Ferry": 2, "Car, as driver": 10, "Car, as passenger": 3, "Bicycle": 4, "Truck": 5,
+            "Train, car as driver": 6, "Bus, ferry, other": 7, "Ferry, car as driver": 8, "Walked only": 9,
+            "Worked at home": 20, "Did not go to work": 30, "Not stated": 40, "Not applicable": 100, "Total": 245}
+    out = tablebuilder._travel(pd.DataFrame({k: [float(v)] for k, v in cols.items()}))
+    assert out["P1:public_transport"].iloc[0] == 1 + 2 + 6 + 7     # ferry + car (no train or bus) isn't PT
+    assert out["P1:walk_cycle"].iloc[0] == 13
+    assert out["P1:all_methods"].iloc[0] == 55
+    assert out["P1:employed"].iloc[0] == 145
+
+
+def test_tablebuilder_counts_fold_into_top_band():
+    from pipeline import tablebuilder
+    df = pd.DataFrame({"No motor vehicles": [1.0], "1 motor vehicle": [2.0], "4 motor vehicles": [3.0],
+                       "30 or more motor vehicles": [4.0], "Not stated": [9.0]})
+    out = tablebuilder._counts(df, "D2", 4)
+    assert (out["D2:0"].iloc[0], out["D2:1"].iloc[0], out["D2:4+"].iloc[0]) == (1, 2, 7)
+
+
+def test_custom_area_uses_merged_row():
+    area_df = pd.DataFrame({"area_id": ["subregion:n"], "type": ["subregion"], "components": [["lga:35740", "lga:36720"]]})
+    frame = pd.DataFrame({"X:a": [5.0, 7.0]}, index=["lga:35740+36720", "lga:31000"])
+    out = indicators.with_custom(frame, area_df)
+    assert out.at["subregion:n", "X:a"] == 5
+    assert "lga:35740+36720" not in out.index

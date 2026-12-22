@@ -1,0 +1,21 @@
+Australian Bureau of Statistics
+
+"2016 Census - Counting Dwellings, Place of Enumeration (MB)"
+"STATE by VEHRD Number of Motor Vehicles (ranges)"
+"Counting: Dwellings Location on Census Night"
+
+Filters:
+"Default summation","Dwellings Location on Census Night"
+
+"VEHRD Number of Motor Vehicles (ranges)","No motor vehicles","One motor vehicle","Two motor vehicles","Three motor vehicles","Four or more motor vehicles","Not stated","Not applicable","Total",
+"STATE",
+"Queensland",102949,585755,628005,208888,108521,157623,200932,1992670,
+"Total",102949,585755,628005,208888,108521,157623,200932,1992670,
+
+"Data source: Census of Population and Housing, 2016, TableBuilder"
+
+"INFO","Cells in this table have been randomly adjusted to avoid the release of confidential data. The sum of cells may differ to table totals. No reliance can be placed on small cells, as adjustments can have a greater impact."
+
+
+"Copyright Commonwealth of Australia, 2026, see abs.gov.au/copyright"
+"ABS data licensed under Creative Commons, see abs.gov.au/ccby"

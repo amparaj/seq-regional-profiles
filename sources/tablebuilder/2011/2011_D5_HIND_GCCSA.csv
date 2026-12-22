@@ -1,0 +1,21 @@
+Australian Bureau of Statistics
+
+"2011 Census - Counting Dwellings, Place of Enumeration"
+"Greater Capital City Statistical Areas by HIND Total Household Income (weekly)"
+"Counting: Dwellings, Location on Census Night"
+
+Filters:
+"Default summation","Dwellings, Location on Census Night"
+
+"HIND Total Household Income (weekly)","Negative Income","Nil Income","$1-$199 ($1-$10,399)","$200-$299 ($10,400-$15,599)","$300-$399 ($15,600-$20,799)","$400-$599 ($20,800-$31,199)","$600-$799 ($31,200-$41,599)","$800-$999 ($41,600-$51,999)","$1,000-$1,249 ($52,000-$64,999)","$1,250-$1,499 ($65,000-$77,999)","$1,500-$1,999 ($78,000-$103,999)","$2,000-$2,499 ($104,000-$129,999)","$2,500-$2,999 ($130,000-$155,999)","$3,000-$3,499 ($156,000-$181,999)","$3,500-$3,999 ($182,000-$207,999)","$4,000-$4,999 ($208,000-$259,999)","$5,000 or more ($260,000 or more)","Partial income stated","All incomes not stated","Not applicable","Total",
+"Greater Capital City Statistical Areas",
+"Greater Brisbane",1738,6995,8977,15440,38522,59803,57079,54224,58845,55677,90348,70170,63312,38689,17589,14820,11595,56798,18947,82615,822174,
+"Total",1738,6995,8977,15440,38522,59803,57079,54224,58845,55677,90348,70170,63312,38689,17589,14820,11595,56798,18947,82615,822174,
+
+"Data source: Census of Population and Housing, 2011, TableBuilder"
+
+"INFO","Cells in this table have been randomly adjusted to avoid the release of confidential data. The sum of cells may differ to table totals. No reliance can be placed on small cells, as adjustments can have a greater impact."
+
+
+"Copyright Commonwealth of Australia, 2026, see abs.gov.au/copyright"
+"ABS data licensed under Creative Commons, see abs.gov.au/ccby"

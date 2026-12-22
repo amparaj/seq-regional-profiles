@@ -1,0 +1,21 @@
+Australian Bureau of Statistics
+
+"2011 Census - Counting Persons, Place of Usual Residence"
+"GCCSA by OCCP - 1 Digit Level"
+"Counting: Persons, Place of Usual Residence"
+
+Filters:
+"Default summation","Persons, Place of Usual Residence"
+
+"OCCP - 1 Digit Level","Managers","Professionals","Technicians and Trades Workers","Community and Personal Service Workers","Clerical and Administrative Workers","Sales Workers","Machinery Operators and Drivers","Labourers","Inadequately described","Not stated","Not applicable","Total",
+"GCCSA",
+"Greater Brisbane",117054,224568,136905,97524,163676,95326,64296,92927,11095,7252,1055377,2065998,
+"Total",117054,224568,136905,97524,163676,95326,64296,92927,11095,7252,1055377,2065998,
+
+"Data source: Census of Population and Housing, 2011, TableBuilder"
+
+"INFO","Cells in this table have been randomly adjusted to avoid the release of confidential data. The sum of cells may differ to table totals. No reliance can be placed on small cells, as adjustments can have a greater impact."
+
+
+"Copyright Commonwealth of Australia, 2026, see abs.gov.au/copyright"
+"ABS data licensed under Creative Commons, see abs.gov.au/ccby"

@@ -28,6 +28,9 @@ SOURCES = [
      "url": "https://www.abs.gov.au/census/find-census-data/datapacks", "licence": "CC BY 4.0"},
     {"name": "ABS, 2021 Census: Working Population Profile DataPacks (people counted where they work)",
      "url": "https://www.abs.gov.au/census/find-census-data/datapacks", "licence": "CC BY 4.0"},
+    {"name": "ABS, 2011 and 2016 Census TableBuilder (travel to work, cars, dwellings, bedrooms, household income, Year 12, "
+             "industry and occupation, for councils, Greater Brisbane and Queensland)",
+     "url": "https://www.abs.gov.au/statistics/microdata-tablebuilder/tablebuilder", "licence": "CC BY 4.0"},
     {"name": "Queensland Government Statistician's Office, Queensland Government population projections, 2025 edition",
      "url": "https://www.qgso.qld.gov.au/statistics/theme/population/population-projections/regions", "licence": "CC BY 4.0"},
     {"name": "ABS, Regional population and Data by Region (estimated resident population)",
@@ -76,7 +79,8 @@ def run() -> None:
         method_by_type = {t: m for t, m in zip(methods.index.map(types), methods)}
         ind_meta.append({k: ind.get(k) for k in ("id", "label", "screen", "type", "format", "unit", "description", "note")}
                         | {"years": sorted(int(y) for y in by_year), "methods": method_by_type}
-                        | ({"hidden": True} if ind.get("hidden") else {}))
+                        | ({"hidden": True} if ind.get("hidden") else {})
+                        | ({"tb": True} if ind.get("tb") and not ind.get("tsp") and len(by_year) > 1 else {}))
 
     breakdowns, bd_meta = {}, []
     for bd in cfg["breakdowns"]:
@@ -94,7 +98,8 @@ def run() -> None:
             out[str(int(year))] = cats
         breakdowns[bd["id"]] = out
         bd_meta.append({"id": bd["id"], "label": bd["label"], "screen": bd["screen"], "unit": bd["unit"],
-                        "categories": [c["label"] for c in bd["categories"]], "years": sorted(int(y) for y in out)})
+                        "categories": [c["label"] for c in bd["categories"]], "years": sorted(int(y) for y in out)}
+                       | ({"tb": True} if all(c.get("tb") for c in bd["categories"]) and len(out) > 1 else {}))
 
     area_rows = []
     for r in area_df.itertuples():

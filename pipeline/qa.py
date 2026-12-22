@@ -4,7 +4,9 @@
    should agree, which also checks each hand-written TSP column mapping (areas of 1,000+ people).
 2. Medians: the custom-area estimate method applied to LGAs and SA2s, against ABS's published medians.
 3. Census population vs ERP (30 June 2021), by area.
-4. Coverage: SA2s and suburbs kept for the region add up to (about) the region's population."""
+4. Coverage: SA2s and suburbs kept for the region add up to (about) the region's population.
+5. TableBuilder vs TSP, 2011 and 2016: the counts both have (people, employed people, occupied private
+   dwellings) should agree for every area, which checks the area matching and the definitions."""
 
 from __future__ import annotations
 
@@ -14,7 +16,7 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
-from . import areas, census, config, indicators
+from . import areas, census, config, indicators, tablebuilder
 from .paths import DATA
 
 MIN_POPULATION = 1000
@@ -94,6 +96,27 @@ def coverage(ind_df, area_df) -> dict:
     return out
 
 
+def tablebuilder_vs_tsp(frames) -> list[dict]:
+    tsp, rows = frames["TSP"], []
+    for year, tb in tablebuilder.load().items():
+        yy = str(year)[2:]
+        pairs = {
+            "people": ("P1:Total", [f"T01:Tot_persons_C{yy}_P"]),
+            "employed": ("P1:employed", [f"T29:Lfs_Tot_LForc_C{yy}_P", f"-T29:Lfs_Unem_LFW_C{yy}_P"]),
+            "occupied dwellings": ("D3:in_scope", [f"T15:C{yy}_Tot_Tot"]),
+        }
+        for name, (col, spec_) in pairs.items():
+            diffs = {}
+            for a in tb.index:
+                parts = [p for p in tablebuilder.parts_of(a) if p in tsp.index]
+                ref = indicators.spec.total(tsp.loc[parts], spec_, None).sum()
+                diffs[a] = abs(tb.at[a, col] / ref - 1) if ref else np.inf
+            worst = max(diffs, key=diffs.get)
+            rows.append({"year": year, "count": name, "areas": len(diffs), "max_rel_diff": diffs[worst],
+                         "worst_area": worst, "ok": bool(diffs[worst] <= 0.005)})
+    return rows
+
+
 def run() -> dict:
     area_df = areas.load()
     frames = census.load()
@@ -106,6 +129,7 @@ def run() -> dict:
         "medians": medians_check(frames, area_df),
         "census_vs_erp": census_vs_erp(ind_df, ext_df, area_df),
         "coverage": coverage(ind_df, area_df),
+        "tablebuilder_vs_tsp": tablebuilder_vs_tsp(frames),
     }
     (DATA / "meta").mkdir(parents=True, exist_ok=True)
     (DATA / "meta" / "qa.json").write_text(json.dumps(report, indent=2, default=_json), encoding="utf-8")
@@ -123,6 +147,9 @@ def run() -> dict:
     c = report["coverage"]
     print(f"  coverage: SA2s hold {c['sa2_share_of_region']:.1%} and suburbs {c['sal_share_of_region']:.1%} "
           "of the region's Census population")
+    for r in report["tablebuilder_vs_tsp"]:
+        print(f"  TableBuilder vs TSP {r['year']} {r['count']}: max diff {r['max_rel_diff']:.2%} over {r['areas']} areas"
+              + ("" if r["ok"] else f"  ! worst {r['worst_area']}"))
     return report
 
 

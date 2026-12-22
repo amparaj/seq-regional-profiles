@@ -1,0 +1,21 @@
+Australian Bureau of Statistics
+
+"2016 Census - Counting Employed Persons, Place of Work (POW)"
+"GCCSA (POW) by INDP - 1 Digit Level"
+"Counting: Persons Aged 15 Years and Over Place of Work"
+
+Filters:
+"Default summation","Persons Aged 15 Years and Over Place of Work"
+
+"INDP - 1 Digit Level","Agriculture, Forestry and Fishing","Mining","Manufacturing","Electricity, Gas, Water and Waste Services","Construction","Wholesale Trade","Retail Trade","Accommodation and Food Services","Transport, Postal and Warehousing","Information Media and Telecommunications","Financial and Insurance Services","Rental, Hiring and Real Estate Services","Professional, Scientific and Technical Services","Administrative and Support Services","Public Administration and Safety","Education and Training","Health Care and Social Assistance","Arts and Recreation Services","Other Services","Inadequately described","Not stated","Not applicable","Total",
+"GCCSA (POW)",
+"Greater Brisbane",9390,9886,68568,11512,74281,31487,101752,69041,59569,14741,35324,21611,83954,33111,77143,97991,140031,15485,39266,32433,11310,0,1037901,
+"Total",9390,9886,68568,11512,74281,31487,101752,69041,59569,14741,35324,21611,83954,33111,77143,97991,140031,15485,39266,32433,11310,0,1037901,
+
+"Data source: Census of Population and Housing, 2016, TableBuilder"
+
+"INFO","Cells in this table have been randomly adjusted to avoid the release of confidential data. The sum of cells may differ to table totals. No reliance can be placed on small cells, as adjustments can have a greater impact."
+
+
+"Copyright Commonwealth of Australia, 2026, see abs.gov.au/copyright"
+"ABS data licensed under Creative Commons, see abs.gov.au/ccby"

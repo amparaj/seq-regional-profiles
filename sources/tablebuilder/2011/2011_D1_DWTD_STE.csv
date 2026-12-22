@@ -1,0 +1,21 @@
+Australian Bureau of Statistics
+
+"2011 Census - Counting Dwellings, Place of Enumeration"
+"STATE by DWTD Dwelling Type"
+"Counting: Dwellings, Location on Census Night"
+
+Filters:
+"Default summation","Dwellings, Location on Census Night"
+
+"DWTD Dwelling Type","Occupied private dwellings","Unoccupied private dwellings","Non-private dwellings","Migratory","Off-shore","Shipping","Total",
+"STATE",
+"Queensland",1648540,177912,5411,23,4,73,1831961,
+"Total",1648540,177912,5411,23,4,73,1831961,
+
+"Data source: Census of Population and Housing, 2011, TableBuilder"
+
+"INFO","Cells in this table have been randomly adjusted to avoid the release of confidential data. The sum of cells may differ to table totals. No reliance can be placed on small cells, as adjustments can have a greater impact."
+
+
+"Copyright Commonwealth of Australia, 2026, see abs.gov.au/copyright"
+"ABS data licensed under Creative Commons, see abs.gov.au/ccby"

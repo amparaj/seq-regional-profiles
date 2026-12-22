@@ -1,0 +1,21 @@
+Australian Bureau of Statistics
+
+"2011 Census - Counting Persons, Place of Usual Residence"
+"STATE by INDP - 1 Digit Level"
+"Counting: Persons, Place of Usual Residence"
+
+Filters:
+"Default summation","Persons, Place of Usual Residence"
+
+"INDP - 1 Digit Level","Agriculture, Forestry and Fishing","Mining","Manufacturing","Electricity, Gas, Water and Waste Services","Construction","Wholesale Trade","Retail Trade","Accommodation and Food Services","Transport, Postal and Warehousing","Information Media and Telecommunications","Financial and Insurance Services","Rental, Hiring and Real Estate Services","Professional, Scientific and Technical Services","Administrative and Support Services","Public Administration and Safety","Education and Training","Health Care and Social Assistance","Arts and Recreation Services","Other Services","Inadequately described","Not stated","Not applicable","Total",
+"STATE",
+"Queensland",55419,52952,171669,24829,183778,74286,217612,141855,107070,25355,54152,37007,132751,65015,136818,160921,242560,28446,78714,26660,21401,2293460,4332737,
+"Total",55419,52952,171669,24829,183778,74286,217612,141855,107070,25355,54152,37007,132751,65015,136818,160921,242560,28446,78714,26660,21401,2293460,4332737,
+
+"Data source: Census of Population and Housing, 2011, TableBuilder"
+
+"INFO","Cells in this table have been randomly adjusted to avoid the release of confidential data. The sum of cells may differ to table totals. No reliance can be placed on small cells, as adjustments can have a greater impact."
+
+
+"Copyright Commonwealth of Australia, 2026, see abs.gov.au/copyright"
+"ABS data licensed under Creative Commons, see abs.gov.au/ccby"

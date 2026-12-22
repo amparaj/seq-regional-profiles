@@ -1,0 +1,21 @@
+Australian Bureau of Statistics
+
+"2016 Census - Counting Employed Persons, Place of Work (POW)"
+"STATE (POW) by INDP - 1 Digit Level"
+"Counting: Persons Aged 15 Years and Over Place of Work"
+
+Filters:
+"Default summation","Persons Aged 15 Years and Over Place of Work"
+
+"INDP - 1 Digit Level","Agriculture, Forestry and Fishing","Mining","Manufacturing","Electricity, Gas, Water and Waste Services","Construction","Wholesale Trade","Retail Trade","Accommodation and Food Services","Transport, Postal and Warehousing","Information Media and Telecommunications","Financial and Insurance Services","Rental, Hiring and Real Estate Services","Professional, Scientific and Technical Services","Administrative and Support Services","Public Administration and Safety","Education and Training","Health Care and Social Assistance","Arts and Recreation Services","Other Services","Inadequately described","Not stated","Not applicable","Total",
+"STATE (POW)",
+"Queensland",60462,48305,128669,23807,189768,56054,211503,156938,107673,25311,54230,42547,132683,75299,139161,192698,277398,33786,83388,66928,24259,0,2130870,
+"Total",60462,48305,128669,23807,189768,56054,211503,156938,107673,25311,54230,42547,132683,75299,139161,192698,277398,33786,83388,66928,24259,0,2130870,
+
+"Data source: Census of Population and Housing, 2016, TableBuilder"
+
+"INFO","Cells in this table have been randomly adjusted to avoid the release of confidential data. The sum of cells may differ to table totals. No reliance can be placed on small cells, as adjustments can have a greater impact."
+
+
+"Copyright Commonwealth of Australia, 2026, see abs.gov.au/copyright"
+"ABS data licensed under Creative Commons, see abs.gov.au/ccby"

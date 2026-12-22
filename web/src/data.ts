@@ -31,6 +31,8 @@ export interface Indicator {
   description: string | null;
   note?: string | null;
   hidden?: boolean;
+  /** 2011 and 2016 come from TableBuilder (councils, Greater Brisbane, Queensland), not the Time Series Profile. */
+  tb?: boolean;
   years: number[];
   methods: Partial<Record<AreaType, Method>>;
 }
@@ -42,6 +44,7 @@ export interface Breakdown {
   unit: string;
   categories: string[];
   years: number[];
+  tb?: boolean;
 }
 
 export interface Meta {

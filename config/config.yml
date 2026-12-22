@@ -211,6 +211,7 @@ indicators:
     type: share
     format: pct1
     gcp: {num: ["G34:Num_MVs_per_dweling_0_MVs"], den: ["G34:Num_MVs_per_dweling_Tot"]}
+    tb: {num: ["D2:0"], den: ["D2:0", "D2:1", "D2:2", "D2:3", "D2:4+"]}   # stated, as G34
 
   # ------------------------------------------------------------------ housing
   - id: dwellings
@@ -219,6 +220,7 @@ indicators:
     type: count
     format: int
     gcp: {num: ["G36:Total_PDs_Dwellings"]}
+    tb: {num: ["D3:in_scope", "D1:Unoccupied private dwellings"]}   # occupied = households (no visitor-only), as G36
   - id: unoccupied_share
     label: Unoccupied dwellings
     screen: housing
@@ -226,6 +228,7 @@ indicators:
     format: pct1
     description: Private dwellings empty on Census night (holiday homes, homes for sale or rent, and so on).
     gcp: {num: ["G36:Unoccupied_PDs_Dwgs"], den: ["G36:Total_PDs_Dwellings"]}
+    tb: {num: ["D1:Unoccupied private dwellings"], den: ["D3:in_scope", "D1:Unoccupied private dwellings"]}
   - id: separate_house_share
     label: Separate houses
     screen: housing
@@ -342,6 +345,7 @@ indicators:
     gcp:
       num: ["G33:Negative_Nil_income_Tot", "G33:HI_1_149_Tot", "G33:HI_150_299_Tot", "G33:HI_300_399_Tot", "G33:HI_400_499_Tot", "G33:HI_500_649_Tot"]
       den: ["G33:Tot_Tot", "-G33:Partial_income_stated_Tot", "-G33:All_incomes_not_stated_Tot"]
+    tb: {num: {2016: ["D5:under_650"]}, den: {2016: ["D5:stated"]}}   # 2011 has no $650 band edge
   - id: high_income_household_share
     label: Households on $3,000 a week or more
     screen: income
@@ -350,6 +354,7 @@ indicators:
     gcp:
       num: ["G33:HI_3000_3499_Tot", "G33:HI_3500_3999_Tot", "G33:HI_4000_more_Tot"]
       den: ["G33:Tot_Tot", "-G33:Partial_income_stated_Tot", "-G33:All_incomes_not_stated_Tot"]
+    tb: {num: ["D5:3000_plus"], den: ["D5:stated"]}
   - id: irsd_score
     label: SEIFA disadvantage score (IRSD)
     screen: income
@@ -394,6 +399,7 @@ indicators:
     gcp:
       num: ["G01:High_yr_schl_comp_Yr_12_eq_P"]
       den: ["G01:High_yr_schl_comp_Yr_12_eq_P", "G01:High_yr_schl_comp_Yr_11_eq_P", "G01:High_yr_schl_comp_Yr_10_eq_P", "G01:High_yr_schl_comp_Yr_9_eq_P", "G01:High_yr_schl_comp_Yr_8_belw_P", "G01:High_yr_schl_comp_D_n_g_sch_P"]
+    tb: {num: ["P2:Year 12 or equivalent"], den: ["P2:Year 12 or equivalent", "P2:Year 11 or equivalent", "P2:Year 10 or equivalent", "P2:Year 9 or equivalent", "P2:Year 8 or below", "P2:Did not go to school"]}
   - id: labour_force
     label: Labour force
     screen: work
@@ -433,6 +439,7 @@ indicators:
     note: Share of employed residents who travelled to work on Census day, leaving out those who worked at home or did not go to work. The method-of-travel chart counts all employed residents.
     description: Employed people who travelled to work on Census day, by car as driver only.
     gcp: {num: ["G62:One_method_Car_as_driver_P"], den: ["G62:Tot_P", "-G62:Did_not_go_to_work_P", "-G62:Worked_home_P", "-G62:Method_travel_to_work_ns_P"]}
+    tb: {num: ["P1:driver"], den: ["P1:all_methods"]}
   - id: public_transport_share
     label: Public transport to work
     screen: commute
@@ -443,6 +450,7 @@ indicators:
     gcp:
       num: ["G62:One_method_Train_P", "G62:One_method_Bus_P", "G62:One_method_Ferry_P", "G62:One_met_Tram_or_lt_rail_P", "G62:Two_methods_Train_Tot_P", "G62:Two_methods_Bus_Tot_P", "G62:Three_meth_Tr_2_oth_meth_P", "G62:Three_met_Bs_2_ot_met_ex_tr_P"]
       den: ["G62:Tot_P", "-G62:Did_not_go_to_work_P", "-G62:Worked_home_P", "-G62:Method_travel_to_work_ns_P"]
+    tb: {num: ["P1:public_transport"], den: ["P1:all_methods"]}
   - id: active_share
     label: Walked or cycled to work
     screen: commute
@@ -450,12 +458,14 @@ indicators:
     format: pct1
     note: Share of employed residents who travelled to work on Census day, leaving out those who worked at home or did not go to work. The method-of-travel chart counts all employed residents.
     gcp: {num: ["G62:One_method_Walked_only_P", "G62:One_method_Bicycle_P"], den: ["G62:Tot_P", "-G62:Did_not_go_to_work_P", "-G62:Worked_home_P", "-G62:Method_travel_to_work_ns_P"]}
+    tb: {num: ["P1:walk_cycle"], den: ["P1:all_methods"]}
   - id: worked_home_share
     label: Worked at home on Census day
     screen: commute
     type: share
     format: pct1
     gcp: {num: ["G62:Worked_home_P"], den: ["G62:Tot_P", "-G62:Did_not_go_to_work_P", "-G62:Method_travel_to_work_ns_P"]}
+    tb: {num: ["P1:worked_home"], den: ["P1:all_methods", "P1:worked_home"]}
 
 # Bins for interpolating medians of custom areas: [variable, lower bound, upper bound].
 # The top bin is open; a median falling in it is reported as its lower bound.
@@ -474,6 +484,7 @@ indicators:
     format: int
     note: Employed people whose place of work is in the area (Census Working Population Profile). Not published for suburbs.
     gcp: {num: ["W09B:Tot_P"]}
+    tb: {num: ["W1:in_scope"]}
   - id: jobs_per_worker
     label: Jobs per employed resident
     screen: work
@@ -481,6 +492,7 @@ indicators:
     format: dec2
     note: Jobs located here divided by employed residents. Above 1 the area draws workers in; below 1 its residents commute out.
     gcp: {num: ["W09B:Tot_P"], den: ["G43:lfs_Tot_LF_P", "-G43:lfs_Unmplyed_lookng_for_wrk_P"]}
+    tb: {num: ["W1:in_scope"], den: ["P3:in_scope"]}
   - id: rent_to_income
     label: Median rent as a share of median household income
     screen: housing
@@ -588,22 +600,22 @@ breakdowns:
     screen: households
     unit: households
     categories:
-      - {label: "1",  gcp: ["G35:Num_Psns_UR_1_Total"]}
-      - {label: "2",  gcp: ["G35:Num_Psns_UR_2_Total"]}
-      - {label: "3",  gcp: ["G35:Num_Psns_UR_3_Total"]}
-      - {label: "4",  gcp: ["G35:Num_Psns_UR_4_Total"]}
-      - {label: "5",  gcp: ["G35:Num_Psns_UR_5_Total"]}
-      - {label: "6+", gcp: ["G35:Num_Psns_UR_6mo_Total"]}
+      - {label: "1",  gcp: ["G35:Num_Psns_UR_1_Total"], tb: ["D3:1"]}
+      - {label: "2",  gcp: ["G35:Num_Psns_UR_2_Total"], tb: ["D3:2"]}
+      - {label: "3",  gcp: ["G35:Num_Psns_UR_3_Total"], tb: ["D3:3"]}
+      - {label: "4",  gcp: ["G35:Num_Psns_UR_4_Total"], tb: ["D3:4"]}
+      - {label: "5",  gcp: ["G35:Num_Psns_UR_5_Total"], tb: ["D3:5"]}
+      - {label: "6+", gcp: ["G35:Num_Psns_UR_6mo_Total"], tb: ["D3:6+"]}
   - id: vehicles
     label: Cars per household
     screen: households
     unit: households
     categories:
-      - {label: "None", gcp: ["G34:Num_MVs_per_dweling_0_MVs"]}
-      - {label: "1",    gcp: ["G34:Num_MVs_per_dweling_1_MVs"]}
-      - {label: "2",    gcp: ["G34:Num_MVs_per_dweling_2_MVs"]}
-      - {label: "3",    gcp: ["G34:Num_MVs_per_dweling_3_MVs"]}
-      - {label: "4+",   gcp: ["G34:Num_MVs_per_dweling_4mo_MVs"]}
+      - {label: "None", gcp: ["G34:Num_MVs_per_dweling_0_MVs"], tb: ["D2:0"]}
+      - {label: "1",    gcp: ["G34:Num_MVs_per_dweling_1_MVs"], tb: ["D2:1"]}
+      - {label: "2",    gcp: ["G34:Num_MVs_per_dweling_2_MVs"], tb: ["D2:2"]}
+      - {label: "3",    gcp: ["G34:Num_MVs_per_dweling_3_MVs"], tb: ["D2:3"]}
+      - {label: "4+",   gcp: ["G34:Num_MVs_per_dweling_4mo_MVs"], tb: ["D2:4+"]}
   - id: dwelling_type
     label: Dwelling type
     screen: housing
@@ -634,16 +646,16 @@ breakdowns:
         tsp: {2011: ["T18:C11_R_ST_House_Auth_Tot", "T18:C11_R_CHP_Tot"], 2016: ["T18:C16_R_STHA_Tot", "T18:C16_R_CHP_Tot"], 2021: ["T18:C21_R_STHA_Tot", "T18:C21_R_CHP_Tot"]}
       - {label: Other, gcp: ["G37:Oth_ten_type_Total"], tsp: ["T18:C{yy}_OTT_Tot"]}
   - id: household_income
-    label: Weekly household income (2021 dollars)
+    label: Weekly household income
     screen: income
     unit: households
     categories:
-      - {label: "Under $500",      gcp: ["G33:Negative_Nil_income_Tot", "G33:HI_1_149_Tot", "G33:HI_150_299_Tot", "G33:HI_300_399_Tot", "G33:HI_400_499_Tot"]}
-      - {label: "$500-$999",       gcp: ["G33:HI_500_649_Tot", "G33:HI_650_799_Tot", "G33:HI_800_999_Tot"]}
-      - {label: "$1,000-$1,499",   gcp: ["G33:HI_1000_1249_Tot", "G33:HI_1250_1499_Tot"]}
-      - {label: "$1,500-$1,999",   gcp: ["G33:HI_1500_1749_Tot", "G33:HI_1750_1999_Tot"]}
-      - {label: "$2,000-$2,999",   gcp: ["G33:HI_2000_2499_Tot", "G33:HI_2500_2999_Tot"]}
-      - {label: "$3,000 or more",  gcp: ["G33:HI_3000_3499_Tot", "G33:HI_3500_3999_Tot", "G33:HI_4000_more_Tot"]}
+      - {label: "Under $500",      gcp: ["G33:Negative_Nil_income_Tot", "G33:HI_1_149_Tot", "G33:HI_150_299_Tot", "G33:HI_300_399_Tot", "G33:HI_400_499_Tot"], tb: {2016: ["D5:under_500"]}}
+      - {label: "$500-$999",       gcp: ["G33:HI_500_649_Tot", "G33:HI_650_799_Tot", "G33:HI_800_999_Tot"], tb: {2016: ["D5:500_999"]}}
+      - {label: "$1,000-$1,499",   gcp: ["G33:HI_1000_1249_Tot", "G33:HI_1250_1499_Tot"], tb: {2016: ["D5:1000_1499"]}}
+      - {label: "$1,500-$1,999",   gcp: ["G33:HI_1500_1749_Tot", "G33:HI_1750_1999_Tot"], tb: {2016: ["D5:1500_1999"]}}
+      - {label: "$2,000-$2,999",   gcp: ["G33:HI_2000_2499_Tot", "G33:HI_2500_2999_Tot"], tb: {2016: ["D5:2000_2999"]}}
+      - {label: "$3,000 or more",  gcp: ["G33:HI_3000_3499_Tot", "G33:HI_3500_3999_Tot", "G33:HI_4000_more_Tot"], tb: {2016: ["D5:3000_plus"]}}
   - id: qualification
     label: Highest qualification (aged 15+)
     screen: work
@@ -670,14 +682,16 @@ breakdowns:
     screen: commute
     unit: employed people
     categories:
-      - {label: Car as driver,     gcp: ["G62:One_method_Car_as_driver_P"]}
-      - {label: Car as passenger,  gcp: ["G62:One_method_Car_as_passenger_P"]}
+      - {label: Car as driver,     gcp: ["G62:One_method_Car_as_driver_P"], tb: ["P1:driver"]}
+      - {label: Car as passenger,  gcp: ["G62:One_method_Car_as_passenger_P"], tb: ["P1:passenger"]}
       - label: Public transport
         gcp: ["G62:One_method_Train_P", "G62:One_method_Bus_P", "G62:One_method_Ferry_P", "G62:One_met_Tram_or_lt_rail_P", "G62:Two_methods_Train_Tot_P", "G62:Two_methods_Bus_Tot_P", "G62:Three_meth_Tr_2_oth_meth_P", "G62:Three_met_Bs_2_ot_met_ex_tr_P"]
-      - {label: Walked or cycled,  gcp: ["G62:One_method_Walked_only_P", "G62:One_method_Bicycle_P"]}
+        tb: ["P1:public_transport"]
+      - {label: Walked or cycled,  gcp: ["G62:One_method_Walked_only_P", "G62:One_method_Bicycle_P"], tb: ["P1:walk_cycle"]}
       - label: Other
         gcp: ["G62:One_method_Tot_one_method_P", "G62:Two_methods_Tot_two_methods_P", "G62:Three_meth_Tot_three_meth_P", "-G62:One_method_Car_as_driver_P", "-G62:One_method_Car_as_passenger_P", "-G62:One_method_Train_P", "-G62:One_method_Bus_P", "-G62:One_method_Ferry_P", "-G62:One_met_Tram_or_lt_rail_P", "-G62:Two_methods_Train_Tot_P", "-G62:Two_methods_Bus_Tot_P", "-G62:Three_meth_Tr_2_oth_meth_P", "-G62:Three_met_Bs_2_ot_met_ex_tr_P", "-G62:One_method_Walked_only_P", "-G62:One_method_Bicycle_P"]
-      - {label: Worked at home,    gcp: ["G62:Worked_home_P"]}
+        tb: ["P1:all_methods", "-P1:driver", "-P1:passenger", "-P1:public_transport", "-P1:walk_cycle"]
+      - {label: Worked at home,    gcp: ["G62:Worked_home_P"], tb: ["P1:worked_home"]}
 
 # Headline tiles on the Overview screen, in order.
   - id: pyramid_male
@@ -731,85 +745,85 @@ breakdowns:
     screen: work
     unit: jobs
     categories:
-      - {label: "Agriculture, forestry and fishing", gcp: ["W09A:AgFF_Tot_P"]}
-      - {label: "Mining", gcp: ["W09A:Min_Tot_P"]}
-      - {label: "Manufacturing", gcp: ["W09A:Mnf_Tot_P"]}
-      - {label: "Electricity, gas, water and waste", gcp: ["W09A:EGWWS_Tot_P"]}
-      - {label: "Construction", gcp: ["W09A:Const_Tot_P"]}
-      - {label: "Wholesale trade", gcp: ["W09A:WST_Tot_P"]}
-      - {label: "Retail trade", gcp: ["W09A:RetT_Tot_P"]}
-      - {label: "Accommodation and food services", gcp: ["W09A:AcFd_Tot_P"]}
-      - {label: "Transport, postal and warehousing", gcp: ["W09B:TPW_Tot_P"]}
-      - {label: "Information media and telecoms", gcp: ["W09B:IMT_Tot_P"]}
-      - {label: "Financial and insurance services", gcp: ["W09B:FinIns_Tot_P"]}
-      - {label: "Rental, hiring and real estate", gcp: ["W09B:RHRE_Tot_P"]}
-      - {label: "Professional, scientific and technical", gcp: ["W09B:ProSTS_Tot_P"]}
-      - {label: "Administrative and support services", gcp: ["W09B:AdSup_Tot_P"]}
-      - {label: "Public administration and safety", gcp: ["W09B:PubAS_Tot_P"]}
-      - {label: "Education and training", gcp: ["W09B:EdTrn_Tot_P"]}
-      - {label: "Health care and social assistance", gcp: ["W09B:HC_SA_Tot_P"]}
-      - {label: "Arts and recreation services", gcp: ["W09B:ArtsR_Tot_P"]}
-      - {label: "Other services", gcp: ["W09B:OthSvs_Tot_P"]}
+      - {label: "Agriculture, forestry and fishing", gcp: ["W09A:AgFF_Tot_P"], tb: ["W1:Agriculture, Forestry and Fishing"]}
+      - {label: "Mining", gcp: ["W09A:Min_Tot_P"], tb: ["W1:Mining"]}
+      - {label: "Manufacturing", gcp: ["W09A:Mnf_Tot_P"], tb: ["W1:Manufacturing"]}
+      - {label: "Electricity, gas, water and waste", gcp: ["W09A:EGWWS_Tot_P"], tb: ["W1:Electricity, Gas, Water and Waste Services"]}
+      - {label: "Construction", gcp: ["W09A:Const_Tot_P"], tb: ["W1:Construction"]}
+      - {label: "Wholesale trade", gcp: ["W09A:WST_Tot_P"], tb: ["W1:Wholesale Trade"]}
+      - {label: "Retail trade", gcp: ["W09A:RetT_Tot_P"], tb: ["W1:Retail Trade"]}
+      - {label: "Accommodation and food services", gcp: ["W09A:AcFd_Tot_P"], tb: ["W1:Accommodation and Food Services"]}
+      - {label: "Transport, postal and warehousing", gcp: ["W09B:TPW_Tot_P"], tb: ["W1:Transport, Postal and Warehousing"]}
+      - {label: "Information media and telecoms", gcp: ["W09B:IMT_Tot_P"], tb: ["W1:Information Media and Telecommunications"]}
+      - {label: "Financial and insurance services", gcp: ["W09B:FinIns_Tot_P"], tb: ["W1:Financial and Insurance Services"]}
+      - {label: "Rental, hiring and real estate", gcp: ["W09B:RHRE_Tot_P"], tb: ["W1:Rental, Hiring and Real Estate Services"]}
+      - {label: "Professional, scientific and technical", gcp: ["W09B:ProSTS_Tot_P"], tb: ["W1:Professional, Scientific and Technical Services"]}
+      - {label: "Administrative and support services", gcp: ["W09B:AdSup_Tot_P"], tb: ["W1:Administrative and Support Services"]}
+      - {label: "Public administration and safety", gcp: ["W09B:PubAS_Tot_P"], tb: ["W1:Public Administration and Safety"]}
+      - {label: "Education and training", gcp: ["W09B:EdTrn_Tot_P"], tb: ["W1:Education and Training"]}
+      - {label: "Health care and social assistance", gcp: ["W09B:HC_SA_Tot_P"], tb: ["W1:Health Care and Social Assistance"]}
+      - {label: "Arts and recreation services", gcp: ["W09B:ArtsR_Tot_P"], tb: ["W1:Arts and Recreation Services"]}
+      - {label: "Other services", gcp: ["W09B:OthSvs_Tot_P"], tb: ["W1:Other Services"]}
   - id: resident_industry
     label: Employed residents, by industry
     screen: work
     unit: employed residents
     categories:
-      - {label: "Agriculture, forestry and fishing", gcp: ["G54C:P_Ag_For_Fshg_Tot"]}
-      - {label: "Mining", gcp: ["G54C:P_Mining_Tot"]}
-      - {label: "Manufacturing", gcp: ["G54C:P_Manufact_Tot"]}
-      - {label: "Electricity, gas, water and waste", gcp: ["G54C:P_El_Gas_Wt_Waste_Tot"]}
-      - {label: "Construction", gcp: ["G54C:P_Constru_Tot"]}
-      - {label: "Wholesale trade", gcp: ["G54C:P_WhlesaleTde_Tot"]}
-      - {label: "Retail trade", gcp: ["G54C:P_RetTde_Tot"]}
-      - {label: "Accommodation and food services", gcp: ["G54C:P_Accom_food_Tot"]}
-      - {label: "Transport, postal and warehousing", gcp: ["G54C:P_Trans_post_wrehsg_Tot"]}
-      - {label: "Information media and telecoms", gcp: ["G54C:P_Info_media_teleco_Tot"]}
-      - {label: "Financial and insurance services", gcp: ["G54C:P_Fin_Insur_Tot"]}
-      - {label: "Rental, hiring and real estate", gcp: ["G54C:P_RtnHir_REst_Tot"]}
-      - {label: "Professional, scientific and technical", gcp: ["G54C:P_Pro_scien_tec_Tot"]}
-      - {label: "Administrative and support services", gcp: ["G54C:P_Admin_supp_Tot"]}
-      - {label: "Public administration and safety", gcp: ["G54C:P_Public_admin_sfty_Tot"]}
-      - {label: "Education and training", gcp: ["G54C:P_Educ_trng_Tot"]}
-      - {label: "Health care and social assistance", gcp: ["G54C:P_HlthCare_SocAs_Tot"]}
-      - {label: "Arts and recreation services", gcp: ["G54C:P_Art_recn_Tot"]}
-      - {label: "Other services", gcp: ["G54D:P_Oth_scs_Tot"]}
+      - {label: "Agriculture, forestry and fishing", gcp: ["G54C:P_Ag_For_Fshg_Tot"], tb: ["P3:Agriculture, Forestry and Fishing"]}
+      - {label: "Mining", gcp: ["G54C:P_Mining_Tot"], tb: ["P3:Mining"]}
+      - {label: "Manufacturing", gcp: ["G54C:P_Manufact_Tot"], tb: ["P3:Manufacturing"]}
+      - {label: "Electricity, gas, water and waste", gcp: ["G54C:P_El_Gas_Wt_Waste_Tot"], tb: ["P3:Electricity, Gas, Water and Waste Services"]}
+      - {label: "Construction", gcp: ["G54C:P_Constru_Tot"], tb: ["P3:Construction"]}
+      - {label: "Wholesale trade", gcp: ["G54C:P_WhlesaleTde_Tot"], tb: ["P3:Wholesale Trade"]}
+      - {label: "Retail trade", gcp: ["G54C:P_RetTde_Tot"], tb: ["P3:Retail Trade"]}
+      - {label: "Accommodation and food services", gcp: ["G54C:P_Accom_food_Tot"], tb: ["P3:Accommodation and Food Services"]}
+      - {label: "Transport, postal and warehousing", gcp: ["G54C:P_Trans_post_wrehsg_Tot"], tb: ["P3:Transport, Postal and Warehousing"]}
+      - {label: "Information media and telecoms", gcp: ["G54C:P_Info_media_teleco_Tot"], tb: ["P3:Information Media and Telecommunications"]}
+      - {label: "Financial and insurance services", gcp: ["G54C:P_Fin_Insur_Tot"], tb: ["P3:Financial and Insurance Services"]}
+      - {label: "Rental, hiring and real estate", gcp: ["G54C:P_RtnHir_REst_Tot"], tb: ["P3:Rental, Hiring and Real Estate Services"]}
+      - {label: "Professional, scientific and technical", gcp: ["G54C:P_Pro_scien_tec_Tot"], tb: ["P3:Professional, Scientific and Technical Services"]}
+      - {label: "Administrative and support services", gcp: ["G54C:P_Admin_supp_Tot"], tb: ["P3:Administrative and Support Services"]}
+      - {label: "Public administration and safety", gcp: ["G54C:P_Public_admin_sfty_Tot"], tb: ["P3:Public Administration and Safety"]}
+      - {label: "Education and training", gcp: ["G54C:P_Educ_trng_Tot"], tb: ["P3:Education and Training"]}
+      - {label: "Health care and social assistance", gcp: ["G54C:P_HlthCare_SocAs_Tot"], tb: ["P3:Health Care and Social Assistance"]}
+      - {label: "Arts and recreation services", gcp: ["G54C:P_Art_recn_Tot"], tb: ["P3:Arts and Recreation Services"]}
+      - {label: "Other services", gcp: ["G54D:P_Oth_scs_Tot"], tb: ["P3:Other Services"]}
   - id: jobs_occupation
     label: Jobs located here, by occupation
     screen: work
     unit: jobs
     categories:
-      - {label: "Managers", gcp: ["W13:Mng_Tot_P"]}
-      - {label: "Professionals", gcp: ["W13:Pro_Tot_P"]}
-      - {label: "Technicians and trades workers", gcp: ["W13:TecTW_Tot_P"]}
-      - {label: "Community and personal service workers", gcp: ["W13:CoPSW_Tot_P"]}
-      - {label: "Clerical and administrative workers", gcp: ["W13:ClAW_Tot_P"]}
-      - {label: "Sales workers", gcp: ["W13:SWs_Tot_P"]}
-      - {label: "Machinery operators and drivers", gcp: ["W13:MaOpD_Tot_P"]}
-      - {label: "Labourers", gcp: ["W13:Lab_Tot_P"]}
+      - {label: "Managers", gcp: ["W13:Mng_Tot_P"], tb: ["W2:Managers"]}
+      - {label: "Professionals", gcp: ["W13:Pro_Tot_P"], tb: ["W2:Professionals"]}
+      - {label: "Technicians and trades workers", gcp: ["W13:TecTW_Tot_P"], tb: ["W2:Technicians and Trades Workers"]}
+      - {label: "Community and personal service workers", gcp: ["W13:CoPSW_Tot_P"], tb: ["W2:Community and Personal Service Workers"]}
+      - {label: "Clerical and administrative workers", gcp: ["W13:ClAW_Tot_P"], tb: ["W2:Clerical and Administrative Workers"]}
+      - {label: "Sales workers", gcp: ["W13:SWs_Tot_P"], tb: ["W2:Sales Workers"]}
+      - {label: "Machinery operators and drivers", gcp: ["W13:MaOpD_Tot_P"], tb: ["W2:Machinery Operators and Drivers"]}
+      - {label: "Labourers", gcp: ["W13:Lab_Tot_P"], tb: ["W2:Labourers"]}
   - id: resident_occupation
     label: Employed residents, by occupation
     screen: work
     unit: employed residents
     categories:
-      - {label: "Managers", gcp: ["G60B:P_Tot_Managers"]}
-      - {label: "Professionals", gcp: ["G60B:P_Tot_Professionals"]}
-      - {label: "Technicians and trades workers", gcp: ["G60B:P_Tot_TechnicTrades_W"]}
-      - {label: "Community and personal service workers", gcp: ["G60B:P_Tot_CommunPersnlSvc_W"]}
-      - {label: "Clerical and administrative workers", gcp: ["G60B:P_Tot_ClericalAdminis_W"]}
-      - {label: "Sales workers", gcp: ["G60B:P_Tot_Sales_W"]}
-      - {label: "Machinery operators and drivers", gcp: ["G60B:P_Tot_Mach_oper_drivers"]}
-      - {label: "Labourers", gcp: ["G60B:P_Tot_Labourers"]}
+      - {label: "Managers", gcp: ["G60B:P_Tot_Managers"], tb: ["P4:Managers"]}
+      - {label: "Professionals", gcp: ["G60B:P_Tot_Professionals"], tb: ["P4:Professionals"]}
+      - {label: "Technicians and trades workers", gcp: ["G60B:P_Tot_TechnicTrades_W"], tb: ["P4:Technicians and Trades Workers"]}
+      - {label: "Community and personal service workers", gcp: ["G60B:P_Tot_CommunPersnlSvc_W"], tb: ["P4:Community and Personal Service Workers"]}
+      - {label: "Clerical and administrative workers", gcp: ["G60B:P_Tot_ClericalAdminis_W"], tb: ["P4:Clerical and Administrative Workers"]}
+      - {label: "Sales workers", gcp: ["G60B:P_Tot_Sales_W"], tb: ["P4:Sales Workers"]}
+      - {label: "Machinery operators and drivers", gcp: ["G60B:P_Tot_Mach_oper_drivers"], tb: ["P4:Machinery Operators and Drivers"]}
+      - {label: "Labourers", gcp: ["G60B:P_Tot_Labourers"], tb: ["P4:Labourers"]}
   - id: bedrooms
     label: Bedrooms
     screen: housing
     unit: occupied dwellings
     categories:
-      - {label: "None or studio", gcp: ["G41:Total_NofB_0_i_b"]}
-      - {label: "1", gcp: ["G41:Total_NofB_1"]}
-      - {label: "2", gcp: ["G41:Total_NofB_2"]}
-      - {label: "3", gcp: ["G41:Total_NofB_3"]}
-      - {label: "4", gcp: ["G41:Total_NofB_4"]}
-      - {label: "5+", gcp: ["G41:Total_NofB_5", "G41:Total_NofB_6_or_m"]}
+      - {label: "None or studio", gcp: ["G41:Total_NofB_0_i_b"], tb: ["D4:0"]}
+      - {label: "1", gcp: ["G41:Total_NofB_1"], tb: ["D4:1"]}
+      - {label: "2", gcp: ["G41:Total_NofB_2"], tb: ["D4:2"]}
+      - {label: "3", gcp: ["G41:Total_NofB_3"], tb: ["D4:3"]}
+      - {label: "4", gcp: ["G41:Total_NofB_4"], tb: ["D4:4"]}
+      - {label: "5+", gcp: ["G41:Total_NofB_5", "G41:Total_NofB_6_or_m"], tb: ["D4:5", "D4:6+"]}
 
 overview: [erp, households, dwellings, jobs, median_age, median_household_income]

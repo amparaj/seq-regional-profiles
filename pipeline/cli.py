@@ -1,6 +1,7 @@
 """`uv run python -m pipeline <stage> [--refresh]`
 
-Stages, in order: areas (boundaries + membership), census, indicators, external, qa, export.
+Stages, in order: areas (boundaries + membership), census (DataPacks, then the archived TableBuilder exports
+for 2011/2016), indicators, external, qa, export.
 `all` runs every stage. Downloads are cached in raw/; --refresh downloads again."""
 
 from __future__ import annotations
@@ -13,13 +14,14 @@ STAGES = ["areas", "census", "indicators", "external", "qa", "export"]
 
 
 def run_stage(name: str, refresh: bool) -> None:
-    from . import areas, census, export, external, indicators, qa
+    from . import areas, census, export, external, indicators, qa, tablebuilder
     t = time.perf_counter()
     print(f"[{name}]")
     if name == "areas":
         areas.build(refresh)
     elif name == "census":
         census.build(refresh)
+        tablebuilder.build()
     elif name == "indicators":
         indicators.build()
     elif name == "external":

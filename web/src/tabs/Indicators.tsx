@@ -70,7 +70,7 @@ export default function Indicators() {
             </tbody>
           </table>
         </div>
-        <p className="src">Sources: ABS 2021 Census (General Community Profile, Time Series Profile, Working Population Profile), ABS estimated resident population, ABS SEIFA 2021, QGSO population projections 2025 edition. Help → Methods and sources explains each method.</p>
+        <p className="src">Sources: ABS 2021 Census (General Community Profile, Time Series Profile, Working Population Profile), ABS 2011 and 2016 Census TableBuilder, ABS estimated resident population, ABS SEIFA 2021, QGSO population projections 2025 edition. Help → Methods and sources explains each method.</p>
       </section>
     </div>
   );

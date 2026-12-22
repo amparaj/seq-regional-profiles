@@ -54,6 +54,16 @@ compare picker offers an area's sub-region.
 - **2021 Census Time Series Profile (TSP) DataPacks** (ABS): the 2011 and 2016 Censuses recast onto 2021
   boundaries, so the three years compare like with like. ABS doesn't publish a TSP for suburbs, so suburbs
   show 2021 only.
+- **2011 and 2016 Census TableBuilder** (ABS): the earlier years for measures the TSP doesn't carry: travel
+  to work, cars per household, private and unoccupied dwellings, bedrooms, people per household, household
+  income bands, Year 12, and residents' and jobs' industry and occupation. Exported table by table for every
+  Queensland council, Greater Brisbane and Queensland, and archived unedited in `sources/tablebuilder/`.
+  These are ABS's own counts, not estimates: the councils (and Greater Brisbane and Queensland) are on the same
+  boundaries in 2016 as in 2021, and in 2011 too, except that Noosa was still part of Sunshine Coast. So Noosa
+  and Sunshine Coast have no 2011 figures for these measures, but their combined 2011 count fills the Northern
+  sub-region. SA2s, suburbs, and the region and Western sub-region (which take in Toowoomba's urban SA2s) show
+  2021 only for these measures for now. The 2011 income bands break at $600, not $650, so the share of households
+  under $650 a week and the income chart start in 2016.
 - **Estimated resident population (ERP)** (ABS Data API): 30 June each year from 2001. Councils come from
   *ERP by LGA* (2001-2021) and *Data by Region* (2020 on), both on 2021 council boundaries. SA2s, Queensland
   and Greater Brisbane come from the annual ERP series. ERP isn't published for suburbs.
@@ -89,6 +99,12 @@ numbers). Medians for 2011 and 2016 aren't estimated for custom areas, because t
 Censuses. Average household size for custom areas is people in occupied private dwellings ÷ occupied private
 dwellings.
 
+**Matching TableBuilder to the 2021 tables.** Each measure uses the 2021 definition. Method of travel is
+grouped as in GCP table G62: public transport is train, bus, ferry or tram alone, or any two or three methods
+that include a train or bus. Occupied private dwellings leave out visitor-only households, as the 2021 tables
+do, so dwelling counts and the unoccupied share line up across the years. The pipeline checks the people,
+employed people and occupied dwellings in every TableBuilder table against the TSP; all agree to within 0.1%.
+
 **Population growth** is the average annual growth in ERP over the five years to the year shown.
 
 **Projections** for the region and sub-regions are sums of their councils (and Toowoomba's urban SA2s). For
@@ -113,8 +129,9 @@ paying over 30% of income). ABS publishes rent stress through TableBuilder only,
   percentages can be off by a few points. Parts don't always add exactly to totals. Profiles for areas under
   1,000 people say so.
 - **Dollar values are not adjusted for inflation.** The 2011, 2016 and 2021 medians are in each Census's dollars.
-- **Commuting** is method of travel on Census day (10 August 2021). Working from home was still elevated after
-  COVID-19, so 2021 commuting looks different from a typical year.
+- **Commuting** is method of travel on Census day. On 10 August 2021 parts of Australia were in COVID-19
+  lockdowns, so working at home was unusually high and public transport unusually low compared with 2011 and
+  2016.
 - **Dwelling type over time.** ABS changed how some attached dwellings were coded between Censuses. In a few
   areas (for example around Toowoomba) the split between townhouses and flats moves more between 2011 and 2016
   than building could explain.

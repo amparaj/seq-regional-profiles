@@ -1,0 +1,21 @@
+Australian Bureau of Statistics
+
+"2016 Census - Counting Persons, Place of Usual Residence (MB)"
+"GCCSA (UR) by INDP - 1 Digit Level"
+"Counting: Persons Place of Usual Residence"
+
+Filters:
+"Default summation","Persons Place of Usual Residence"
+
+"INDP - 1 Digit Level","Agriculture, Forestry and Fishing","Mining","Manufacturing","Electricity, Gas, Water and Waste Services","Construction","Wholesale Trade","Retail Trade","Accommodation and Food Services","Transport, Postal and Warehousing","Information Media and Telecommunications","Financial and Insurance Services","Rental, Hiring and Real Estate Services","Professional, Scientific and Technical Services","Administrative and Support Services","Public Administration and Safety","Education and Training","Health Care and Social Assistance","Arts and Recreation Services","Other Services","Inadequately described","Not stated","Not applicable","Total",
+"GCCSA (UR)",
+"Greater Brisbane",10005,12423,70096,11684,92559,31774,102073,69836,60714,14953,34589,21543,84646,37750,76123,98667,141121,16228,40815,34365,11809,1197022,2270807,
+"Total",10005,12423,70096,11684,92559,31774,102073,69836,60714,14953,34589,21543,84646,37750,76123,98667,141121,16228,40815,34365,11809,1197022,2270807,
+
+"Data source: Census of Population and Housing, 2016, TableBuilder"
+
+"INFO","Cells in this table have been randomly adjusted to avoid the release of confidential data. The sum of cells may differ to table totals. No reliance can be placed on small cells, as adjustments can have a greater impact."
+
+
+"Copyright Commonwealth of Australia, 2026, see abs.gov.au/copyright"
+"ABS data licensed under Creative Commons, see abs.gov.au/ccby"

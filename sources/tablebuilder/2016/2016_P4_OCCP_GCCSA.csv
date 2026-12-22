@@ -1,0 +1,21 @@
+Australian Bureau of Statistics
+
+"2016 Census - Counting Persons, Place of Usual Residence (MB)"
+"GCCSA (UR) by OCCP - 1 Digit Level"
+"Counting: Persons Place of Usual Residence"
+
+Filters:
+"Default summation","Persons Place of Usual Residence"
+
+"OCCP - 1 Digit Level","Managers","Professionals","Technicians and Trades Workers","Community and Personal Service Workers","Clerical and Administrative Workers","Sales Workers","Machinery Operators and Drivers","Labourers","Inadequately described","Not stated","Not applicable","Total",
+"GCCSA (UR)",
+"Greater Brisbane",127216,246296,139054,116609,158546,99974,67245,101411,10583,6837,1197022,2270807,
+"Total",127216,246296,139054,116609,158546,99974,67245,101411,10583,6837,1197022,2270807,
+
+"Data source: Census of Population and Housing, 2016, TableBuilder"
+
+"INFO","Cells in this table have been randomly adjusted to avoid the release of confidential data. The sum of cells may differ to table totals. No reliance can be placed on small cells, as adjustments can have a greater impact."
+
+
+"Copyright Commonwealth of Australia, 2026, see abs.gov.au/copyright"
+"ABS data licensed under Creative Commons, see abs.gov.au/ccby"

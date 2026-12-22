@@ -1,0 +1,21 @@
+Australian Bureau of Statistics
+
+"2011 Census - Counting Dwellings, Place of Enumeration"
+"STATE by NPRD Number of Persons Usually Resident in Dwelling"
+"Counting: Dwellings, Location on Census Night"
+
+Filters:
+"Default summation","Dwellings, Location on Census Night"
+
+"NPRD Number of Persons Usually Resident in Dwelling","One person","Two persons","Three persons","Four persons","Five persons","Six persons","Seven persons","Eight or more persons","Not applicable","Total",
+"STATE",
+"Queensland",353509,551518,249502,236180,102991,36910,9984,6717,284653,1831961,
+"Total",353509,551518,249502,236180,102991,36910,9984,6717,284653,1831961,
+
+"Data source: Census of Population and Housing, 2011, TableBuilder"
+
+"INFO","Cells in this table have been randomly adjusted to avoid the release of confidential data. The sum of cells may differ to table totals. No reliance can be placed on small cells, as adjustments can have a greater impact."
+
+
+"Copyright Commonwealth of Australia, 2026, see abs.gov.au/copyright"
+"ABS data licensed under Creative Commons, see abs.gov.au/ccby"

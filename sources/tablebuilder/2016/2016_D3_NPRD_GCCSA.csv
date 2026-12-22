@@ -1,0 +1,21 @@
+Australian Bureau of Statistics
+
+"2016 Census - Counting Dwellings, Place of Enumeration (MB)"
+"GCCSA by NPRD Number of Persons Usually Resident in Dwelling"
+"Counting: Dwellings Location on Census Night"
+
+Filters:
+"Default summation","Dwellings Location on Census Night"
+
+"NPRD Number of Persons Usually Resident in Dwelling","One person","Two persons","Three persons","Four persons","Five persons","Six persons","Seven persons","Eight or more persons","Not applicable","Total",
+"GCCSA",
+"Greater Brisbane",173426,262942,135630,131113,55815,20276,6043,4224,113428,902891,
+"Total",173426,262942,135630,131113,55815,20276,6043,4224,113428,902891,
+
+"Data source: Census of Population and Housing, 2016, TableBuilder"
+
+"INFO","Cells in this table have been randomly adjusted to avoid the release of confidential data. The sum of cells may differ to table totals. No reliance can be placed on small cells, as adjustments can have a greater impact."
+
+
+"Copyright Commonwealth of Australia, 2026, see abs.gov.au/copyright"
+"ABS data licensed under Creative Commons, see abs.gov.au/ccby"

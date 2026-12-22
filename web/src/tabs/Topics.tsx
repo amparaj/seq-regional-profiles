@@ -77,7 +77,7 @@ export function Economy() {
       <SubTabs tab="economy" />
       <Caveats app={app} notes={[
         (sub === "jobs" || sub === "industries") && noJobs && "ABS counts jobs by place of work for councils and SA2s, not suburbs: jobs charts are empty for suburbs. Choose the suburb's SA2 or council to see them.",
-        (sub === "jobs" || sub === "industries") && "Jobs located here are people counted where they work on Census day (2021 only). Employed residents are people who live here and work anywhere.",
+        (sub === "jobs" || sub === "industries") && "Jobs located here are people counted where they work on Census day (2011 and 2016 for councils and larger areas only). Employed residents are people who live here and work anywhere.",
         sub === "advantage" && custom(app) && "SEIFA scores can't be added up, so ABS's scores are shown for councils, SA2s and suburbs only.",
       ]} />
       {sub === "jobs" && <Lead cards={[[shareCard(app, "jobs_industry", { label: "Jobs by industry", title: "Jobs located here, by industry", sort: true, withRefs: false }), shareCard(app, "resident_industry", { label: "Residents' industries", title: "What employed residents do, by industry", sort: true })], [trendCard(app, "employed", { label: "Employed residents" }), trendCard(app, "unemployment_rate", { label: "Unemployment" })], [trendCard(app, "participation_rate", { label: "Participation" }), trendCard(app, "full_time_share", { label: "Full time" })]]} />}

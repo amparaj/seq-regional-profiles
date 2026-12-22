@@ -379,17 +379,17 @@ export async function buildReport({ site, area, cmp, sections, orientation, url 
       { title: "Household type, 2021", el: (w) => <HBars ctx={ctx} bd="household_type" year={y} w={w} /> },
       { title: "People in the household, 2021", el: (w) => <HBars ctx={ctx} bd="household_size" year={y} w={w} /> },
     ]} ids={["population", "erp", "median_age", "children_share", "seniors_share", "born_overseas_share", "other_language_share", "indigenous_share", "households", "household_size", "lone_person_share"]} /></Shell>,
-    housing: <Shell key="h" ctx={ctx} title="Housing" landscape={landscape}><Topic ctx={ctx} source="ABS 2021 Census, General Community Profile; Time Series Profile for 2011 and 2016." charts={[
+    housing: <Shell key="h" ctx={ctx} title="Housing" landscape={landscape}><Topic ctx={ctx} source="ABS 2021 Census, General Community Profile; Time Series Profile for 2011 and 2016 (TableBuilder for dwellings and unoccupied dwellings)." charts={[
       { title: "Type of dwelling, 2021", note: "Occupied private dwellings.", el: (w) => <HBars ctx={ctx} bd="dwelling_type" year={y} w={w} /> },
       { title: "Tenure, 2021", el: (w) => <HBars ctx={ctx} bd="tenure" year={y} w={w} /> },
       { title: "Bedrooms, 2021", el: (w) => <HBars ctx={ctx} bd="bedrooms" year={y} w={w} /> },
     ]} ids={["dwellings", "unoccupied_share", "separate_house_share", "townhouse_share", "apartment_share", "renting_share", "mortgage_share", "owned_outright_share", "social_housing_share", "median_rent", "median_mortgage", "rent_to_income"]} /></Shell>,
-    economy: <Shell key="e" ctx={ctx} title="Economy" landscape={landscape}><Topic ctx={ctx} source="ABS 2021 Census: General Community Profile (residents) and Working Population Profile (jobs located here); ABS SEIFA 2021." charts={[
+    economy: <Shell key="e" ctx={ctx} title="Economy" landscape={landscape}><Topic ctx={ctx} source="ABS 2021 Census: General Community Profile (residents) and Working Population Profile (jobs located here); 2011 and 2016 from the Time Series Profile and TableBuilder; ABS SEIFA 2021." charts={[
       { title: "Jobs located here, by industry", note: "Largest 10 industries, people counted where they work.", el: (w) => <HBars ctx={ctx} bd="jobs_industry" year={y} w={w} sort top={10} /> },
       { title: "Employed residents, by occupation", el: (w) => <HBars ctx={ctx} bd="resident_occupation" year={y} w={w} sort /> },
       { title: "Weekly household income, 2021", el: (w) => <HBars ctx={ctx} bd="household_income" year={y} w={w} /> },
     ]} ids={["jobs", "employed", "jobs_per_worker", "unemployment_rate", "participation_rate", "bachelor_share", "vocational_share", "median_household_income", "median_personal_income", "low_income_household_share", "irsd_score", "irsd_decile"]} /></Shell>,
-    transport: <Shell key="a" ctx={ctx} title="Transport" landscape={landscape}><Topic ctx={ctx} source="ABS 2021 Census, General Community Profile (Census day 10 August 2021, during COVID-19 restrictions in parts of Australia)." charts={[
+    transport: <Shell key="a" ctx={ctx} title="Transport" landscape={landscape}><Topic ctx={ctx} source="ABS 2021 Census, General Community Profile (Census day 10 August 2021, during COVID-19 restrictions in parts of Australia); 2011 and 2016 from TableBuilder." charts={[
       { title: "How employed residents got to work, 2021", el: (w) => <HBars ctx={ctx} bd="commute_mode" year={y} w={w} /> },
       { title: "Cars per household, 2021", el: (w) => <HBars ctx={ctx} bd="vehicles" year={y} w={w} /> },
     ]} ids={["car_driver_share", "public_transport_share", "active_share", "worked_home_share", "no_car_share"]} /></Shell>,

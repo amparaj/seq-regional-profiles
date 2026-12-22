@@ -1,0 +1,21 @@
+Australian Bureau of Statistics
+
+"2011 Census - Counting Employed Persons, Place of Work"
+"GCCSA (POW) by OCCP - 1 Digit Level"
+"Counting: Persons, Place of Work"
+
+Filters:
+"Default summation","Persons, Place of Work"
+
+"OCCP - 1 Digit Level","Managers","Professionals","Technicians and Trades Workers","Community and Personal Service Workers","Clerical and Administrative Workers","Sales Workers","Machinery Operators and Drivers","Labourers","Inadequately described","Not stated","Not applicable","Total",
+"GCCSA (POW)",
+"Greater Brisbane",114776,218396,112735,90064,160004,90147,54002,74874,9078,1317,0,925388,
+"Total",114776,218396,112735,90064,160004,90147,54002,74874,9078,1317,0,925388,
+
+"Data source: Census of Population and Housing, 2011, TableBuilder"
+
+"INFO","Cells in this table have been randomly adjusted to avoid the release of confidential data. The sum of cells may differ to table totals. No reliance can be placed on small cells, as adjustments can have a greater impact."
+
+
+"Copyright Commonwealth of Australia, 2026, see abs.gov.au/copyright"
+"ABS data licensed under Creative Commons, see abs.gov.au/ccby"

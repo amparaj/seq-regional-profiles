@@ -1,0 +1,21 @@
+Australian Bureau of Statistics
+
+"2011 Census - Counting Employed Persons, Place of Work"
+"GCCSA (POW) by INDP - 1 Digit Level"
+"Counting: Persons, Place of Work"
+
+Filters:
+"Default summation","Persons, Place of Work"
+
+"INDP - 1 Digit Level","Agriculture, Forestry and Fishing","Mining","Manufacturing","Electricity, Gas, Water and Waste Services","Construction","Wholesale Trade","Retail Trade","Accommodation and Food Services","Transport, Postal and Warehousing","Information Media and Telecommunications","Financial and Insurance Services","Rental, Hiring and Real Estate Services","Professional, Scientific and Technical Services","Administrative and Support Services","Public Administration and Safety","Education and Training","Health Care and Social Assistance","Arts and Recreation Services","Other Services","Inadequately described","Not stated","Not applicable","Total",
+"GCCSA (POW)",
+"Greater Brisbane",6328,10228,87317,11641,61258,39628,96676,55922,52818,13805,33920,17370,82425,27545,74049,78817,119359,12119,34848,8863,448,0,925388,
+"Total",6328,10228,87317,11641,61258,39628,96676,55922,52818,13805,33920,17370,82425,27545,74049,78817,119359,12119,34848,8863,448,0,925388,
+
+"Data source: Census of Population and Housing, 2011, TableBuilder"
+
+"INFO","Cells in this table have been randomly adjusted to avoid the release of confidential data. The sum of cells may differ to table totals. No reliance can be placed on small cells, as adjustments can have a greater impact."
+
+
+"Copyright Commonwealth of Australia, 2026, see abs.gov.au/copyright"
+"ABS data licensed under Creative Commons, see abs.gov.au/ccby"

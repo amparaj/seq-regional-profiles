@@ -14,6 +14,8 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest>=8"]
+# Only for tools/tablebuilder_export.py (exports 2011/2016 Census tables from ABS TableBuilder)
+tablebuilder = ["playwright>=1.47"]
 
 [project.scripts]
 profiles = "pipeline.cli:main"

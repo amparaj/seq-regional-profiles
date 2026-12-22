@@ -1,0 +1,21 @@
+Australian Bureau of Statistics
+
+"2016 Census - Counting Persons, Place of Usual Residence (MB)"
+"GCCSA (UR) by HSCP Highest Year of School Completed"
+"Counting: Persons Place of Usual Residence"
+
+Filters:
+"Default summation","Persons Place of Usual Residence"
+
+"HSCP Highest Year of School Completed","Year 12 or equivalent","Year 11 or equivalent","Year 10 or equivalent","Year 9 or equivalent","Year 8 or below","Did not go to school","Not stated","Not applicable","Total",
+"GCCSA (UR)",
+"Greater Brisbane",1039853,127263,357243,74917,76531,10849,139738,444403,2270807,
+"Total",1039853,127263,357243,74917,76531,10849,139738,444403,2270807,
+
+"Data source: Census of Population and Housing, 2016, TableBuilder"
+
+"INFO","Cells in this table have been randomly adjusted to avoid the release of confidential data. The sum of cells may differ to table totals. No reliance can be placed on small cells, as adjustments can have a greater impact."
+
+
+"Copyright Commonwealth of Australia, 2026, see abs.gov.au/copyright"
+"ABS data licensed under Creative Commons, see abs.gov.au/ccby"
