@@ -520,7 +520,7 @@ def probe_custom(page: Page, year: int, kind: str = "P") -> None:
     tree = open_custom_data(page, year, kind)
     name = f"probe_{tag}".replace("-", "_")
     if name in custom_names(page):
-        download_custom(page, name, DEBUG / f"probe-{tag}.csv")
+        download_custom(page, name, TEMPLATES / f"probe-{tag}.csv")
         return
     li = expand(page, label(tree, r"^Geographical Areas"), "Geographical Areas")
     sub = children(li)
@@ -566,7 +566,7 @@ def probe_custom(page: Page, year: int, kind: str = "P") -> None:
         page.locator("[id='saveRecodeForm:cancelSaveRecodeButton']").click()
         settle(page)
     dump(page, f"probe-{tag}-saved")
-    download_custom(page, name, DEBUG / f"probe-{tag}.csv")
+    download_custom(page, name, TEMPLATES / f"probe-{tag}.csv")
 
 
 def upload_custom(page: Page, path: Path) -> None:
@@ -617,6 +617,7 @@ def upload_test(page: Page) -> None:
 
 
 CUSTOM = ROOT / "raw" / "tablebuilder-custom"
+TEMPLATES = ROOT / "sources" / "tablebuilder" / "templates"     # one saved group per dataset, for tablebuilder_sa2.py
 BATCH = 20
 
 

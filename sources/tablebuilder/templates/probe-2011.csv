@@ -1,0 +1,3 @@
+FactTableCode,FactTableName,FieldCode,FieldName,ValueSetCode,ValueSetName,ValueCode,ValueName,GroupName
+Person Records,"Persons, Place of Usual Residence",1836040,SA1 by Main Statistical Area Structure (Main ASGS) (UR),1836040_SA1,SA1,3100101,3100101,probe_2011
+Person Records,"Persons, Place of Usual Residence",1836040,SA1 by Main Statistical Area Structure (Main ASGS) (UR),1836040_SA1,SA1,3100102,3100102,probe_2011

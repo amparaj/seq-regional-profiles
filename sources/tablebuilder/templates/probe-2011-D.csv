@@ -1,0 +1,3 @@
+FactTableCode,FactTableName,FieldCode,FieldName,ValueSetCode,ValueSetName,ValueCode,ValueName,GroupName
+SA1 Header Record,SA1 Header Record,1836028,SA1 by Main Statistical Area Structure (Main ASGS),1836028_SA1,SA1,3100101,3100101,probe_2011_D
+SA1 Header Record,SA1 Header Record,1836028,SA1 by Main Statistical Area Structure (Main ASGS),1836028_SA1,SA1,3100102,3100102,probe_2011_D
