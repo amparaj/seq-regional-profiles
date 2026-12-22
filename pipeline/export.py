@@ -3,12 +3,14 @@
   meta.json        areas, screens, indicator and breakdown definitions, sources, QA summary
   values.json      {indicator: {year: [value per area, in meta.areas order]}}
   breakdowns.json  {breakdown: {year: {category: [count per area]}}}
-  geo/*.geojson    shapes (copied from data/geo)
+  geo/*.geojson    shapes (copied from data/geo), and geo/centres.geojson, the ShapingSEQ regional activity centres as
+                   points (from sources/shapingseq/centres.csv; see tools/shapingseq_centres.py)
   methodology.md   the Methods page
 """
 
 from __future__ import annotations
 
+import csv
 import json
 import math
 import shutil
@@ -17,7 +19,9 @@ from datetime import datetime, timezone
 import pandas as pd
 
 from . import areas, config
-from .paths import DATA, METHODOLOGY, WEB_DATA
+from .paths import DATA, METHODOLOGY, ROOT, WEB_DATA
+
+CENTRES = ROOT / "sources" / "shapingseq" / "centres.csv"
 
 DIGITS = {"int": 0, "dollars": 0, "pct1": 2, "dec0": 1, "dec1": 2, "dec2": 3}
 
@@ -42,6 +46,9 @@ SOURCES = [
     {"name": "ABS, Australian Statistical Geography Standard (ASGS) Edition 3 boundaries",
      "url": "https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3",
      "licence": "CC BY 4.0"},
+    {"name": "Queensland Government, ShapingSEQ 2023, Table 7 (regional activity centres); placed at a named anchor in each "
+             "centre with OpenStreetMap Nominatim, as the plan publishes no centre boundaries yet",
+     "url": "https://planning.qld.gov.au/__data/assets/pdf_file/0022/86152/Prosper.pdf", "licence": "CC BY 4.0"},
     {"name": "Queensland Government, ShapingSEQ 2023 regional plan boundary",
      "url": "https://www.data.qld.gov.au/dataset/south-east-queensland-regional-plan-2017-shapingseq-series",
      "licence": "CC BY 4.0"},
@@ -134,6 +141,11 @@ def run() -> None:
     geo_out.mkdir(exist_ok=True)
     for f in (DATA / "geo").glob("*.geojson"):
         shutil.copyfile(f, geo_out / f.name)
+    if CENTRES.exists():
+        with CENTRES.open(encoding="utf-8") as f:
+            pts = [{"type": "Feature", "properties": {"name": r["name"], "tier": r["tier"], "lga": f"lga:{r['lga']}"},
+                    "geometry": {"type": "Point", "coordinates": [float(r["lon"]), float(r["lat"])]}} for r in csv.DictReader(f)]
+        _write(geo_out / "centres.geojson", {"type": "FeatureCollection", "features": pts})
     if METHODOLOGY.exists():
         shutil.copyfile(METHODOLOGY, WEB_DATA / "methodology.md")
     sizes = {p.name: f"{p.stat().st_size / 1e6:.2f} MB" for p in WEB_DATA.glob("*.json")}

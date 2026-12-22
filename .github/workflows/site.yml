@@ -14,7 +14,7 @@ name: site
 on:
   push:
     branches: [main]
-    paths: [web/**, data/**, pipeline/**, config/**, tests/**, METHODOLOGY.md, pyproject.toml, uv.lock, .github/workflows/site.yml]
+    paths: [web/**, data/**, pipeline/**, config/**, sources/shapingseq/**, tests/**, METHODOLOGY.md, pyproject.toml, uv.lock, .github/workflows/site.yml]
   workflow_dispatch:
 
 permissions:

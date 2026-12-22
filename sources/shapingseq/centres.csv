@@ -1,0 +1,53 @@
+name,tier,lga,anchor,lon,lat,located_by
+Brisbane CBD,capital,31000,"King George Square, Brisbane City",153.02396,-27.46847,nominatim
+Beenleigh,principal,34590,Beenleigh railway station,153.20444,-27.7174,nominatim
+Caboolture/Morayfield,principal,35010,Caboolture railway station,152.95379,-27.0829,nominatim
+Capalaba,principal,36250,Capalaba Park Shopping Centre,153.19068,-27.52348,nominatim
+Carindale,principal,31000,Westfield Carindale,153.10198,-27.50285,nominatim
+Chermside,principal,31000,Westfield Chermside,153.03219,-27.38291,nominatim
+Cleveland,principal,36250,"Cleveland railway station, Queensland",153.26522,-27.52419,nominatim
+Indooroopilly,principal,31000,Indooroopilly Shopping Centre,152.9728,-27.4996,nominatim
+Ipswich,principal,33960,Ipswich railway station,152.76042,-27.61288,nominatim
+Maroochydore (Sunshine Coast CBD),principal,36720,"Sunshine Plaza, Maroochydore",153.08744,-26.65492,nominatim
+North Lakes,principal,35010,Westfield North Lakes,153.01637,-27.24214,nominatim
+Robina,principal,33430,Robina Town Centre,153.38528,-28.07739,nominatim
+Southport (Gold Coast CBD),principal,33430,Australia Fair Shopping Centre,153.41606,-27.96845,nominatim
+Springfield,principal,33960,Springfield Central railway station,152.90275,-27.67428,nominatim
+Springwood,principal,34590,Springwood bus station,153.12509,-27.61475,nominatim
+Toowoomba CBD,principal,36910,Toowoomba City Hall,151.95243,-27.56413,nominatim
+Upper Mount Gravatt,principal,31000,Westfield Mount Gravatt,153.08212,-27.56272,nominatim
+Beerwah,major,36720,Beerwah railway station,152.95837,-26.85699,nominatim
+Broadbeach,major,33430,Broadbeach South light rail station,153.4295,-28.0345,manual
+Browns Plains,major,34590,"Grand Plaza, Browns Plains",153.04077,-27.66268,nominatim
+Bundall,major,33430,"Home of the Arts, Bundall",153.41669,-28.00123,nominatim
+Caloundra,major,36720,"Bulcock Street, Caloundra",153.13526,-26.80493,nominatim
+Caloundra South,major,36720,"Nirimba, Queensland",153.05258,-26.82026,nominatim
+Coolangatta,major,33430,"Griffith Street, Coolangatta",153.54024,-28.16879,nominatim
+Coomera,major,33430,Westfield Coomera,153.31436,-27.85306,nominatim
+Flagstone,major,34590,"Flagstone, Queensland",152.96529,-27.81602,nominatim
+Goodna,major,33960,Goodna railway station,152.9015,-27.60879,nominatim
+Helensvale,major,33430,Westfield Helensvale,153.33576,-27.92703,nominatim
+Kawana,major,36720,Kawana Shoppingworld,153.13072,-26.70174,nominatim
+Logan Central,major,34590,Logan Central Plaza,153.1135,-27.64314,nominatim
+Logan Hyperdome,major,34590,Logan Hyperdome,153.17135,-27.65576,nominatim
+Mitchelton,major,31000,Mitchelton railway station,152.976,-27.41168,nominatim
+Nambour,major,36720,Nambour railway station,152.95802,-26.62549,nominatim
+Nerang,major,33430,Nerang railway station,153.35712,-28.07147,nominatim
+Noosa,major,35740,"Noosa Junction, Noosa Heads",153.09062,-26.3972,nominatim
+Redcliffe,major,35010,Redcliffe Jetty,153.114,-27.228,manual
+Ripley,major,33960,Ripley Town Centre,152.80177,-27.6829,nominatim
+Sippy Downs,major,36720,University of the Sunshine Coast,153.06515,-26.71847,nominatim
+Strathpine,major,35010,Strathpine railway station,152.98955,-27.31138,nominatim
+Surfers Paradise,major,33430,"Cavill Avenue, Surfers Paradise",153.428,-28.00179,nominatim
+Toombul/Nundah,major,31000,Nundah railway station,153.06204,-27.40084,nominatim
+Toowong,major,31000,Toowong railway station,152.99315,-27.48534,nominatim
+Wynnum Central,major,31000,Wynnum Central railway station,153.17013,-27.44519,nominatim
+Yarrabilba,major,34590,"Yarrabilba, Queensland",153.10816,-27.80301,nominatim
+Beaudesert,rural_principal,36510,"Beaudesert, Queensland",152.99612,-27.98856,nominatim
+Gatton,rural_principal,34580,"Gatton, Queensland",152.27914,-27.56153,nominatim
+Boonah,rural_major,36510,"Boonah, Queensland",152.69622,-27.99108,nominatim
+Esk,rural_major,36580,"Esk, Queensland",152.42202,-27.23987,nominatim
+Fernvale,rural_major,36580,"Fernvale, Queensland",152.66012,-27.4574,nominatim
+Jimboomba,rural_major,34590,"Jimboomba, Queensland",153.02275,-27.83186,nominatim
+Kilcoy,rural_major,36580,"Kilcoy, Queensland",152.56116,-26.94172,nominatim
+Laidley,rural_major,34580,"Laidley, Queensland",152.41329,-27.63953,nominatim

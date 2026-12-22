@@ -84,6 +84,12 @@ compare picker offers an area's sub-region.
   decile, and the Index of Relative Socio-economic Advantage and Disadvantage (IRSAD) score.
 - **Boundaries**: ABS ASGS Edition 3 (2021) map services, simplified for the web. The ShapingSEQ 2023
   regional plan boundary comes from the Queensland Government's planning map service.
+- **ShapingSEQ 2023 regional activity centres**: the 52 centres in Table 7 of the plan (the capital city
+  centre, 16 principal and 27 major regional activity centres, and 8 rural activity centres). The plan names
+  them but publishes no map layer, and its Priority Action 5 says centre boundaries are still to be agreed with
+  councils. So the map shows each as a point at a named place in its core (a station, town centre or main
+  shopping centre), found with OpenStreetMap's Nominatim and checked to fall inside the right council
+  (`tools/shapingseq_centres.py`, which writes `sources/shapingseq/centres.csv`).
 
 ## How each number is made
 
@@ -144,6 +150,20 @@ paying over 30% of income). ABS publishes rent stress through TableBuilder only,
   areas (for example around Toowoomba) the split between townhouses and flats moves more between 2011 and 2016
   than building could explain.
 - **SEIFA** scores rank areas. They can't be added up, so the region and sub-regions have no SEIFA score.
+
+## The map
+
+- **One indicator**: the areas shown (sub-regions, councils, SA2s or suburbs) are split into five equal-sized
+  groups.
+- **Two indicators**: each is split into thirds over the areas shown, and the thirds are crossed into a 3×3 grid
+  of nine colours. Redder means higher on the first indicator, bluer higher on the second, and dark means high on
+  both. Each uses the year picked, or its latest earlier year if it has no figure for that year. With 12
+  councils some cells hold only one area, so patterns show best at SA2 or suburb level.
+- **Projected growth**: QGSO's medium series, from the 2021 base to the year picked, for sub-regions, councils
+  and SA2s (QGSO doesn't project suburbs). A circle's area is the number of extra people, and its shade is the
+  growth rate, in thirds over the areas shown. An empty ring marks a fall.
+- **ShapingSEQ centres**: the regional activity centres above. Capital city and principal centres are filled
+  diamonds, major centres are open diamonds, and rural centres are drawn a size smaller.
 
 ## The PDF report
 
