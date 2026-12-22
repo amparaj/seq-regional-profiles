@@ -8,6 +8,7 @@ import TopicBar from "./components/TopicBar";
 import { SiteContext, useSiteData } from "./data";
 import { href, parse } from "./route";
 import { AppContext, CENSUS_YEARS, SUBS, TABS, type App as AppState, type Picker as PickerMode } from "./state";
+import Crime from "./tabs/Crime";
 import Indicators from "./tabs/Indicators";
 import Methods from "./tabs/Methods";
 import Overview from "./tabs/Overview";
@@ -79,6 +80,7 @@ export default function App() {
                 {app.tab === "housing" && <Housing />}
                 {app.tab === "economy" && <Economy />}
                 {app.tab === "transport" && <Transport />}
+                {app.tab === "crime" && <Crime />}
                 {app.tab === "indicators" && <Indicators />}
                 {app.tab === "map" && <Suspense fallback={<div className="pn"><div className="loading" style={{ height: 520 }} /></div>}><MapTab /></Suspense>}
               </div>

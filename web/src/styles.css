@@ -249,6 +249,10 @@ button.cmp-pill:hover { background: color-mix(in srgb, var(--cmp) 8%, transparen
 .chart svg { display: block; max-width: 100%; overflow: visible; }
 .empty { padding: 14px 0 6px; color: var(--muted); font-size: 14px; }
 .caveat { font-size: 13.5px; color: var(--muted); border: 1px solid var(--border); border-left: 4px solid #e0a52b; padding: 8px 12px; background: var(--surface); border-radius: 10px; margin: 0; }
+.soon { align-items: center; text-align: center; padding: 48px 24px 40px; gap: 6px; }
+.soon .pn-note { margin: 0 auto 8px; }
+.soon-icon { color: var(--accent); margin-bottom: 4px; }
+.soon-tag { margin: 0; font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--band); padding: 3px 10px; border-radius: 999px; }
 .caveats { display: flex; flex-direction: column; gap: 8px; padding: 0 0 14px; }
 
 /* the chart tooltip */

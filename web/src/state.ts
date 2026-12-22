@@ -4,7 +4,7 @@
 
 import { createContext, useContext } from "react";
 import type { LucideIcon } from "lucide-react";
-import { Building2, Compass, Layers, PersonStanding, Rows3, TramFront, TrendingUp } from "lucide-react";
+import { Building2, Compass, Layers, PersonStanding, Rows3, ShieldAlert, TramFront, TrendingUp } from "lucide-react";
 import { references, type Area, type Site } from "./data";
 
 export const CENSUS_YEARS = [2011, 2016, 2021];
@@ -16,6 +16,7 @@ export const TABS: Tab[] = [
   { id: "housing", label: "Housing", icon: Building2 },
   { id: "economy", label: "Economy", icon: TrendingUp },
   { id: "transport", label: "Transport", icon: TramFront },
+  { id: "crime", label: "Crime", icon: ShieldAlert },
   { id: "indicators", label: "All indicators", icon: Rows3 },
   { id: "map", label: "Map", icon: Layers },
 ];
