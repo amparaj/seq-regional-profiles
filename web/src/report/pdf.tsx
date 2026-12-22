@@ -8,7 +8,7 @@ import f700 from "@fontsource/overpass/files/overpass-latin-700-normal.woff?url"
 import f800 from "@fontsource/overpass/files/overpass-latin-800-normal.woff?url";
 import type { ReactNode } from "react";
 import { figure, TILES } from "../components/ContextBar";
-import { children, kindLine, methodOf, references, TYPE_LABEL, type Area, type Indicator, type Site } from "../data";
+import { childLabel, children, kindLine, methodOf, references, type Area, type Indicator, type Site } from "../data";
 import { fmt, fmtInd, tick, updated } from "../format";
 import { areaPlate, type Plate } from "../geo";
 import { GROUPS } from "../tabs/Overview";
@@ -337,12 +337,12 @@ function Within({ ctx }: { ctx: Ctx }) {
   return (
     <View>
       <View style={{ flexDirection: "row", borderBottomWidth: 0.8, borderBottomColor: C.border }} fixed>
-        <Text style={[s.th, { width: "26%" }]}>Area</Text><Text style={[s.th, { width: "12%" }]}>Kind</Text>
+        <Text style={[s.th, { width: "30%" }]}>{childLabel(area)}</Text>
         {cols.map(([, l]) => <Text key={l} style={[s.th, { flex: 1, textAlign: "right" }]}>{l}</Text>)}
       </View>
       {rows.map((a) => (
         <View key={a.id} style={{ flexDirection: "row", borderBottomWidth: 0.4, borderBottomColor: C.grid }} wrap={false}>
-          <Text style={[s.td, { width: "26%" }]}>{a.name}</Text><Text style={[s.td, { width: "12%", color: C.muted }]}>{TYPE_LABEL[a.type].replace(" or locality", "")}</Text>
+          <Text style={[s.td, { width: "30%" }]}>{a.name}</Text>
           {cols.map(([id, l, y]) => <Text key={l} style={[s.td, { flex: 1, textAlign: "right" }]}>{fmtInd(site.indicator.get(id)!, site.value(id, a.id, y))}</Text>)}
         </View>
       ))}

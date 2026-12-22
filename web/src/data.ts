@@ -156,13 +156,22 @@ export function references(site: Site, a: Area): string[] {
   return out;
 }
 
-/** Areas inside an area, for its "Areas within" table. */
+/**
+ * Areas inside an area, for its "Areas within" table: one kind per table, so rows never repeat.
+ * Councils for the region and sub-regions; SA2s for a council (suburbs often share an SA2's
+ * boundary and name, and have no population estimates or jobs).
+ */
 export function children(site: Site, a: Area): Area[] {
   const all = site.meta.areas;
-  if (a.type === "region") return all.filter((x) => x.type === "subregion" || x.type === "lga");
+  if (a.type === "region") return all.filter((x) => x.type === "lga");
   if (a.type === "subregion") return all.filter((x) => x.type === "lga" && x.subregion === a.id);
-  if (a.type === "lga") return all.filter((x) => (x.type === "sa2" || x.type === "sal") && x.parent === a.id);
+  if (a.type === "lga") return all.filter((x) => x.type === "sa2" && x.parent === a.id);
   return [];
+}
+
+/** What the rows of an area's "Areas within" table are, e.g. "Council" or "SA2". */
+export function childLabel(a: Area): string {
+  return a.type === "lga" ? "SA2" : "Council";
 }
 
 export function census2021Population(site: Site, id: string): number | null {

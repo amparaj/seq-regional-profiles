@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Spark } from "../components/charts";
 import { Chip, DataTable, Panel, Seg, downloadCsv, type TableData } from "../components/ui";
-import { children, methodOf, peers, TYPE_LABEL, type Area } from "../data";
+import { childLabel, children, methodOf, peers, TYPE_LABEL, type Area } from "../data";
 import { fmt, fmtInd } from "../format";
 import { href } from "../route";
 import { useApp, type App } from "../state";
@@ -125,13 +125,15 @@ function Within({ app }: { app: App }) {
   ];
   const sorted = [...rows].sort((a, b) => (site.value("population", b.id, 2021) ?? 0) - (site.value("population", a.id, 2021) ?? 0));
   const data: TableData = {
-    columns: [{ key: "name", label: "Area" }, { key: "type", label: "Kind" }, ...cols.map((c) => ({ key: c.id, label: c.label, num: true }))],
-    rows: sorted.map((a) => ({ name: a.name, type: TYPE_LABEL[a.type], ...Object.fromEntries(cols.map((c) => [c.id, fmtInd(site.indicator.get(c.id)!, site.value(c.id, a.id, c.y))])) })),
+    columns: [{ key: "name", label: childLabel(area) }, ...cols.map((c) => ({ key: c.id, label: c.label, num: true }))],
+    rows: sorted.map((a) => ({ name: a.name, ...Object.fromEntries(cols.map((c) => [c.id, fmtInd(site.indicator.get(c.id)!, site.value(c.id, a.id, c.y))])) })),
   };
   return (
     <section className="pn" aria-label={`Areas within ${area.name}`}>
       <div className="pn-head"><h3>Areas within {area.name}</h3><div className="pn-tools"><button className="btn-line" onClick={() => downloadCsv(`areas within ${area.name}`, data)}>Download CSV</button></div></div>
-      {area.type === "lga" && <p className="pn-note">SA2s and suburbs whose centre lies in this council, largest first. ABS doesn't publish population estimates or jobs for suburbs.</p>}
+<p className="pn-note">{area.type === "lga"
+        ? "SA2s whose centre lies in this council, largest first. Suburbs have their own profiles: find them with the search."
+        : "Councils in this area, largest first."}</p>
       <div className="table-scroll" style={{ maxHeight: 460 }}>
         <table className="data-table">
           <thead><tr>{data.columns.map((c) => <th key={c.key} className={c.num ? "num" : undefined}>{c.label}</th>)}</tr></thead>
@@ -139,7 +141,6 @@ function Within({ app }: { app: App }) {
             {sorted.map((a, i) => (
               <tr key={a.id}>
                 <td><a href={href({ screen: "overview", area: a.id })}>{a.name}</a></td>
-                <td>{data.rows[i].type}</td>
                 {cols.map((c) => <td key={c.id} className="num">{data.rows[i][c.id]}</td>)}
               </tr>
             ))}

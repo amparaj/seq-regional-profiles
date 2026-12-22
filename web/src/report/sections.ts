@@ -9,7 +9,7 @@ export const SECTIONS: SectionDef[] = [
   { id: "housing", label: "Housing", detail: "Dwellings, bedrooms, tenure, rents and mortgages" },
   { id: "economy", label: "Economy", detail: "Jobs located here, residents' work, income, advantage" },
   { id: "transport", label: "Transport", detail: "How people travel to work, cars per household" },
-  { id: "within", label: "Areas within", detail: "Every council, SA2 or suburb inside the area" },
+  { id: "within", label: "Areas within", detail: "Every council (or, for a council, every SA2) inside the area" },
   { id: "indicators", label: "Every indicator", detail: "The full table, with the compared area and references" },
 ];
 
