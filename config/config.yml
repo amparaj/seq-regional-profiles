@@ -62,13 +62,14 @@ regions:
     lgas: ["31000", "33430", "33960", "34580", "34590", "35010", "35740", "36250", "36510", "36580", "36720"]
     partial_lgas: ["36910"]     # Toowoomba: only its SA2s inside the regional plan boundary
   subregions:
-    # Membership follows ShapingSEQ 2023 Map 21 as understood at the time of writing.
-    # NOT YET CHECKED against the plan document (planning.qld.gov.au refuses automated access).
-    verified: false
-    metro:    {name: Metro,    lgas: ["31000", "33960", "34590", "35010", "36250"]}
-    northern: {name: Northern, lgas: ["35740", "36720"]}
-    southern: {name: Southern, lgas: ["33430"]}
-    western:  {name: Western,  lgas: ["34580", "36510", "36580"], partial_lgas: ["36910"]}
+    # Official: ShapingSEQ 2023, Map 21 "SEQ sub-regions" (Queensland Government). Each sub-region is made of whole
+    # councils; the Western one takes Toowoomba's urban extent only.
+    # https://planning.qld.gov.au/__data/assets/pdf_file/0020/86024/Map21_Sub_Regions_SEQ.pdf (checked 2026-12-22)
+    verified: true
+    metro:    {name: Metro,    lgas: ["31000", "34590", "35010", "36250"]}                  # Brisbane, Logan, Moreton Bay, Redland
+    northern: {name: Northern, lgas: ["35740", "36720"]}                                    # Noosa, Sunshine Coast
+    southern: {name: Southern, lgas: ["33430"]}                                             # Gold Coast
+    western:  {name: Western,  lgas: ["33960", "34580", "36510", "36580"], partial_lgas: ["36910"]}  # Ipswich, Lockyer Valley, Scenic Rim, Somerset, urban Toowoomba
 
 # ---------------------------------------------------------------------------- indicators
 #

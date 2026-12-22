@@ -1,8 +1,8 @@
 # SEQ Community Profiles
 
 Facts and figures for South East Queensland, area by area: every council, SA2 and suburb in the
-ShapingSEQ region, plus its sub-regions, compared with each other, with the region and with
-Queensland. Overview, People, Housing, Economy, Transport, an all-indicators table and a map; a
+ShapingSEQ region, plus its sub-regions, compared with each other, with Greater Brisbane, with the
+region and with Queensland. Overview, People, Housing, Economy, Transport, an all-indicators table and a map; a
 compare-two-areas mode; three Censuses of change, population every year since 2001 and projections to
 2046; and a PDF report for any area.
 
@@ -74,8 +74,6 @@ One-time setup: Settings > Pages > Build and deployment > Source: **GitHub Actio
 
 ## Known gaps
 
-- ShapingSEQ sub-region membership is from the regional plan as remembered, not from a published
-  dataset (none is online). The site flags it. Check it against ShapingSEQ 2023 before relying on it.
 - Toowoomba is in the region by its urban SA2s only (those inside the plan boundary).
 - Jobs (WPP) are for 2021 only and not published for suburbs. Rent and mortgage stress aren't in the
   DataPacks; the site shows rent as a share of median income instead.

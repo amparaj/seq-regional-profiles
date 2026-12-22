@@ -5,7 +5,7 @@
 
 import { ChevronDown, Pause, Play, Plus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { kindLine, methodOf, peers, type Area, type Indicator, type Site } from "../data";
+import { covers, kindLine, methodOf, peers, type Area, type Indicator, type Site } from "../data";
 import { change, fmt, fmtInd } from "../format";
 import { areaMark, areaPlate, type Mark, type Plate } from "../geo";
 import { CENSUS_YEARS, SUBS, useApp, yearFor } from "../state";
@@ -113,10 +113,11 @@ function Tiles({ specs }: { specs: TileSpec[] }) {
 }
 
 function ComparePill() {
-  const { cmp, setPicker, go } = useApp();
+  const { site, cmp, setPicker, go } = useApp();
   if (!cmp) return <button className="cmp-pill" onClick={() => setPicker("compare")}><Plus size={16} />Compare with another area</button>;
   return (
-    <span className="cmp-pill on"><i className="dot cmp" />vs <b>{cmp.name}</b>
+    <span className="cmp-pill on" title={covers(site, cmp) ? `${cmp.name}: ${covers(site, cmp)}` : undefined}><i className="dot cmp" />vs <b>{cmp.name}</b>
+      {covers(site, cmp) && <span className="cmp-covers">{covers(site, cmp)}</span>}
       <button onClick={() => setPicker("compare")} aria-label="Change the area to compare with"><ChevronDown size={16} /></button>
       <button onClick={() => go({ set: { vs: null } })} aria-label="Stop comparing"><X size={16} /></button>
     </span>

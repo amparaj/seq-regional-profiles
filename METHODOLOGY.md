@@ -12,7 +12,7 @@ from scratch. This page explains where each number comes from and how far to tru
 | SA2 | Statistical Area Level 2: ABS's "suburb-sized" areas of about 3,000-25,000 people | ABS |
 | Suburb or locality | ABS's approximation of gazetted suburbs and localities (SAL) | ABS |
 | South East Queensland | The ShapingSEQ 2023 regional plan area | Queensland Government, built from ABS areas |
-| Sub-regions | Metro, Northern, Southern and Western sub-regions of ShapingSEQ 2023 | Built from ABS areas |
+| Sub-regions | Metro, Northern, Southern and Western sub-regions of ShapingSEQ 2023 (Map 21) | Queensland Government, built from ABS areas |
 | Queensland, Greater Brisbane | Shown for comparison | ABS |
 
 **The region.** ShapingSEQ covers 11 whole councils (Brisbane, Gold Coast, Ipswich, Lockyer Valley, Logan,
@@ -26,9 +26,26 @@ lies inside the regional plan boundary. Each is placed in the council that conta
 suburbs don't always nest inside councils, so a few straddle a council boundary. In total the SA2s kept hold
 100% of the region's Census population and the suburbs 99.9%.
 
-**Sub-regions** group whole councils (and Toowoomba's urban SA2s) as in ShapingSEQ 2023 Map 21. *The grouping
-used here hasn't yet been checked against the plan document*. Treat sub-region figures as provisional until
-then. The grouping lives in `config/config.yml`.
+**Sub-regions** are the four in ShapingSEQ 2023's
+[Map 21, "SEQ sub-regions"](https://planning.qld.gov.au/__data/assets/pdf_file/0020/86024/Map21_Sub_Regions_SEQ.pdf).
+Each is made of whole councils, so each is the sum of its councils here:
+
+| Sub-region | Councils |
+| --- | --- |
+| Metro | Brisbane, Logan, Moreton Bay, Redland |
+| Northern | Noosa, Sunshine Coast |
+| Southern | Gold Coast |
+| Western | Ipswich, Lockyer Valley, Scenic Rim, Somerset, Toowoomba (urban extent, as for the region) |
+
+The site names these councils wherever a sub-region can be chosen or compared. The grouping lives in
+`config/config.yml`.
+
+**Comparisons.** Each profile is drawn against grey reference lines: the next area up, then the wider ones.
+An SA2 or suburb gets its council, South East Queensland and Queensland. A council in Greater Brisbane gets
+Greater Brisbane, South East Queensland and Queensland, and any other council gets South East Queensland and
+Queensland. A council counts as in Greater Brisbane when most of its 2021 residents live inside the ABS
+boundary, which takes in Lockyer Valley (52%) and Scenic Rim (64%). Sub-regions aren't reference lines, but the
+compare picker offers an area's sub-region.
 
 ## Sources
 

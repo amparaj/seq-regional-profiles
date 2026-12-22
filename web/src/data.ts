@@ -141,19 +141,73 @@ function build(meta: Meta, values: Values, breakdowns: Breakdowns): Site {
 // ---------------------------------------------------------------- areas
 
 export const TYPE_LABEL: Record<AreaType, string> = {
-  region: "Region", subregion: "Sub-region", lga: "Council (LGA)", sa2: "SA2", sal: "Suburb or locality",
+  region: "Region", subregion: "ShapingSEQ sub-region", lga: "Council (LGA)", sa2: "SA2", sal: "Suburb or locality",
   ste: "State", gccsa: "Capital city area",
 };
 
 export const TYPE_ORDER: AreaType[] = ["region", "subregion", "lga", "sal", "sa2", "gccsa", "ste"];
 
-/** The areas a profile is read against: the region and the state, plus the parent council for small areas. */
-export function references(site: Site, a: Area): string[] {
-  const out: string[] = [];
-  if (a.parent && a.parent !== a.id) out.push(a.parent);
-  if (a.id !== site.regionId) out.push(site.regionId);
-  for (const c of site.meta.comparators) if (c !== a.id && c.startsWith("ste:")) out.push(c);
+export const STATE_ID = "ste:3";
+export const CITY_ID = "gccsa:3GBRI";
+/** The ABS SA4s that make up Greater Brisbane; an SA2's SA4 is the first three digits of its code. */
+const CITY_SA4 = new Set(["301", "302", "303", "304", "305", "310", "311", "313", "314"]);
+const cityCache = new WeakMap<Site, Map<string, boolean>>();
+
+/**
+ * Whether an area is in Greater Brisbane. A council counts when most of its 2021 residents live there: Lockyer Valley (52%) and
+ * Scenic Rim (64%) straddle the boundary. A suburb follows its council.
+ */
+export function inCity(site: Site, a: Area): boolean {
+  let cache = cityCache.get(site);
+  if (!cache) { cache = new Map(); cityCache.set(site, cache); }
+  const hit = cache.get(a.id);
+  if (hit !== undefined) return hit;
+  let out = false;
+  if (a.type === "sa2") out = CITY_SA4.has(a.code.slice(0, 3));
+  else if (a.type === "sal") { const p = a.parent ? site.area.get(a.parent) : undefined; out = !!p && inCity(site, p); }
+  else if (a.type === "lga") {
+    let all = 0, city = 0;
+    for (const s of site.meta.areas) {
+      if (s.type !== "sa2" || s.parent !== a.id) continue;
+      const p = site.value("population", s.id, 2021) ?? 0;
+      all += p; if (CITY_SA4.has(s.code.slice(0, 3))) city += p;
+    }
+    out = all > 0 && city / all > 0.5;
+  }
+  cache.set(a.id, out);
   return out;
+}
+
+/**
+ * The areas a profile is read against, drawn as grey reference lines: the next area up, then the wider ones.
+ * SA2s and suburbs: their council, SEQ, Queensland. Councils: Greater Brisbane (when they're in it), SEQ, Queensland.
+ * SEQ and its sub-regions: Greater Brisbane or SEQ, and Queensland. Sub-regions are offered in the compare picker instead,
+ * so the charts carry at most three grey lines.
+ */
+export function references(site: Site, a: Area): string[] {
+  const ids: (string | null)[] =
+    a.type === "sa2" || a.type === "sal" ? [a.parent, site.regionId, STATE_ID]
+    : a.type === "lga" ? [inCity(site, a) ? CITY_ID : null, site.regionId, STATE_ID]
+    : a.type === "subregion" ? [site.regionId, STATE_ID]
+    : a.type === "region" ? [CITY_ID, STATE_ID]
+    : a.type === "gccsa" ? [site.regionId, STATE_ID]
+    : [site.regionId, CITY_ID];
+  return ids.filter((id, i): id is string => !!id && id !== a.id && site.area.has(id) && ids.indexOf(id) === i);
+}
+
+/** The areas the compare picker offers first: the references, plus Greater Brisbane for small areas inside it and the area's
+ *  ShapingSEQ sub-region, placed before SEQ. */
+export function compareSuggestions(site: Site, a: Area): string[] {
+  const ids = references(site, a);
+  if ((a.type === "sa2" || a.type === "sal") && inCity(site, a)) ids.splice(1, 0, CITY_ID);
+  const sub = a.subregion ? site.area.get(a.subregion) : undefined;
+  // Skip a sub-region that is this council and nothing else (Southern is the Gold Coast).
+  if (sub && a.type !== "subregion" && !(sub.components?.length === 1 && sub.components[0] === a.id)) {
+    const at = ids.indexOf(site.regionId);
+    ids.splice(at < 0 ? ids.length : at, 0, sub.id);
+  }
+  for (const id of [site.regionId, CITY_ID, STATE_ID]) if (!ids.includes(id) && id !== a.id && site.area.has(id)) ids.push(id);
+  return ids;
 }
 
 /**
@@ -189,21 +243,28 @@ export function methodOf(site: Site, ind: string, a: Area): Method | undefined {
   return site.indicator.get(ind)?.methods[a.type];
 }
 
-/** "Council (LGA), Metro sub-region" and the like. */
+/**
+ * The councils a ShapingSEQ sub-region is made of, e.g. "Brisbane, Logan, Moreton Bay and Redland", so a reader always knows
+ * what a sub-region's figures add up. Null for any other kind of area.
+ */
+export function covers(site: Site, a: Area): string | null {
+  if (a.type !== "subregion") return null;
+  const lgas = (a.components ?? []).map((c) => site.area.get(c)).filter((x): x is Area => !!x && x.type === "lga").map((x) => x.name);
+  const all = [...lgas, ...((a.components ?? []).some((c) => c.startsWith("sa2:")) ? ["urban Toowoomba"] : [])];
+  return all.length > 1 ? `${all.slice(0, -1).join(", ")} and ${all.at(-1)}` : all[0] ?? null;
+}
+
+/** "Council (LGA), part of Greater Brisbane, in the Metro sub-region" and the like. */
 export function kindLine(site: Site, a: Area): string {
   const parts: string[] = [TYPE_LABEL[a.type]];
   if (a.type === "region") {
     const lgas = site.meta.areas.filter((x) => x.type === "lga");
     return `${lgas.length} councils, from Noosa to the Gold Coast and west to Toowoomba`;
   }
-  if (a.type === "subregion") {
-    const lgas = (a.components ?? []).map((c) => site.area.get(c)).filter((x): x is Area => !!x && x.type === "lga").map((x) => x.name);
-    const extra = (a.components ?? []).some((c) => c.startsWith("sa2:")) ? ["urban Toowoomba"] : [];
-    const all = [...lgas, ...extra];
-    return `ShapingSEQ sub-region: ${all.length > 1 ? `${all.slice(0, -1).join(", ")} and ${all.at(-1)}` : all[0]}`;
-  }
+  if (a.type === "subregion") return `ShapingSEQ sub-region: ${covers(site, a)}`;
   if (a.parent) { const p = site.area.get(a.parent); if (p) parts.push(`in ${p.name}`); }
-  if (a.subregion) { const s = site.area.get(a.subregion); if (s) parts.push(/sub-region$/i.test(s.name) ? s.name : `${s.name} sub-region`); }
+  if (a.type === "lga" && inCity(site, a)) parts.push("part of Greater Brisbane");
+  if (a.type === "lga" && a.subregion) { const s = site.area.get(a.subregion); if (s) parts.push(`in the ${s.name}`); }
   if (a.partial) parts.push("urban part inside the region");
   return parts.join(", ");
 }

@@ -6,7 +6,7 @@ import maplibregl, { type GeoJSONSource, type MapMouseEvent } from "maplibre-gl"
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { color } from "../colors";
-import { TYPE_LABEL } from "../data";
+import { covers, TYPE_LABEL } from "../data";
 import { fmtInd, tick } from "../format";
 import { loadGeo, type FC } from "../geo";
 import { useApp, yearFor } from "../state";
@@ -163,7 +163,7 @@ export default function MapTab() {
           )}
           {tip && tipArea && (
             <div className="map-tip" style={{ left: Math.min(tip.x + 14, (box.current?.clientWidth ?? 400) - 200), top: tip.y + 14 }}>
-              <strong>{tipArea.name}</strong><small>{TYPE_LABEL[tipArea.type]}</small>
+              <strong>{tipArea.name}</strong><small>{covers(site, tipArea) ?? TYPE_LABEL[tipArea.type]}</small>
               <div className="big">{fmtInd(ind, values.get(tip.id) ?? null)}</div>
               <small>Click to open<i className="sep" aria-hidden="true" />Shift-click to compare</small>
             </div>
