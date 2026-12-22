@@ -1,4 +1,4 @@
-# SEQ Community Profiles
+# SEQ Regional Profiles
 
 Facts and figures for South East Queensland, area by area: every council, SA2 and suburb in the
 ShapingSEQ region, plus its sub-regions, compared with each other, with Greater Brisbane, with the

@@ -28,7 +28,7 @@ export default function ReportDialog() {
       const blob = await buildReport({ site: app.site, area, cmp, sections: chosen, orientation, url });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `${area.name}${cmp ? ` vs ${cmp.name}` : ""} community profile.pdf`.replace(/[^\w .-]+/g, "");
+      a.download = `${area.name}${cmp ? ` vs ${cmp.name}` : ""} regional profile.pdf`.replace(/[^\w .-]+/g, "");
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       setReport(false);

@@ -1,6 +1,6 @@
 # Methods
 
-SEQ Community Profiles brings public statistics for South East Queensland together, area by area. Every number
+SEQ Regional Profiles brings public statistics for South East Queensland together, area by area. Every number
 comes from a public source under a Creative Commons licence. A Python pipeline in this repository rebuilds them
 from scratch. This page explains where each number comes from and how far to trust it.
 

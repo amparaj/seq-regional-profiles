@@ -200,7 +200,7 @@ function Shell({ ctx, title, children: kids, landscape }: { ctx: Ctx; title: str
     <Page size="A4" orientation={landscape ? "landscape" : "portrait"} style={s.page}>
       <View style={s.head} fixed>
         <Text style={s.headTitle}>{title}</Text>
-        <Text style={s.headArea}>{ctx.area.name}{ctx.cmp ? ` compared with ${ctx.cmp.name}` : ""}{"\n"}SEQ Community Profiles</Text>
+        <Text style={s.headArea}>{ctx.area.name}{ctx.cmp ? ` compared with ${ctx.cmp.name}` : ""}{"\n"}SEQ Regional Profiles</Text>
       </View>
       <View style={s.body}>{kids}</View>
       <View style={s.foot} fixed>
@@ -221,7 +221,7 @@ function Cover({ ctx, plate, url }: { ctx: Ctx; plate: Plate | null; url: string
     <Page size="A4" orientation={landscape ? "landscape" : "portrait"} style={s.page}>
       <View style={{ backgroundColor: C.frame, color: "#fff", paddingHorizontal: 32, paddingTop: 26, paddingBottom: 22, flexDirection: "row" }}>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 9, color: "#ffffffbb", fontWeight: 700 }}>SEQ COMMUNITY PROFILES</Text>
+          <Text style={{ fontSize: 9, color: "#ffffffbb", fontWeight: 700 }}>SEQ REGIONAL PROFILES</Text>
           <Text style={{ fontSize: area.name.length > 22 ? 28 : 36, fontWeight: 800, marginTop: 10, lineHeight: 1.05 }}>{area.name}</Text>
           <Text style={{ fontSize: 10, color: "#ffffffbb", marginTop: 6 }}>{kindLine(site, area)}</Text>
           {cmp && <Text style={{ fontSize: 10, marginTop: 10, color: C.cmpOnFrame, fontWeight: 700 }}>Compared with {cmp.name}{covers(site, cmp) ? ` (${covers(site, cmp)})` : ""}</Text>}
@@ -262,7 +262,7 @@ function Cover({ ctx, plate, url }: { ctx: Ctx; plate: Plate | null; url: string
         </View>
         <Text style={[s.src, { marginTop: 14 }]}>Sources: {site.meta.sources.map((x) => x.name).join("; ")}.</Text>
       </View>
-      <View style={s.foot} fixed><Text>SEQ Community Profiles, open data, CC BY 4.0</Text><Text style={{ marginLeft: "auto" }} render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} /></View>
+      <View style={s.foot} fixed><Text>SEQ Regional Profiles, open data, CC BY 4.0</Text><Text style={{ marginLeft: "auto" }} render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} /></View>
     </Page>
   );
 }
@@ -397,7 +397,7 @@ export async function buildReport({ site, area, cmp, sections, orientation, url 
     indicators: <Shell key="i" ctx={ctx} title="Every indicator" landscape={landscape}><AllIndicators ctx={ctx} /></Shell>,
   };
   const doc = (
-    <Document title={`${area.name} community profile`} author="SEQ Community Profiles" subject="Open-data community profile, South East Queensland">
+    <Document title={`${area.name} regional profile`} author="SEQ Regional Profiles" subject="Open-data regional profile, South East Queensland">
       <Cover ctx={ctx} plate={plate} url={url} />
       {sections.map((id) => pages[id])}
     </Document>

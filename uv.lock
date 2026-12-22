@@ -518,7 +518,7 @@ wheels = [
 ]
 
 [[package]]
-name = "seq-community-profiles"
+name = "seq-regional-profiles"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

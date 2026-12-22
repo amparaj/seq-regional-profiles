@@ -10,7 +10,7 @@ import requests
 
 from .paths import RAW
 
-USER_AGENT = "seq-community-profiles/0.1 (open-data pipeline)"
+USER_AGENT = "seq-regional-profiles/0.1 (open-data pipeline)"
 _session = requests.Session()
 _session.headers["User-Agent"] = USER_AGENT
 

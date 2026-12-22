@@ -27,10 +27,10 @@ export default function Navbar() {
   const ThemeIcon = pref === "system" ? Laptop : pref === "light" ? Sun : Moon;
   return (
     <header className="nav">
-      <a className="logo" href="#overview" aria-label="SEQ Community Profiles home">
+      <a className="logo" href="#overview" aria-label="SEQ Regional Profiles home">
         <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#fff" /><path d="M7 23V13M12.5 23V9M18 23v-7M23.5 23V11" stroke="#7a1733" strokeWidth="3.2" strokeLinecap="round" /></svg>
       </a>
-      <span className="brand"><b>Community Profiles</b><small>South East Queensland<span className="draft" title="Not every number has been checked yet">beta</span></small></span>
+      <span className="brand"><b>Regional Profiles</b><small>South East Queensland</small></span>
       <button className="field-btn" aria-haspopup="dialog" aria-expanded={picker === "area"} aria-keyshortcuts="/" onClick={() => setPicker(picker === "area" ? null : "area")}>
         <Search size={18} /><span className="grow">Find a council, suburb or SA2 <span style={{ opacity: 0.6 }}><i className="sep" aria-hidden="true" />{area.name}</span></span><kbd className="kbd" aria-hidden="true">/</kbd>
       </button>

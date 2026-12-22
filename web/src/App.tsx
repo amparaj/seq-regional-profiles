@@ -58,7 +58,7 @@ export default function App() {
   }, [site, hash, picker, report, go]);
 
   useEffect(() => {
-    if (app) document.title = `${app.area.name} · SEQ Community Profiles`;
+    if (app) document.title = `${app.area.name} · SEQ Regional Profiles`;
   }, [app]);
 
   if (site === undefined) return <div className="app"><Navless /><div className="splash">Loading the profiles…</div></div>;
@@ -96,5 +96,5 @@ export default function App() {
 }
 
 function Navless() {
-  return <header className="nav"><span className="brand">SEQ Community Profiles</span></header>;
+  return <header className="nav"><span className="brand">SEQ Regional Profiles</span></header>;
 }

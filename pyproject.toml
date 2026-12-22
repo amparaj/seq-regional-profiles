@@ -1,7 +1,7 @@
 [project]
-name = "seq-community-profiles"
+name = "seq-regional-profiles"
 version = "0.1.0"
-description = "Open, reproducible community profiles for South East Queensland from public ABS and Queensland data"
+description = "Open, reproducible regional profiles for South East Queensland from public ABS and Queensland data"
 requires-python = ">=3.12"
 dependencies = [
     "pandas>=2.2",
