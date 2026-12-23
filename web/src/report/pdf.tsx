@@ -11,6 +11,7 @@ import { figure, TILES } from "../components/ContextBar";
 import { childLabel, children, covers, kindLine, methodOf, references, type Area, type Indicator, type Site } from "../data";
 import { fmt, fmtInd, tick, updated } from "../format";
 import { areaPlate, type Plate } from "../geo";
+import { surveyGap } from "../tabs/cards";
 import { GROUPS } from "../tabs/Overview";
 
 Font.register({ family: "Overpass", fonts: [{ src: f400, fontWeight: 400 }, { src: f700, fontWeight: 700 }, { src: f800, fontWeight: 800 }] });
@@ -34,6 +35,23 @@ const s = StyleSheet.create({
 });
 
 interface Ctx { site: Site; area: Area; cmp: Area | null; W: number; landscape: boolean }
+
+const WARN = { bg: "#fff6e0", ink: "#7a4f06", line: "#e0a52b" };
+
+/** A survey figure to use with caution (relative standard error 25-50%): marked * in tables, with a footnote. */
+const rough = (ind: Indicator, id: string, y: number) => ind.type === "survey" && !!ind.estimates?.[String(y)]?.includes(id);
+const ROUGH_NOTE = "* Use with caution: a small survey sample (relative standard error 25–50%), so the figure could be well off. – : no figure (not surveyed, or too few households for a reliable one).";
+
+/** Limits the reader must not miss: an amber box. */
+function WarnBox({ items }: { items: (string | false | null | undefined)[] }) {
+  const shown = items.filter((x): x is string => !!x);
+  if (!shown.length) return null;
+  return (
+    <View style={{ backgroundColor: WARN.bg, borderLeftWidth: 3, borderLeftColor: WARN.line, paddingVertical: 5, paddingHorizontal: 8, marginBottom: 8 }} wrap={false}>
+      {shown.map((t) => <Text key={t} style={{ fontSize: 7.8, color: WARN.ink, marginBottom: 2 }}>! {t}</Text>)}
+    </View>
+  );
+}
 
 // ---------------------------------------------------------------- chart primitives
 
@@ -183,9 +201,9 @@ function IndTable({ ctx, ids, years = true }: { ctx: Ctx; ids: string[]; years?:
         const early = [2011, 2016].map((yy) => site.value(ind.id, area.id, yy));
         return (
           <View key={ind.id} style={{ flexDirection: "row", borderBottomWidth: 0.4, borderBottomColor: C.grid }} wrap={false}>
-            <Text style={[s.td, { width: lw }]}>{ind.label}{methodOf(site, ind.id, area) === "estimated" ? " (est.)" : ""} <Text style={{ color: C.muted, fontSize: 6.5 }}>{y}</Text></Text>
+            <Text style={[s.td, { width: lw }]}>{ind.label}{ind.type !== "survey" && methodOf(site, ind.id, area, y) === "estimated" ? " (est.)" : ""} <Text style={{ color: C.muted, fontSize: 6.5 }}>{ind.period ?? y}</Text></Text>
             {years && <Text style={[s.td, { width: "16%", textAlign: "right", color: C.muted }]}>{early.some((v) => v !== null) && y === 2021 ? early.map((v) => fmtInd(ind, v)).join(", ") : ""}</Text>}
-            {cols.map((c, i) => <Text key={c.id} style={[s.td, { flex: 1, textAlign: "right", fontWeight: i === 0 ? 700 : 400, color: c.id === cmp?.id ? C.cmp : C.text }]}>{fmtInd(ind, site.value(ind.id, c.id, y))}</Text>)}
+            {cols.map((c, i) => <Text key={c.id} style={[s.td, { flex: 1, textAlign: "right", fontWeight: i === 0 ? 700 : 400, color: c.id === cmp?.id ? C.cmp : C.text }]}>{fmtInd(ind, site.value(ind.id, c.id, y))}{rough(ind, c.id, y) ? "*" : ""}</Text>)}
           </View>
         );
       })}
@@ -204,8 +222,8 @@ function Shell({ ctx, title, children: kids, landscape }: { ctx: Ctx; title: str
       </View>
       <View style={s.body}>{kids}</View>
       <View style={s.foot} fixed>
-        <Text>Open data: ABS (Census 2011-2021, population estimates, SEIFA) and QGSO projections, CC BY 4.0. Not an official ABS or Queensland Government product.</Text>
-        <Text style={{ marginLeft: "auto" }} render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
+        <View style={{ flex: 1, paddingRight: 14 }}><Text>Open data: ABS (Census 2011-2021, population estimates, SEIFA), QGSO projections and TMR's Household Travel Survey, CC BY 4.0. Not an official ABS or Queensland Government product.</Text></View>
+        <Text style={{ width: 34, textAlign: "right" }} render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
       </View>
     </Page>
   );
@@ -328,6 +346,48 @@ function Topic({ ctx, charts, ids, source }: { ctx: Ctx; charts: { title: string
   );
 }
 
+/** Daily travel from TMR's Household Travel Survey: after the Census transport figures (flowing onto a second page if need be), its limits first. */
+function DailyTravel({ ctx }: { ctx: Ctx }) {
+  const { site, area, cmp, W, landscape } = ctx;
+  const ind = site.indicator.get("daily_trips");
+  if (!ind) return null;
+  const y = ind.years[0], period = ind.period ?? String(y);
+  const ids = site.meta.indicators.filter((i) => i.type === "survey" && !i.hidden).map((i) => i.id);
+  const has = (bd: string, id: string) => site.counts(bd, id, y).some((c) => c.value !== null);
+  // Too few households for a breakdown here: chart the nearest area that has one, and say so
+  const stand = has("daily_mode", area.id) ? area : site.area.get(references(site, area).find((r) => has("daily_mode", r)) ?? "");
+  const bctx: Ctx = { ...ctx, area: stand ?? area, cmp: cmp && has("daily_mode", cmp.id) ? cmp : null };
+  const standNote = stand && stand.id !== area.id ? `Too few households in ${area.name} took part for these charts: they show ${stand.name}.` : undefined;
+  const anyRough = ids.some((i) => [area, cmp, ...references(site, area).map((r) => site.area.get(r))].some((a) => a && rough(site.indicator.get(i)!, a.id, y)));
+  const cols = landscape ? 3 : 2;
+  const cw = (W - 64 - (cols - 1) * 14) / cols;
+  return (
+    <View style={{ marginTop: 14 }}>
+      <Text style={[s.h3, { fontSize: 14 }]}>Daily travel, {period}</Text>
+      <Text style={s.note}>Every trip residents made on an average day, for any purpose and at any age, from TMR's Queensland Household Travel Survey: a sample of about 11,000 households, pooled over {period}. It counts all trips, so it isn't comparable with the Census's travel to work above.</Text>
+      <WarnBox items={[
+        surveyGap(site, area, site.value("daily_trips", area.id, y) !== null),
+        cmp && site.value("daily_trips", cmp.id, y) === null && surveyGap(site, cmp, false),
+        "These are survey estimates, not counts. Small areas rest on few households: rough figures are marked *, and the least reliable aren't shown.",
+        "TMR didn't sample Lockyer Valley, Somerset, Boonah or Toowoomba, so the South East Queensland and Greater Brisbane figures cover only their sampled parts (about 94% and 98% of residents), and there's no Queensland figure.",
+      ]} />
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 14 }}>
+        {[["daily_mode", `How residents travel, all trips, ${period}`], ["daily_purpose", `Why residents travel, ${period}`]].map(([bd, title]) => (
+          <View key={bd} style={{ width: cw, marginBottom: 6 }} wrap={false}>
+            <Text style={s.h3}>{title}</Text>
+            {standNote && <Text style={[s.note, { color: WARN.ink }]}>{standNote}</Text>}
+            <HBars ctx={bctx} bd={bd} year={y} w={cw} />
+          </View>
+        ))}
+      </View>
+      <Text style={[s.h3, { marginTop: 6 }]}>Daily travel indicators</Text>
+      <IndTable ctx={ctx} ids={ids} years={false} />
+      {anyRough && <Text style={[s.note, { color: WARN.ink, marginTop: 3 }]}>{ROUGH_NOTE}</Text>}
+      <Text style={s.src}>Source: Queensland Department of Transport and Main Roads, Queensland Household Travel Survey {period} (pooled South East Queensland unit records, CC BY 4.0); estimates calculated by SEQ Regional Profiles, with uncertainty from a household bootstrap.</Text>
+    </View>
+  );
+}
+
 function Within({ ctx }: { ctx: Ctx }) {
   const { site, area } = ctx;
   const rows = children(site, area).sort((a, b) => (site.value("population", b.id, 2021) ?? 0) - (site.value("population", a.id, 2021) ?? 0));
@@ -361,7 +421,7 @@ function AllIndicators({ ctx }: { ctx: Ctx }) {
           <IndTable ctx={ctx} ids={site.meta.indicators.filter((i) => i.screen === t && !i.hidden).map((i) => i.id)} years />
         </View>
       ))}
-      <Text style={s.src}>Five-year change for {area.name}, where both years exist, is on the live profile's Indicators tab.</Text>
+      <Text style={s.src}>Five-year change for {area.name}, where both years exist, is on the live profile's Indicators tab. {ROUGH_NOTE}</Text>
     </>
   );
 }
@@ -392,7 +452,7 @@ export async function buildReport({ site, area, cmp, sections, orientation, url 
     transport: <Shell key="a" ctx={ctx} title="Transport" landscape={landscape}><Topic ctx={ctx} source="ABS 2021 Census, General Community Profile (Census day 10 August 2021, during COVID-19 restrictions in parts of Australia); 2011 and 2016 from TableBuilder." charts={[
       { title: "How employed residents got to work, 2021", el: (w) => <HBars ctx={ctx} bd="commute_mode" year={y} w={w} /> },
       { title: "Cars per household, 2021", el: (w) => <HBars ctx={ctx} bd="vehicles" year={y} w={w} /> },
-    ]} ids={["car_driver_share", "public_transport_share", "active_share", "worked_home_share", "no_car_share"]} /></Shell>,
+    ]} ids={["car_driver_share", "public_transport_share", "active_share", "worked_home_share", "no_car_share"]} /><DailyTravel ctx={ctx} /></Shell>,
     within: <Shell key="w" ctx={ctx} title={`Areas within ${area.name}`} landscape={landscape}><Within ctx={ctx} /></Shell>,
     indicators: <Shell key="i" ctx={ctx} title="Every indicator" landscape={landscape}><AllIndicators ctx={ctx} /></Shell>,
   };

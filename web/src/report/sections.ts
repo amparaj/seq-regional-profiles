@@ -8,7 +8,7 @@ export const SECTIONS: SectionDef[] = [
   { id: "people", label: "People", detail: "Age and sex, age groups, households, diversity" },
   { id: "housing", label: "Housing", detail: "Dwellings, bedrooms, tenure, rents and mortgages" },
   { id: "economy", label: "Economy", detail: "Jobs located here, residents' work, income, advantage" },
-  { id: "transport", label: "Transport", detail: "How people travel to work, cars per household" },
+  { id: "transport", label: "Transport", detail: "How people travel to work, cars per household, and daily travel from TMR's Household Travel Survey" },
   { id: "within", label: "Areas within", detail: "Every council (or, for a council, every SA2) inside the area" },
   { id: "indicators", label: "Every indicator", detail: "The full table, with the compared area and references" },
 ];
