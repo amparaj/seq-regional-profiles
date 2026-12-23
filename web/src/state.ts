@@ -27,7 +27,7 @@ export const SUBS: Record<string, Sub[]> = {
   housing: [{ id: "supply", label: "Supply" }, { id: "cost", label: "Cost" }, { id: "tenure", label: "Own or rent" }],
   economy: [{ id: "jobs", label: "Jobs" }, { id: "industries", label: "Industries" }, { id: "workforce", label: "Workforce" },
             { id: "income", label: "Income" }, { id: "advantage", label: "Advantage" }],
-  transport: [{ id: "travel", label: "How people travel" }, { id: "cars", label: "Cars" }],
+  transport: [{ id: "travel", label: "How people travel" }, { id: "daily", label: "Daily travel" }, { id: "cars", label: "Cars" }],
 };
 
 export type Picker = null | "area" | "compare";

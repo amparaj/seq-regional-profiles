@@ -10,6 +10,8 @@
   medium series (from its SA2s), so its low and high are scaled by Toowoomba LGA's low/medium and
   high/medium ratios (method "estimated").
 - rent_to_income: median weekly rent / median weekly household income, from the Census indicators.
+- Daily travel from TMR's Queensland Household Travel Survey (pipeline/qhts.py), which also writes
+  data/qhts_breakdowns.parquet.
 
 Writes data/external.parquet in the same shape as data/indicators.parquet."""
 
@@ -17,7 +19,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from . import areas, config, fetch
+from . import areas, config, fetch, qhts
 from .paths import DATA
 
 CSV = {"Accept": "application/vnd.sdmx.data+csv"}
@@ -168,7 +170,8 @@ def rent_to_income() -> pd.DataFrame:
 
 def build(refresh: bool = False) -> pd.DataFrame:
     area_df = areas.load()
-    df = pd.concat([erp(area_df, refresh), seifa(area_df, refresh), projections(area_df, refresh), rent_to_income()], ignore_index=True)
+    df = pd.concat([erp(area_df, refresh), seifa(area_df, refresh), projections(area_df, refresh), rent_to_income(),
+                    qhts.build(refresh)], ignore_index=True)
     df = df[["area_id", "indicator", "year", "value", "method"]]
     df.to_parquet(DATA / "external.parquet", index=False)
     print(f"  external: {len(df)} values ({df['indicator'].value_counts().to_dict()})")

@@ -25,7 +25,9 @@ export interface Indicator {
   id: string;
   label: string;
   screen: string;
-  type: "count" | "share" | "ratio" | "median" | "external";
+  type: "count" | "share" | "ratio" | "median" | "external" | "survey";
+  /** Survey indicators: the period their single stored year stands for ("2023–26"). */
+  period?: string;
   format: Format;
   unit: string | null;
   description: string | null;
@@ -35,6 +37,9 @@ export interface Indicator {
   tb?: boolean;
   years: number[];
   methods: Partial<Record<AreaType, Method>>;
+  /** Areas whose value for a year is an estimate although their kind's usual values aren't, by year (survey figures to use
+   *  with caution). */
+  estimates?: Record<string, string[]>;
 }
 
 export interface Breakdown {
@@ -45,6 +50,8 @@ export interface Breakdown {
   categories: string[];
   years: number[];
   tb?: boolean;
+  /** Built from a survey rather than the Census ("qhts"). */
+  source?: string;
 }
 
 export interface Meta {
@@ -247,8 +254,10 @@ export function peers(site: Site, a: Area): Area[] {
 }
 
 /** How a value for this area was made, for its method chip. */
-export function methodOf(site: Site, ind: string, a: Area): Method | undefined {
-  return site.indicator.get(ind)?.methods[a.type];
+export function methodOf(site: Site, ind: string, a: Area, year?: number): Method | undefined {
+  const i = site.indicator.get(ind);
+  if (year != null && i?.estimates?.[String(year)]?.includes(a.id)) return "estimated";
+  return i?.methods[a.type];
 }
 
 /**

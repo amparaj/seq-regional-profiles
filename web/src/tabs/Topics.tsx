@@ -1,9 +1,10 @@
 // The topic tabs (People, Housing, Economy, Transport): a strip of sub-tabs, then each page's grid: one lead card on the left
 // at full height and two stacked on the right, each card a switch between related views.
 
+import { TriangleAlert } from "lucide-react";
 import { Panel } from "../components/ui";
 import { SUBS, useApp, type App } from "../state";
-import { growthCard, pyramidCard, shareCard, trendCard } from "./cards";
+import { growthCard, pyramidCard, shareCard, surveyCard, surveyGap, surveyShareCard, trendCard } from "./cards";
 
 function SubTabs({ tab }: { tab: string }) {
   const { sub, go } = useApp();
@@ -16,11 +17,18 @@ function SubTabs({ tab }: { tab: string }) {
   );
 }
 
-function Caveats({ app, notes }: { app: App; notes: (string | false | null | undefined)[] }) {
+// `warn` notes are limits the reader must not miss (survey coverage and reliability): amber, with a warning sign.
+function Caveats({ app, notes, warn = [] }: { app: App; notes: (string | false | null | undefined)[]; warn?: (string | false | null | undefined)[] }) {
   const shown = notes.filter((n): n is string => !!n);
-  if (!shown.length) return null;
+  const warns = warn.filter((n): n is string => !!n);
+  if (!shown.length && !warns.length) return null;
   void app;
-  return <div className="caveats">{shown.map((n) => <p key={n} className="caveat">{n}</p>)}</div>;
+  return (
+    <div className="caveats">
+      {warns.map((n) => <p key={n} className="caveat caveat-warn"><TriangleAlert size={16} aria-hidden="true" /><span>{n}</span></p>)}
+      {shown.map((n) => <p key={n} className="caveat">{n}</p>)}
+    </div>
+  );
 }
 
 function Lead({ cards }: { cards: [ReturnType<typeof trendCard>[], ReturnType<typeof trendCard>[], ReturnType<typeof trendCard>[]] }) {
@@ -97,11 +105,21 @@ export function Economy() {
 export function Transport() {
   const app = useApp();
   const sub = app.sub || "travel";
+  const daily = app.site.indicator.get("daily_trips");
+  const dailyGap = sub === "daily" && daily ? surveyGap(app.site, app.area, app.site.value("daily_trips", app.area.id, daily.years[0]) !== null) : undefined;
   return (
     <div className="tab">
       <SubTabs tab="transport" />
-      <Caveats app={app} notes={[sub === "travel" && "Census day 2021 (10 August) fell during COVID-19 lockdowns in parts of Australia; working at home was unusually high and public transport unusually low."]} />
+      <Caveats app={app} notes={[
+        sub === "travel" && "Census day 2021 (10 August) fell during COVID-19 lockdowns in parts of Australia; working at home was unusually high and public transport unusually low.",
+        sub === "daily" && "Every trip residents made on an average day, for any purpose and at any age, from TMR's Household Travel Survey: a sample of about 11,000 households, pooled over 2023–26. It counts all trips, so it isn't comparable with the Census's travel to work.",
+      ]} warn={sub === "daily" ? [
+        dailyGap,
+        "These are survey estimates, not counts. Small areas rest on few households: rough figures are faded and marked ⚠ Use with caution, and the least reliable aren't shown at all.",
+        "Not everywhere was surveyed: TMR didn't sample Lockyer Valley, Somerset, Boonah or Toowoomba, so the South East Queensland and Greater Brisbane figures cover only their sampled parts (about 94% and 98% of residents), and there's no Queensland figure.",
+      ] : []} />
       {sub === "travel" && <Lead cards={[[shareCard(app, "commute_mode", { label: "Method of travel", title: "How employed residents got to work", note: "Share of all employed residents, including those who worked at home or did not go to work on Census day." })], [trendCard(app, "public_transport_share", { label: "Public transport" }), trendCard(app, "car_driver_share", { label: "Drove" })], [trendCard(app, "worked_home_share", { label: "Worked at home" }), trendCard(app, "active_share", { label: "Walked or cycled" })]]} />}
+      {sub === "daily" && <Lead cards={[[surveyShareCard(app, "daily_mode", { label: "Main mode", title: "How residents travel, all trips" }), surveyShareCard(app, "daily_purpose", { label: "Purpose", title: "Why residents travel" })], [surveyCard(app, "daily_trips", { label: "Trips" }), surveyCard(app, "daily_travel_minutes", { label: "Time" }), surveyCard(app, "daily_trip_km", { label: "Distance" }), surveyCard(app, "school_car_share", { label: "School: car" }), surveyCard(app, "school_active_share", { label: "School: walk/bike" })], [surveyCard(app, "daily_car_share", { label: "Car" }), surveyCard(app, "daily_pt_share", { label: "Public transport" }), surveyCard(app, "daily_active_share", { label: "Walk or cycle" })]]} />}
       {sub === "cars" && <Lead cards={[[shareCard(app, "vehicles", { label: "Cars", title: "Cars per household" })], [trendCard(app, "no_car_share", { label: "No car" })], [trendCard(app, "car_driver_share", { label: "Drove to work" })]]} />}
     </div>
   );

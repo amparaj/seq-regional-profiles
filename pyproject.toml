@@ -16,6 +16,8 @@ dependencies = [
 dev = ["pytest>=8"]
 # Only for tools/tablebuilder_export.py (exports 2011/2016 Census tables from ABS TableBuilder)
 tablebuilder = ["playwright>=1.47"]
+# Only to archive a new Household Travel Survey wave from TMR's Access database (Windows, Microsoft Access driver)
+qhts = ["pyodbc>=5"]
 
 [project.scripts]
 profiles = "pipeline.cli:main"

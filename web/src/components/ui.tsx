@@ -2,7 +2,7 @@
 // control, method chips, legends and the data table.
 
 import * as Plot from "@observablehq/plot";
-import { Download, Ellipsis, Map as MapIcon, Table2, ChartLine } from "lucide-react";
+import { Download, Ellipsis, Map as MapIcon, Table2, ChartLine, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Method } from "../data";
 import { useTheme } from "../theme";
@@ -71,10 +71,12 @@ const METHOD_TEXT: Record<Method, [string, string]> = {
   estimated: ["Estimate", "Not published for this area: estimated from ABS's grouped counts (within about 1-2% where it can be tested)"],
 };
 
-/** A method chip, shown only when the value isn't ABS's own figure for the area. */
-export function Chip({ method }: { method: Method | undefined }) {
+export const CAUTION: [string, string] = ["Use with caution", "Small survey sample for this area: relative standard error 25–50%"];
+
+/** A method chip, shown only when the value isn't ABS's own figure for the area (or, for survey figures, is less reliable). */
+export function Chip({ method, survey = false }: { method: Method | undefined; survey?: boolean }) {
   if (!method || method === "published" || method === "derived") return null;
-  const [t, hint] = METHOD_TEXT[method];
+  const [t, hint] = survey && method === "estimated" ? CAUTION : METHOD_TEXT[method];
   return <span className={`chip chip-${method}`} title={hint}>{t}</span>;
 }
 
@@ -137,6 +139,8 @@ export interface Card {
   label: string;                 // its name in the panel's switch
   title: string;
   note?: ReactNode;
+  /** Limits a reader must see (a rough figure, an area the source doesn't cover): drawn as warnings above the chart. */
+  warn?: (string | false | null | undefined)[];
   source: string;
   body: ReactNode;
   table?: () => TableData;
@@ -177,9 +181,15 @@ export function Panel({ cards, className }: { cards: Card[]; className?: string 
           )}
         </div>
       </div>
+      {card.warn?.filter((w): w is string => !!w).map((w) => <Warn key={w}>{w}</Warn>)}
       {card.note && <p className="pn-note">{card.note}</p>}
       <div className="pn-body">{asTable && card.table ? <DataTable data={card.table()} /> : card.body}</div>
       <p className="src">Source: {card.source}</p>
     </section>
   );
+}
+
+/** A limitation the reader should notice: amber, with a warning sign. */
+export function Warn({ children, small = false }: { children: ReactNode; small?: boolean }) {
+  return <p className={`pn-warn${small ? " small" : ""}`}><TriangleAlert size={small ? 14 : 16} aria-hidden="true" /><span>{children}</span></p>;
 }

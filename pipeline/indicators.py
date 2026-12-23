@@ -111,7 +111,7 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame]:
 
     out = []
     for ind in cfg["indicators"]:
-        if ind["type"] == "external":
+        if ind["type"] in ("external", "survey"):
             continue
         runs = [("GCP", gcp, 2021)] + [("TSP", tsp, y) for y in _years(ind.get("tsp"))]
         if not ind.get("tsp") and ind.get("tb"):
@@ -125,6 +125,8 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame]:
 
     out = []
     for bd in cfg["breakdowns"]:
+        if bd.get("source"):                # built by its own module (qhts)
+            continue
         has_tsp = all(c.get("tsp") for c in bd["categories"])
         runs = [("GCP", gcp, None, 2021)] + ([("TSP", tsp, y, y) for y in (2011, 2016)] if has_tsp else [])
         if not has_tsp:

@@ -50,6 +50,15 @@ sources:
     # Queensland Government population projections, 2025 edition (CC BY 4.0).
     lga: "https://www.qgso.qld.gov.au/issues/5281/qld-population-projections-regions-tables-lgas-qld-low-med-high-series-2021-2046.xlsx"
     sa2: "https://www.qgso.qld.gov.au/issues/5281/qld-population-projections-regions-tables-sa2s-sa3s-sa4s-qld-med-series-2021-2046.xlsx"
+  qhts:
+    # Queensland Household Travel Survey (TMR), pooled SEQ unit records, CC BY 4.0 (pipeline/qhts.py).
+    # https://www.data.qld.gov.au/dataset/queensland-household-travel-survey-series (checked 2026-12-23)
+    file: 2023-26-pooled-seq
+    period: "2023–26"
+    url: "https://www.data.qld.gov.au/dataset/bcea96be-9ebd-405d-b6f9-f2f55d552104/resource/6cb53975-34d6-46fb-8325-a9fbd0ddfc7d/download/2023-26-pooled-seq-qts-erv1.0.accdb"
+    # TMR's sampling strata that are whole councils -> LGA code. Stratum 14 (Beaudesert-Tamborine) is only part of
+    # Scenic Rim, so it counts towards its SA2s, suburbs and the region, but gives no council figure.
+    strata: {1: "35740", 2: "36720", 3: "35010", 4: "31000", 5: "33960", 6: "34590", 7: "36250", 8: "33430"}
 
 # Comparison areas shown next to every profile.
 comparators:
@@ -471,6 +480,72 @@ indicators:
     gcp: {num: ["G62:Worked_home_P"], den: ["G62:Tot_P", "-G62:Did_not_go_to_work_P", "-G62:Method_travel_to_work_ns_P"]}
     tb: {num: ["P1:worked_home"], den: ["P1:all_methods", "P1:worked_home"]}
 
+  # ------------------------------------------------------------------ daily travel (Household Travel Survey)
+  - id: daily_trips
+    label: Trips per person per day
+    screen: commute
+    type: survey
+    format: dec1
+    period: "2023–26"
+    description: Trips each resident makes on an average day (all ages, all purposes, counting those who stayed home).
+    note: "From TMR's Household Travel Survey: a sample of households reporting every trip on one day, pooled over 2023–26."
+  - id: daily_travel_minutes
+    label: Minutes travelling per person per day
+    screen: commute
+    type: survey
+    format: dec0
+    period: "2023–26"
+    description: Time spent travelling on an average day, per resident, counting those who stayed home.
+    note: "From TMR's Household Travel Survey: a sample of households reporting every trip on one day, pooled over 2023–26."
+  - id: daily_trip_km
+    label: Average trip distance (km)
+    screen: commute
+    type: survey
+    format: dec1
+    period: "2023–26"
+    description: Average length of a trip, leaving out trips over 200 km (travel away rather than daily travel).
+    note: "From TMR's Household Travel Survey: a sample of households reporting every trip on one day, pooled over 2023–26."
+  - id: daily_car_share
+    label: Trips by car
+    screen: commute
+    type: survey
+    format: pct1
+    period: "2023–26"
+    description: Share of all residents' trips made mainly by car, as driver or passenger (with motorbikes and trucks).
+    note: "From TMR's Household Travel Survey: a sample of households reporting every trip on one day, pooled over 2023–26."
+  - id: daily_pt_share
+    label: Trips by public transport
+    screen: commute
+    type: survey
+    format: pct1
+    period: "2023–26"
+    description: Share of all residents' trips made mainly by bus, train, ferry or light rail (school buses included).
+    note: "From TMR's Household Travel Survey: a sample of households reporting every trip on one day, pooled over 2023–26."
+  - id: daily_active_share
+    label: Trips walked or cycled
+    screen: commute
+    type: survey
+    format: pct1
+    period: "2023–26"
+    description: Share of all residents' trips made mainly on foot, by bike or e-bike, or e-scooter.
+    note: "From TMR's Household Travel Survey: a sample of households reporting every trip on one day, pooled over 2023–26."
+  - id: school_car_share
+    label: School trips by car
+    screen: commute
+    type: survey
+    format: pct1
+    period: "2023–26"
+    description: Share of primary and secondary students' trips to and from school made by car.
+    note: "From TMR's Household Travel Survey: a sample of households reporting every trip on one day, pooled over 2023–26."
+  - id: school_active_share
+    label: School trips walked or cycled
+    screen: commute
+    type: survey
+    format: pct1
+    period: "2023–26"
+    description: Share of primary and secondary students' trips to and from school made on foot, by bike or scooter.
+    note: "From TMR's Household Travel Survey: a sample of households reporting every trip on one day, pooled over 2023–26."
+
 # Bins for interpolating medians of custom areas: [variable, lower bound, upper bound].
 # The top bin is open; a median falling in it is reported as its lower bound.
   - id: employed
@@ -829,5 +904,18 @@ breakdowns:
       - {label: "3", gcp: ["G41:Total_NofB_3"], tb: ["D4:3"]}
       - {label: "4", gcp: ["G41:Total_NofB_4"], tb: ["D4:4"]}
       - {label: "5+", gcp: ["G41:Total_NofB_5", "G41:Total_NofB_6_or_m"], tb: ["D4:5", "D4:6+"]}
+  # Daily travel, from TMR's Household Travel Survey (pipeline/qhts.py builds these; no Census variables).
+  - id: daily_mode
+    label: Trips by main mode
+    screen: commute
+    unit: trips a day
+    source: qhts
+    categories: [{label: Car as driver}, {label: Car as passenger}, {label: Public transport}, {label: Walking}, {label: Cycling or e-scooter}, {label: Other}]
+  - id: daily_purpose
+    label: Trips by purpose
+    screen: commute
+    unit: trips a day
+    source: qhts
+    categories: [{label: Work}, {label: Education and childcare}, {label: Shopping and personal business}, {label: Social and recreation}, {label: Picking up or dropping off}, {label: Other}]
 
 overview: [erp, households, dwellings, jobs, median_age, median_household_income]

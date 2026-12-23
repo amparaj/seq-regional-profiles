@@ -253,6 +253,14 @@ button.cmp-pill:hover { background: color-mix(in srgb, var(--cmp) 8%, transparen
 .soon .pn-note { margin: 0 auto 8px; }
 .soon-icon { color: var(--accent); margin-bottom: 4px; }
 .soon-tag { margin: 0; font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--band); padding: 3px 10px; border-radius: 999px; }
+.pn-warn { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; color: var(--warn-ink); background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; padding: 7px 11px; margin: 0 0 8px; max-width: 75ch; }
+.pn-warn svg { flex: none; margin-top: 2px; }
+.pn-warn.small { font-size: 12.5px; padding: 5px 9px; margin: 0 0 8px; }
+.caveat.caveat-warn { color: var(--warn-ink); background: var(--warn-bg); border-color: var(--warn-line); border-left-color: #e0a52b; display: flex; gap: 8px; align-items: flex-start; }
+.caveat.caveat-warn svg { flex: none; margin-top: 2px; }
+.tip-warn { display: block; color: var(--warn-ink); font-weight: 600; margin-top: 2px; }
+:root { --warn-bg: #fff6e0; --warn-ink: #7a4f06; --warn-line: #efce86; }
+:root[data-theme="dark"] { --warn-bg: #3a2c0e; --warn-ink: #f0cf86; --warn-line: #7a6021; }
 .caveats { display: flex; flex-direction: column; gap: 8px; padding: 0 0 14px; }
 
 /* the chart tooltip */

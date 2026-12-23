@@ -2,8 +2,8 @@
 // names its source for the year shown and has a table view.
 
 import { GrowthChart, growthTable, Pyramid, pyramidTable, ShareChart, shareTable, TrendChart, trendTable } from "../components/charts";
-import type { Card } from "../components/ui";
-import type { Area } from "../data";
+import { CAUTION, type Card } from "../components/ui";
+import { methodOf, references, type Area, type Site } from "../data";
 import { seriesFor, yearFor, type App } from "../state";
 
 export const SRC = {
@@ -17,6 +17,7 @@ export const SRC = {
   wpp: "ABS 2021 Census, Working Population Profile (people counted where they work)",
   erp: "ABS estimated resident population (30 June); Queensland Government population projections, 2025 edition (QGSO)",
   seifa: "ABS Socio-Economic Indexes for Areas (SEIFA) 2021",
+  qhts: (period: string) => `Queensland Department of Transport and Main Roads, Queensland Household Travel Survey ${period} (pooled South East Queensland sample, CC BY 4.0); estimates calculated by this site`,
 };
 
 // When the chosen Census year isn't there for a card, the card shows its nearest year instead: say so, rather than leave it
@@ -94,5 +95,81 @@ export function pyramidCard(app: App): Card {
     note: "Share of all residents in each five-year age group.",
     body: <Pyramid site={site} series={series} year={y} />,
     table: () => pyramidTable(site, series, y),
+  };
+}
+
+// ---------------------------------------------------------------- daily travel (Household Travel Survey)
+// A sample survey, so not every area has figures: TMR sampled most SEQ councils but not Lockyer Valley, Somerset, Boonah or
+// Toowoomba, and many SA2s and suburbs had too few households for a reliable estimate. Values with a relative standard error
+// of 25-50% are kept and marked; less reliable ones aren't published.
+
+/** Why an area has no survey figure, or a note that its figure is a rough one. */
+export function surveyGap(site: Site, area: Area, has: boolean, what = "estimate"): string | undefined {
+  if (has) return undefined;
+  if (area.type === "ste") return "The survey's sample covers South East Queensland only, so there's no Queensland figure.";
+  const lga = area.type === "lga" ? area : area.parent ? site.area.get(area.parent) : undefined;
+  if (lga && ["34580", "36580", "36910"].includes(lga.code))
+    return `TMR's survey didn't sample ${lga.name}, so there's no figure for ${area.name}.`;
+  if (area.type === "lga" && area.code === "36510")
+    return "TMR sampled only the Beaudesert and Tamborine – Canungra parts of Scenic Rim (not Boonah), so there's no council figure: choose one of those SA2s.";
+  if (area.type === "sa2" && area.code === "310021277") return "TMR's survey didn't sample Boonah, so it has no figure.";
+  if (lga?.code === "36510")
+    return `TMR sampled only the Beaudesert and Tamborine – Canungra parts of Scenic Rim, and too few of ${area.name}'s households (if any) took part for a reliable ${what}.`;
+  if (area.type === "subregion") return `TMR's survey didn't sample all of the ${area.name} (Lockyer Valley, Somerset, Boonah and Toowoomba are missing), so it has no figure.`;
+  return `Too few households in ${area.name} took part in the survey for a reliable ${what}; the council and wider areas are shown.`;
+}
+
+export function surveyCard(app: App, id: string, opts: { label?: string; title?: string; note?: string } = {}): Card {
+  const { site, area, cmp, go } = app;
+  const ind = site.indicator.get(id)!;
+  const y = ind.years[0];
+  const series = seriesFor(site, area, cmp, true);
+  const v = site.value(id, area.id, y);
+  const rough = v !== null && methodOf(site, id, area, y) === "estimated";
+  const cv = cmp && cmp.id !== area.id ? site.value(id, cmp.id, y) : undefined;
+  return {
+    id, label: opts.label ?? ind.label, title: `${opts.title ?? ind.label}, ${ind.period}`,
+    warn: [
+      surveyGap(site, area, v !== null),
+      rough && `${CAUTION[0]}: ${area.name}'s figure comes from a small survey sample (relative standard error 25–50%), so it could be well off.`,
+      cmp && cv === null && surveyGap(site, cmp, false),
+    ],
+    note: opts.note ?? ind.description ?? undefined,
+    source: SRC.qhts(ind.period ?? String(y)),
+    body: <TrendChart site={site} ind={ind} series={series} year={y} />,
+    table: () => trendTable(site, ind, series),
+    onMap: () => go({ tab: "map", set: { ind: id } }),
+  };
+}
+
+export function surveyShareCard(app: App, bd: string, opts: { label?: string; title?: string; note?: string } = {}): Card {
+  const { site, area, cmp } = app;
+  const def = site.meta.breakdowns.find((b) => b.id === bd)!;
+  const y = def.years[0];
+  const period = site.meta.indicators.find((i) => i.type === "survey")?.period ?? String(y);
+  const has = (id: string) => site.counts(bd, id, y).some((c) => c.value !== null);
+  let series = seriesFor(site, area, cmp, true);
+  let stand: string | undefined;
+  if (!has(area.id)) {
+    // Too small a sample here for a breakdown: draw the nearest area that has one in its place, and say so
+    const near = references(site, area).find(has);
+    if (near) {
+      stand = site.area.get(near)!.name;
+      series = [{ ...series[0], id: near, name: stand }, ...series.slice(1).filter((s) => s.id !== near)];
+    }
+  }
+  const gap = surveyGap(site, area, has(area.id), "breakdown");
+  const small = has(area.id) && (area.type === "sa2" || area.type === "sal");
+  return {
+    id: bd, label: opts.label ?? def.label, title: `${opts.title ?? def.label}, ${period}`,
+    warn: [
+      gap && `${gap.replace(/;? ?the council and wider areas are shown\./, ".")}${stand ? ` The chart shows ${stand} instead.` : ""}`,
+      small && `Based on a small survey sample for ${area.name} (100+ households): treat differences of a few points from the council as noise.`,
+      cmp && cmp.id !== area.id && !has(cmp.id) && surveyGap(site, cmp, false, "breakdown")?.replace(/;? ?the council and wider areas are shown\./, "."),
+    ],
+    note: opts.note,
+    source: SRC.qhts(period),
+    body: <ShareChart site={site} bd={bd} series={series} year={y} />,
+    table: () => shareTable(site, bd, series, y),
   };
 }

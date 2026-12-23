@@ -7,22 +7,31 @@ import { color } from "../colors";
 import type { Indicator, Site } from "../data";
 import { fmt, fmtInd, tick } from "../format";
 import type { Series } from "../state";
-import { Chart, Empty, SeriesLegend, plotBase, type TableData } from "./ui";
+import { Chart, Empty, SeriesLegend, Warn, plotBase, type TableData } from "./ui";
 
 const stroke = (s: Series) => (s.role === "sel" ? color.sel : s.role === "cmp" ? color.cmp : color.ref);
 const width = (s: Series) => (s.role === "sel" ? 2.6 : s.role === "cmp" ? 2.2 : 1.5);
 
-interface Pt { series: string; role: Series["role"]; year: number; value: number }
+interface Pt { id: string; series: string; role: Series["role"]; year: number; value: number; caution: boolean }
+
+/** A survey figure to use with caution (relative standard error 25-50%): drawn faded with a warning sign, flagged in tables. */
+export const caution = (ind: Indicator, areaId: string, year: number) =>
+  ind.type === "survey" && !!ind.estimates?.[String(year)]?.includes(areaId);
+const CAUTION_KEY = "Faded bars with ⚠ are rough survey figures: use with caution (small sample, relative standard error 25–50%).";
 
 function points(site: Site, ind: string, series: Series[], years: number[]): Pt[] {
-  return series.flatMap((s) => years.map((y) => ({ series: s.name, role: s.role, year: y, value: site.value(ind, s.id, y) })))
+  const def = site.indicator.get(ind)!;
+  return series.flatMap((s) => years.map((y) => ({ id: s.id, series: s.name, role: s.role, year: y, value: site.value(ind, s.id, y), caution: caution(def, s.id, y) })))
     .filter((d): d is Pt => d.value !== null);
 }
 
 export function trendTable(site: Site, ind: Indicator, series: Series[], years = ind.years): TableData {
   return {
     columns: [{ key: "year", label: "Year" }, ...series.map((s) => ({ key: s.id, label: s.name, num: true }))],
-    rows: years.map((y) => ({ year: y, ...Object.fromEntries(series.map((s) => [s.id, fmtInd(ind, site.value(ind.id, s.id, y))])) })),
+    rows: years.map((y) => ({ year: ind.period ?? y, ...Object.fromEntries(series.map((s) => {
+      const v = fmtInd(ind, site.value(ind.id, s.id, y));
+      return [s.id, caution(ind, s.id, y) ? `${v} ⚠ use with caution` : v];
+    })) })),
   };
 }
 
@@ -38,7 +47,7 @@ export function TrendChart({ site, ind, series, year, height = 260, years }: {
     const share = ind.format === "pct1";
     const hl = year !== undefined ? data.filter((d) => d.role === "sel" && d.year === year) : [];
     if (ys.length === 1) {
-      // One Census year only: compare the areas as bars rather than draw a one-point line.
+      // One Census year (or survey period) only: compare the areas as bars rather than draw a one-point line.
       const h = Math.max(110, shown.length * 44 + 30);
       return Plot.plot({
         ...plotBase(w, h),
@@ -46,8 +55,8 @@ export function TrendChart({ site, ind, series, year, height = 260, years }: {
         x: { label: null, grid: true, nice: true, zero: true, tickFormat: (v: number) => tick(v, ind.format) },
         y: { label: null, domain: shown.map((s) => s.name), padding: 0.35 },
         marks: [
-          Plot.barX(data, { y: "series", x: "value", fill: (d: Pt) => (d.role === "sel" ? color.sel : d.role === "cmp" ? color.cmp : color.ref), rx2: 4 } as Plot.BarXOptions),
-          Plot.text(data, { y: "series", x: "value", text: (d: Pt) => fmtInd(ind, d.value), dx: 6, textAnchor: "start", fill: color.text, fontWeight: 700, fontSize: 12.5 }),
+          Plot.barX(data, { y: "series", x: "value", fill: (d: Pt) => (d.role === "sel" ? color.sel : d.role === "cmp" ? color.cmp : color.ref), fillOpacity: (d: Pt) => (d.caution ? 0.4 : 1), stroke: (d: Pt) => (d.caution ? "#c98a12" : "none"), strokeDasharray: "4 3", strokeWidth: 1.5, rx2: 4 } as Plot.BarXOptions),
+          Plot.text(data, { y: "series", x: "value", text: (d: Pt) => `${fmtInd(ind, d.value)}${d.caution ? " ⚠" : ""}`, dx: 6, textAnchor: "start", fill: color.text, fontWeight: 700, fontSize: 12.5 }),
           Plot.ruleX([0], { stroke: color.muted }),
         ],
       });
@@ -72,8 +81,9 @@ export function TrendChart({ site, ind, series, year, height = 260, years }: {
   return (
     <>
       {shown.length > 1 && ys.length > 1 && <SeriesLegend series={shown} />}
-      {ys.length === 1 && <p className="pn-note">{ys[0]} Census only, so no trend.</p>}
-      <Chart make={make} height={ys.length === 1 ? Math.max(110, shown.length * 44 + 30) : height} label={ys.length === 1 ? `${ind.label}, ${ys[0]}, by area` : `${ind.label} over time`} />
+      {data.some((d) => d.caution) && <Warn small>{CAUTION_KEY}</Warn>}
+      {ys.length === 1 && <p className="pn-note">{ind.period ? `One survey period (${ind.period}), so no trend.` : `${ys[0]} Census only, so no trend.`}</p>}
+      <Chart make={make} height={ys.length === 1 ? Math.max(110, shown.length * 44 + 30) : height} label={ys.length === 1 ? `${ind.label}, ${ind.period ?? ys[0]}, by area` : `${ind.label} over time`} />
     </>
   );
 }

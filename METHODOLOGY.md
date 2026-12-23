@@ -91,6 +91,12 @@ compare picker offers an area's sub-region.
   shopping centre), found with OpenStreetMap's Nominatim and checked to fall inside the right council
   (`tools/shapingseq_centres.py`, which writes `sources/shapingseq/centres.csv`).
 
+- **Queensland Household Travel Survey** (Department of Transport and Main Roads, CC BY 4.0): the Daily travel
+  page. TMR asks a random sample of households about every trip each member made on one day. The site uses the
+  pooled 2023–26 South East Queensland unit records from the Open Data Portal (about 11,000 households, 22,000
+  people and 52,000 trips) and makes its own estimates from them (`pipeline/qhts.py`). The columns it uses are
+  kept in `sources/qhts/`.
+
 ## How each number is made
 
 Each value is tagged with how it was produced:
@@ -132,6 +138,25 @@ draws workers in; below 1, more residents work elsewhere.
 different households, so it's a rough affordability gauge, not rent stress (the share of renting households
 paying over 30% of income). ABS publishes rent stress through TableBuilder only, not the DataPacks.
 
+**Daily travel** figures are weighted with TMR's person weights, which TMR set council by council. Each household
+counts towards the areas around its home: its SA2, the suburb holding most of its SA1's dwellings, its council,
+sub-region, Greater Brisbane and the region. So the figures describe residents' travel, wherever they went.
+- Trips per person counts everyone, including people who made no trips that day.
+- Mode is the trip's main mode, in TMR's own grouping. "Car" includes motorbikes and trucks, and public transport
+  includes school buses.
+- Average trip distance leaves out trips over 200 km, which are travel away rather than daily travel.
+- School trips are primary and secondary students' trips whose purpose is education.
+
+**How sure the survey figures are.** Every survey estimate's uncertainty is measured by resampling households
+(300 bootstrap replicates; households, not people, were sampled). Figures are then handled the way ABS handles
+its own survey results:
+- A relative standard error under 25% is shown as it is.
+- 25–50% is shown marked **Use with caution**.
+- Over 50% isn't shown.
+
+Areas with fewer than 20 surveyed households show nothing. The mode and purpose charts need 100 households; for
+smaller areas they show the nearest area that has one (usually the council) and say so.
+
 **Age pyramids** are five-year age groups by sex as a share of all residents; the compared area is outlined.
 
 ## Things to keep in mind
@@ -149,6 +174,13 @@ paying over 30% of income). ABS publishes rent stress through TableBuilder only,
 - **Dwelling type over time.** ABS changed how some attached dwellings were coded between Censuses. In a few
   areas (for example around Toowoomba) the split between townhouses and flats moves more between 2011 and 2016
   than building could explain.
+- **Daily travel covers most of South East Queensland, not all of it.** TMR's SEQ sample takes in Noosa, Sunshine
+  Coast, Moreton Bay, Brisbane, Ipswich, Logan, Redland, Gold Coast, and the Beaudesert and Tamborine – Canungra
+  parts of Scenic Rim. It leaves out Lockyer Valley, Somerset, Boonah and Toowoomba, which have no figures; nor
+  do Scenic Rim as a whole, the Western sub-region or Queensland. The South East Queensland and Greater Brisbane
+  figures cover their sampled parts (about 94% and 98% of their residents). The survey pools three years, so there's no
+  trend yet, and it isn't comparable with the Census's method of travel to work, which counts one trip, by
+  workers, on one day.
 - **SEIFA** scores rank areas. They can't be added up, so the region and sub-regions have no SEIFA score.
 
 ## The map

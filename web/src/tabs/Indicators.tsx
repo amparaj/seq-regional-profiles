@@ -21,7 +21,7 @@ export default function Indicators() {
     columns: [{ key: "topic", label: "Topic" }, { key: "label", label: "Indicator" }, { key: "year", label: "Year" }, ...series.map((s) => ({ key: s.id, label: s.name, num: true })), { key: "method", label: `How ${area.name}'s value was made` }],
     rows: inds.map((i) => {
       const y = yearOf(i);
-      return { topic: TOPIC[i.screen] ?? i.screen, label: i.label, year: y, method: methodOf(site, i.id, area) ?? "", ...Object.fromEntries(series.map((s) => [s.id, fmtInd(i, site.value(i.id, s.id, y))])) };
+      return { topic: TOPIC[i.screen] ?? i.screen, label: i.label, year: i.period ?? y, method: methodOf(site, i.id, area, y) ?? "", ...Object.fromEntries(series.map((s) => [s.id, fmtInd(i, site.value(i.id, s.id, y))])) };
     }),
   });
   const groups = Object.keys(TOPIC).filter((t) => inds.some((i) => i.screen === t));
@@ -59,8 +59,8 @@ export default function Indicators() {
                   const chg = i.id === "proj_pop" ? null : change(i, v, site.value(i.id, area.id, y - 5));
                   return (
                     <tr key={i.id}>
-                      <td>{i.label} <Chip method={methodOf(site, i.id, area)} />{i.note && <small>{i.note}</small>}</td>
-                      <td className="num">{y}</td>
+                      <td>{i.label} <Chip method={methodOf(site, i.id, area, y)} survey={i.type === "survey"} />{i.note && <small>{i.note}</small>}</td>
+                      <td className="num">{i.period ?? y}</td>
                       {series.map((s) => <td key={s.id} className="num" style={s.role === "sel" ? { fontWeight: 700 } : s.role === "cmp" ? { color: "var(--cmp-text)", fontWeight: 600 } : undefined}>{fmtInd(i, site.value(i.id, s.id, y))}</td>)}
                       <td className="num">{chg ? `${chg} since ${y - 5}` : "–"}</td>
                     </tr>
@@ -70,7 +70,7 @@ export default function Indicators() {
             </tbody>
           </table>
         </div>
-        <p className="src">Sources: ABS 2021 Census (General Community Profile, Time Series Profile, Working Population Profile), ABS 2011 and 2016 Census TableBuilder, ABS estimated resident population, ABS SEIFA 2021, QGSO population projections 2025 edition. Help → Methods and sources explains each method.</p>
+        <p className="src">Sources: ABS 2021 Census (General Community Profile, Time Series Profile, Working Population Profile), ABS 2011 and 2016 Census TableBuilder, ABS estimated resident population, ABS SEIFA 2021, QGSO population projections 2025 edition, TMR Queensland Household Travel Survey 2023–26. Help → Methods and sources explains each method.</p>
       </section>
     </div>
   );

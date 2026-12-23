@@ -14,7 +14,8 @@ import { fmtInd, tick } from "../format";
 import { loadGeo, type FC } from "../geo";
 import { useApp, yearFor } from "../state";
 import { useTheme } from "../theme";
-import { Seg } from "../components/ui";
+import { Seg, Warn } from "../components/ui";
+import { caution } from "../components/charts";
 
 type Level = "subregion" | "lga" | "sa2" | "sal";
 const LEVELS: { value: Level; label: string }[] = [
@@ -65,6 +66,9 @@ export default function MapTab() {
   const y = yearFor(ind.years, Number(params.get("y")) || Math.max(...ind.years.filter((x) => x <= 2025)));
   const ind2: Indicator | null = (() => { const i = site.indicator.get(params.get("and") ?? ""); return i && i.id !== ind.id ? i : null; })();
   const y2 = ind2 ? yearFor(ind2.years.filter((x) => x <= 2025), y) : y;
+  // survey indicators are labelled with their period (2023–26), not the year they're stored under
+  const yl = ind.period ?? String(y);
+  const y2l = ind2?.period ?? String(y2);
   const growParam = Number(params.get("grow"));
   const growYear = GROW_YEARS.includes(growParam) ? growParam : null;
   const growOn = growYear !== null;
@@ -292,12 +296,12 @@ export default function MapTab() {
           </button>
         </div>
         <div className="map-wrap">
-          <div ref={box} className="map" role="region" aria-label={`Map of ${ind.label}, ${y}${ind2 ? ` and ${ind2.label}, ${y2}` : ""}`} />
+          <div ref={box} className="map" role="region" aria-label={`Map of ${ind.label}, ${yl}${ind2 ? ` and ${ind2.label}, ${y2l}` : ""}`} />
           {(cuts.length > 0 || growOn || centresOn) && (
             <div className="map-legend">
               {!ind2 && cuts.length > 0 && (
                 <div className="lg-sec">
-                  <div className="ttl">{ind.label}, {y}</div>
+                  <div className="ttl">{ind.label}, {yl}</div>
                   <div className="ramp">
                     {ramp.map((c) => <span key={c} style={{ background: c }} />)}
                     {pos(cmpV) !== null && <i className="mk cmp" style={{ left: pos(cmpV)! }} title={cmp?.name} />}
@@ -308,7 +312,7 @@ export default function MapTab() {
               )}
               {bivReady && (
                 <div className="lg-sec biv">
-                  <div className="biv-ylab">↑ {ind2.label}{y2 !== y ? `, ${y2}` : ""}</div>
+                  <div className="biv-ylab">↑ {ind2.label}{y2l !== yl ? `, ${y2l}` : ""}</div>
                   <div className="biv-yticks">{[...cuts2].reverse().map((c, i) => <span key={i} style={{ top: (i + 1) * 28 - 1 }}>{tick(c, ind2.format)}</span>)}</div>
                   <div className="biv-grid">
                     {[2, 1, 0].flatMap((ky) => [0, 1, 2].map((kx) => {
@@ -322,7 +326,7 @@ export default function MapTab() {
                     }))}
                   </div>
                   <div className="biv-xticks">{cuts.map((c, i) => <span key={i} style={{ left: (i + 1) * 42 - 1 }}>{tick(c, ind.format)}</span>)}</div>
-                  <div className="biv-xlab">{ind.label}, {y} →</div>
+                  <div className="biv-xlab">{ind.label}, {yl} →</div>
                 </div>
               )}
               {(cuts.length > 0) && (
@@ -364,13 +368,16 @@ export default function MapTab() {
               {tipArea && <>
                 <strong>{tipArea.name}</strong><small>{covers(site, tipArea) ?? TYPE_LABEL[tipArea.type]}</small>
                 <div className="big">{fmtInd(ind, values.get(tip.id!) ?? null)}</div>
-                {ind2 && <div className="tip-2"><small>{ind2.label}{y2 !== y ? `, ${y2}` : ""}</small><b>{fmtInd(ind2, values2.get(tip.id!) ?? null)}</b></div>}
+                {caution(ind, tip.id!, y) && <small className="tip-warn">⚠ Use with caution: small survey sample</small>}
+                {ind2 && <div className="tip-2"><small>{ind2.label}{y2l !== yl ? `, ${y2l}` : ""}</small><b>{fmtInd(ind2, values2.get(tip.id!) ?? null)}</b></div>}
+                {ind2 && caution(ind2, tip.id!, y2) && <small className="tip-warn">⚠ {ind2.label}: use with caution (small survey sample)</small>}
                 {tipGrow && <div className="tip-2"><small>Projected {GROW_BASE}–{growYear}</small><b>{tipGrow.g >= 0 ? "+" : "−"}{Math.abs(tipGrow.g).toLocaleString("en-AU")} ({pct(tipGrow.rate)})</b></div>}
                 <small>Click to open<i className="sep" aria-hidden="true" />Shift-click to compare</small>
               </>}
             </div>
           )}
         </div>
+        {(ind.type === "survey" || ind2?.type === "survey") && <Warn>Household Travel Survey figures ({(ind.type === "survey" ? ind : ind2)!.period}) are estimates from a sample. Blank areas weren't sampled (Lockyer Valley, Somerset, Boonah, Toowoomba) or had too few surveyed households; hover an area to see if its figure should be used with caution.</Warn>}
         {geo && shown.length === 0 && <p className="pn-note" style={{ marginTop: 8 }}>No {lvlName} figures for {ind.label.toLowerCase()} in {y}. Suburbs have 2021 Census and SEIFA figures only; population estimates, projections and jobs start at SA2.</p>}
         {geo && ind2 && shown.length > 0 && shown2.length === 0 && <p className="pn-note" style={{ marginTop: 8 }}>No {lvlName} figures for {ind2.label.toLowerCase()} in {y2}, so the map can't cross the two. Suburbs have 2021 Census and SEIFA figures only.</p>}
         <p className="src">

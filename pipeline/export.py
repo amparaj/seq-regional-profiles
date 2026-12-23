@@ -35,6 +35,9 @@ SOURCES = [
     {"name": "ABS, 2011 and 2016 Census TableBuilder (travel to work, cars, dwellings, bedrooms, household income, Year 12, "
              "industry and occupation, for councils, Greater Brisbane and Queensland)",
      "url": "https://www.abs.gov.au/statistics/microdata-tablebuilder/tablebuilder", "licence": "CC BY 4.0"},
+    {"name": "Queensland Department of Transport and Main Roads, Queensland Household Travel Survey, 2023–26 pooled South East "
+             "Queensland unit records (daily travel; estimates by this site)",
+     "url": "https://www.data.qld.gov.au/dataset/queensland-household-travel-survey-series", "licence": "CC BY 4.0"},
     {"name": "Queensland Government Statistician's Office, Queensland Government population projections, 2025 edition",
      "url": "https://www.qgso.qld.gov.au/statistics/theme/population/population-projections/regions", "licence": "CC BY 4.0"},
     {"name": "ABS, Regional population and Data by Region (estimated resident population)",
@@ -67,7 +70,7 @@ def run() -> None:
     order = list(area_df["area_id"])
     pos = {a: i for i, a in enumerate(order)}
     ind_df = pd.concat([pd.read_parquet(DATA / "indicators.parquet"), pd.read_parquet(DATA / "external.parquet")])
-    bd_df = pd.read_parquet(DATA / "breakdowns.parquet")
+    bd_df = pd.concat([pd.read_parquet(p) for p in (DATA / "breakdowns.parquet", DATA / "qhts_breakdowns.parquet") if p.exists()])
 
     values, ind_meta = {}, []
     for ind in cfg["indicators"]:
@@ -84,9 +87,17 @@ def run() -> None:
         methods = sub.drop_duplicates(["area_id"]).set_index("area_id")["method"]
         types = area_df.set_index("area_id")["type"]
         method_by_type = {t: m for t, m in zip(methods.index.map(types), methods)}
+        estimates = {}
+        if ind["type"] == "survey":
+            # survey figures are judged area by area (use with caution where the RSE is 25-50%): list every one flagged
+            method_by_type = {t: "derived" for t in method_by_type}
+            est = sub[sub["method"] == "estimated"]
+            estimates = {str(int(y)): sorted(g["area_id"]) for y, g in est.groupby("year")}
         ind_meta.append({k: ind.get(k) for k in ("id", "label", "screen", "type", "format", "unit", "description", "note")}
+                        | ({"period": ind["period"]} if ind.get("period") else {})
                         | {"years": sorted(int(y) for y in by_year), "methods": method_by_type}
                         | ({"hidden": True} if ind.get("hidden") else {})
+                        | ({"estimates": estimates} if estimates else {})
                         | ({"tb": True} if ind.get("tb") and not ind.get("tsp") and len(by_year) > 1 else {}))
 
     breakdowns, bd_meta = {}, []
@@ -106,6 +117,7 @@ def run() -> None:
         breakdowns[bd["id"]] = out
         bd_meta.append({"id": bd["id"], "label": bd["label"], "screen": bd["screen"], "unit": bd["unit"],
                         "categories": [c["label"] for c in bd["categories"]], "years": sorted(int(y) for y in out)}
+                       | ({"source": bd["source"]} if bd.get("source") else {})
                        | ({"tb": True} if all(c.get("tb") for c in bd["categories"]) and len(out) > 1 else {}))
 
     area_rows = []
