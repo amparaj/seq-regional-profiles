@@ -1,27 +1,40 @@
 // Every indicator in one table, grouped by topic: the selected area, the compared area and the references, with how each value
-// was made, the year and the change over the last five years. Filter by topic or text; download as CSV.
+// was made, the year and the change over the last five years. Filter by topic or text; download as CSV. The Census year chosen in
+// the bar picks the year; at 2021 each indicator shows its newest (the population estimate runs to the latest year).
 
 import { Download, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Chip, downloadCsv, type TableData } from "../components/ui";
 import { methodOf, type Indicator } from "../data";
 import { change, fmtInd } from "../format";
-import { seriesFor, useApp } from "../state";
+import { seriesFor, useApp, yearFor } from "../state";
 
 const TOPIC: Record<string, string> = { people: "People", households: "Households", housing: "Housing", income: "Income and advantage", work: "Jobs and education", commute: "Transport" };
 
 export default function Indicators() {
-  const { site, area, cmp } = useApp();
+  const { site, area, cmp, year } = useApp();
   const [topic, setTopic] = useState("all");
   const [q, setQ] = useState("");
   const series = seriesFor(site, area, cmp);
   const inds = useMemo(() => site.meta.indicators.filter((i) => !i.hidden && (topic === "all" || i.screen === topic) && i.label.toLowerCase().includes(q.toLowerCase())), [site, topic, q]);
-  const yearOf = (i: Indicator) => site.latest(i.id, area.id, i.id === "proj_pop" ? 2046 : undefined) ?? Math.max(...i.years.filter((y) => y <= 2025));
+  const yearOf = (i: Indicator) => {
+    if (i.id === "proj_pop") return site.latest(i.id, area.id, 2046) ?? 2046;
+    if (year !== 2021 && i.type !== "survey") return yearFor(i.years, year);
+    return site.latest(i.id, area.id) ?? Math.max(...i.years.filter((y) => y <= 2025));
+  };
+  // The change over five years, or over the nearest earlier year the area has (marked by its year).
+  const changeOf = (i: Indicator, y: number, v: number | null) => {
+    if (i.id === "proj_pop" || v === null) return null;
+    const then = site.value(i.id, area.id, y - 5) !== null ? y - 5 : site.latest(i.id, area.id, y - 1);
+    if (then === null) return null;
+    const c = change(i, v, site.value(i.id, area.id, then));
+    return c ? `${c} since ${then}` : null;
+  };
   const data = (): TableData => ({
-    columns: [{ key: "topic", label: "Topic" }, { key: "label", label: "Indicator" }, { key: "year", label: "Year" }, ...series.map((s) => ({ key: s.id, label: s.name, num: true })), { key: "method", label: `How ${area.name}'s value was made` }],
+    columns: [{ key: "topic", label: "Topic" }, { key: "label", label: "Indicator" }, { key: "year", label: "Year" }, ...series.map((s) => ({ key: s.id, label: s.name, num: true })), { key: "chg", label: "Change" }, { key: "method", label: `How ${area.name}'s value was made` }],
     rows: inds.map((i) => {
       const y = yearOf(i);
-      return { topic: TOPIC[i.screen] ?? i.screen, label: i.label, year: i.period ?? y, method: methodOf(site, i.id, area, y) ?? "", ...Object.fromEntries(series.map((s) => [s.id, fmtInd(i, site.value(i.id, s.id, y))])) };
+      return { topic: TOPIC[i.screen] ?? i.screen, label: i.label, year: i.period ?? y, chg: changeOf(i, y, site.value(i.id, area.id, y)) ?? "", method: methodOf(site, i.id, area, y) ?? "", ...Object.fromEntries(series.map((s) => [s.id, fmtInd(i, site.value(i.id, s.id, y))])) };
     }),
   });
   const groups = Object.keys(TOPIC).filter((t) => inds.some((i) => i.screen === t));
@@ -47,7 +60,7 @@ export default function Indicators() {
               <tr>
                 <th>Indicator</th><th className="num">Year</th>
                 {series.map((s) => <th key={s.id} className="num"><i className={`dot ${s.role === "ref" ? "" : s.role}`} style={s.role === "ref" ? { background: "var(--ref)" } : undefined} /> {s.name}</th>)}
-                <th className="num">5-year change</th>
+                <th className="num">Change</th>
               </tr>
             </thead>
             <tbody>
@@ -56,13 +69,13 @@ export default function Indicators() {
                 ...inds.filter((i) => i.screen === g).map((i) => {
                   const y = yearOf(i);
                   const v = site.value(i.id, area.id, y);
-                  const chg = i.id === "proj_pop" ? null : change(i, v, site.value(i.id, area.id, y - 5));
+                  const chg = changeOf(i, y, v);
                   return (
                     <tr key={i.id}>
                       <td>{i.label} <Chip method={methodOf(site, i.id, area, y)} survey={i.type === "survey"} />{i.note && <small>{i.note}</small>}</td>
                       <td className="num">{i.period ?? y}</td>
                       {series.map((s) => <td key={s.id} className="num" style={s.role === "sel" ? { fontWeight: 700 } : s.role === "cmp" ? { color: "var(--cmp-text)", fontWeight: 600 } : undefined}>{fmtInd(i, site.value(i.id, s.id, y))}</td>)}
-                      <td className="num">{chg ? `${chg} since ${y - 5}` : "–"}</td>
+                      <td className="num">{chg ?? "–"}</td>
                     </tr>
                   );
                 }),

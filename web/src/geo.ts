@@ -86,14 +86,20 @@ export function sizeIn(g: Geometry, v: View): number {
 
 export interface Plate { width: number; height: number; others: string[]; region: string | null; shape: string | null; compare: string | null; cmpBox: BBox | null }
 
-/** The Overview plate: the area as a raised tile among its neighbours, the compared area outlined. */
+export const union = (a: BBox, b: BBox): BBox => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
+
+/** The Overview plate: the area as a raised tile among its neighbours, the compared area outlined. The frame takes in the whole
+ *  of both areas (its width and height should match the box it's drawn in, so none of it is cropped). */
 export async function areaPlate(a: Area, cmp: Area | null, width = 640, height = 300): Promise<Plate | null> {
   const [self, other, custom] = await Promise.all([featureOf(a), featureOf(cmp), loadGeo("custom")]);
   const region = custom.features.find((f) => f.properties.id.startsWith("region:")) ?? null;
   const focus = self ?? region;
   if (!focus) return null;
   const wide = a.type === "region" || a.type === "subregion" || a.type === "ste" || a.type === "gccsa";
-  const v = viewAround(bbox(focus.geometry), width, height, a.type === "region" || !self ? 1.15 : a.type === "subregion" ? 1.5 : 2.4);
+  const both = !!(self && other);
+  const box = both ? union(bbox(self!.geometry), bbox(other!.geometry)) : bbox(focus.geometry);
+  // The plate fades out towards its edges, so leave a margin: wider for a lone small area, to show its surroundings.
+  const v = viewAround(box, width, height, a.type === "region" || !self ? 1.25 : both ? 1.6 : a.type === "subregion" ? 1.5 : 2.4);
   const nk = wide || a.type === "lga" ? "lga" : a.type;
   const nbrs = (await loadGeo(nk)).features.filter((f) => f.properties.id !== a.id && intersects(bbox(f.geometry), v.box));
   return {
@@ -101,7 +107,7 @@ export async function areaPlate(a: Area, cmp: Area | null, width = 640, height =
     others: nbrs.map((f) => pathOf(f.geometry, v, 1)),
     region: region ? pathOf(region.geometry, v, 1) : null,
     shape: self ? pathOf(self.geometry, v, 0.6) : null,
-    compare: other && intersects(bbox(other.geometry), v.box) ? pathOf(other.geometry, v, 0.8) : null,
+    compare: other ? pathOf(other.geometry, v, 0.8) : null,
     cmpBox: other ? bbox(other.geometry) : null,
   };
 }

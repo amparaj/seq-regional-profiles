@@ -5,7 +5,7 @@
 import { createContext, useContext } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Building2, Compass, Layers, PersonStanding, Rows3, ShieldAlert, TramFront, TrendingUp } from "lucide-react";
-import { references, type Area, type Site } from "./data";
+import { referencesWith, type Area, type Site } from "./data";
 
 export const CENSUS_YEARS = [2011, 2016, 2021];
 
@@ -59,15 +59,15 @@ export function useApp(): App {
 
 export interface Series { id: string; name: string; role: "sel" | "cmp" | "ref"; dash?: string }
 
-const DASHES = ["5 3", "1.5 3", "8 3 2 3"];
+const DASHES = ["5 3", "1.5 3", "8 3 2 3", "3 2 1 2"];
 
-/** Every chart's areas, in drawing order: the selected one, the compared one, then the references (parent council, the region,
- *  Queensland) in warm grey with their own dash patterns. */
+/** Every chart's areas, in drawing order: the selected one, the compared one, then the references (parent council, the compared
+ *  area's council when it differs, the region, Queensland) in warm grey with their own dash patterns. */
 export function seriesFor(site: Site, area: Area, cmp: Area | null, withRefs = true): Series[] {
   const out: Series[] = [{ id: area.id, name: area.name, role: "sel" }];
   if (cmp && cmp.id !== area.id) out.push({ id: cmp.id, name: cmp.name, role: "cmp" });
   if (withRefs) {
-    references(site, area).filter((r) => !out.some((s) => s.id === r)).forEach((r, i) => {
+    referencesWith(site, area, cmp).filter((r) => !out.some((s) => s.id === r)).forEach((r, i) => {
       const a = site.area.get(r);
       if (a) out.push({ id: a.id, name: a.name, role: "ref", dash: DASHES[i % DASHES.length] });
     });

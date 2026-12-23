@@ -48,7 +48,13 @@ const NOUN: Record<string, string> = { lga: "councils", sa2: "SA2s", sal: "subur
 export function figure(site: Site, spec: TileSpec, area: Area, cmp: Area | null, censusYear: number): Figure | null {
   const ind = site.indicator.get(spec.id);
   if (!ind) return null;
-  const y = spec.at === 2046 ? 2046 : spec.at === "latest" ? site.latest(ind.id, area.id) ?? Math.max(...ind.years) : yearFor(ind.years, censusYear);
+  // "latest" figures (the population estimate) show the newest year, unless an earlier Census year is chosen. A figure missing
+  // for the chosen year (suburbs have 2021 only) falls back to the nearest year the area has; the tile names its year.
+  const has = (yy: number) => site.value(ind.id, area.id, yy) !== null;
+  let y = spec.at === 2046 ? 2046
+    : spec.at === "latest" ? (censusYear !== 2021 && has(censusYear) ? censusYear : site.latest(ind.id, area.id) ?? Math.max(...ind.years))
+    : yearFor(ind.years, censusYear);
+  if (!has(y) && spec.at !== 2046) y = site.latest(ind.id, area.id, y) ?? site.latest(ind.id, area.id) ?? y;
   const v = site.value(ind.id, area.id, y);
   if (v === null) return null;
   const then = spec.at === 2046 ? site.latest("erp", area.id) : y - 5;
@@ -156,16 +162,29 @@ function YearControl() {
 }
 
 export default function ContextBar() {
-  const { site, tab, sub, area, cmp } = useApp();
+  const { site, tab, sub, area, cmp, year } = useApp();
   const over = tab === "overview";
   const [plate, setPlate] = useState<Plate | null>(null);
   const [mark, setMark] = useState<Mark | null>(null);
+  // Draw the plate at the map box's own shape, so the frame around the areas isn't cropped or letterboxed.
+  const mapRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<[number, number]>([440, 300]);
+  useEffect(() => {
+    const el = mapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      const w = Math.round(e.contentRect.width), h = Math.round(e.contentRect.height);
+      if (w > 40 && h > 40) setBox((b) => (Math.abs(b[0] - w) > 8 || Math.abs(b[1] - h) > 8 ? [w, h] : b));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [over]);
   useEffect(() => {
     let live = true;
-    (over ? areaPlate(area, cmp, 440, 300) : Promise.resolve(null)).then((p) => { if (live) setPlate(p); }).catch(() => { if (live) setPlate(null); });
+    (over ? areaPlate(area, cmp, box[0], box[1]) : Promise.resolve(null)).then((p) => { if (live) setPlate(p); }).catch(() => { if (live) setPlate(null); });
     (!over ? areaMark(area, cmp) : Promise.resolve(null)).then((m) => { if (live) setMark(m); }).catch(() => { if (live) setMark(null); });
     return () => { live = false; };
-  }, [area, cmp, over]);
+  }, [area, cmp, over, box]);
   const kind = kindLine(site, area);
   const specs = tab === "map" || tab === "indicators" ? [] : tilesFor(tab, sub || SUBS[tab]?.[0]?.id || "");
   const latestErp = Math.max(...site.indicator.get("erp")!.years);
@@ -174,7 +193,7 @@ export default function ContextBar() {
     <>
       {over ? (
         <section className="hero" aria-label="Area">
-          <div className="hero-map" aria-hidden="true">
+          <div className="hero-map" aria-hidden="true" ref={mapRef}>
             {plate && (
               <svg viewBox={`0 0 ${plate.width} ${plate.height}`} preserveAspectRatio="xMidYMid meet">
                 {plate.others.map((d, i) => <path key={i} d={d} className="nbr" />)}
@@ -189,8 +208,11 @@ export default function ContextBar() {
             <h1 className="hero-name">{area.name}</h1>
             <div className="hero-row">
               <ComparePill />
-              <span className="hero-latest">Latest data: <b>Census 2021</b>, population estimate <b>{latestErp}</b>, projections to <b>2046</b></span>
+              <YearControl />
             </div>
+            <span className="hero-latest">{year === 2021
+              ? <>Latest data: <b>Census 2021</b>, population estimate <b>{latestErp}</b>, projections to <b>2046</b></>
+              : <>Showing <b>Census {year}</b> where it's available; suburbs have 2021 only</>}</span>
           </div>
         </section>
       ) : (
@@ -208,7 +230,7 @@ export default function ContextBar() {
             <span className="ctx-bar-kind">{kind}</span>
           </div>
           <ComparePill />
-          {tab !== "indicators" && tab !== "map" ? <YearControl /> : <div className="yrs"><span className="yrs-lab">Census 2021</span></div>}
+          {tab !== "map" ? <YearControl /> : <div className="yrs"><span className="yrs-lab">Census 2021</span></div>}
         </div>
       )}
       {specs.length > 0 && <Tiles specs={specs} />}

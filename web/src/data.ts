@@ -210,6 +210,20 @@ export function references(site: Site, a: Area): string[] {
   return ids.filter((id, i): id is string => !!id && id !== a.id && site.area.has(id) && ids.indexOf(id) === i);
 }
 
+/**
+ * The references once an area is compared: the compared SA2 or suburb's own council joins them, after the selected area's council,
+ * when it's a different one (Ormiston vs Kenmore: Redland, Brisbane, SEQ, Queensland), so each small area is read against its own.
+ */
+export function referencesWith(site: Site, a: Area, cmp: Area | null): string[] {
+  const ids = references(site, a);
+  const cp = cmp && cmp.id !== a.id && (cmp.type === "sa2" || cmp.type === "sal") ? cmp.parent : null;
+  if (cp && !ids.includes(cp) && cp !== a.id && site.area.has(cp)) {
+    const at = ids.indexOf(a.parent ?? "");
+    ids.splice(at >= 0 ? at + 1 : 0, 0, cp);
+  }
+  return ids;
+}
+
 /** The areas the compare picker offers first: the references, plus Greater Brisbane for small areas inside it and the area's
  *  ShapingSEQ sub-region, placed before SEQ. */
 export function compareSuggestions(site: Site, a: Area): string[] {
