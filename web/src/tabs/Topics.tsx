@@ -42,7 +42,7 @@ function Lead({ cards }: { cards: [ReturnType<typeof trendCard>[], ReturnType<ty
 }
 
 const sal = (app: App) => app.area.type === "sal" || app.cmp?.type === "sal";
-const custom = (app: App) => app.area.type === "region" || app.area.type === "subregion" || app.area.partial;
+const custom = (app: App) => app.area.type === "region" || app.area.partial;
 
 export function People() {
   const app = useApp();
@@ -66,7 +66,7 @@ export function Housing() {
       <SubTabs tab="housing" />
       <Caveats app={app} notes={[
         sub === "supply" && "ABS changed how some dwellings were coded between 2011 and 2016, so part of the shift between townhouses and flats in some areas is a coding change, not new building.",
-        sub === "cost" && custom(app) && "Medians for sub-regions, the region and urban Toowoomba are estimated from ABS's grouped counts (marked Estimate); ABS publishes them for councils, SA2s and suburbs.",
+        sub === "cost" && custom(app) && "Medians for the region and urban Toowoomba are estimated from ABS's grouped counts (marked Estimate); ABS publishes them for councils, SA2s and suburbs.",
         sub === "cost" && "Dollar figures are in each Census year's dollars, not adjusted for inflation.",
       ]} />
       {sub === "supply" && <Lead cards={[[shareCard(app, "dwelling_type", { label: "Type of dwelling" }), shareCard(app, "bedrooms", { label: "Bedrooms" })], [trendCard(app, "households", { label: "Households" }), trendCard(app, "unoccupied_share", { label: "Unoccupied" }), trendCard(app, "dwellings", { label: "Dwellings" })], [trendCard(app, "apartment_share", { label: "Apartments" }), trendCard(app, "townhouse_share", { label: "Townhouses" }), trendCard(app, "separate_house_share", { label: "Houses" })]]} />}

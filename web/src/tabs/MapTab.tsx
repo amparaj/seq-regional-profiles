@@ -1,4 +1,4 @@
-// The map: any indicator, or two at once, by sub-region, council, SA2 or suburb. One indicator is shaded yellow to green in five
+// The map: any indicator, or two at once, by council, SA2 or suburb. One indicator is shaded yellow to green in five
 // equal groups. Two are each split into thirds and crossed into a 3×3 grid: maroon rises with the first, teal with the second.
 // Two overlays can go on top: QGSO projected growth as dots (one per 250 extra residents, scattered within each SA2's part of the
 // ShapingSEQ Urban Footprint, so they sit where the growth is planned) and the ShapingSEQ 2023 regional activity centres.
@@ -9,7 +9,7 @@ import maplibregl, { type ExpressionSpecification, type GeoJSONSource, type MapM
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { color } from "../colors";
-import { covers, geoFileUrl, geoUrl, TYPE_LABEL, type Indicator } from "../data";
+import { geoFileUrl, geoUrl, TYPE_LABEL, type Indicator } from "../data";
 import { fmtInd, tick } from "../format";
 import { loadGeo, type FC } from "../geo";
 import { useApp, yearFor } from "../state";
@@ -17,9 +17,9 @@ import { useTheme } from "../theme";
 import { Seg, Warn } from "../components/ui";
 import { caution } from "../components/charts";
 
-type Level = "subregion" | "lga" | "sa2" | "sal";
+type Level = "lga" | "sa2" | "sal";
 const LEVELS: { value: Level; label: string }[] = [
-  { value: "subregion", label: "Sub-regions" }, { value: "lga", label: "Councils" }, { value: "sa2", label: "SA2s" }, { value: "sal", label: "Suburbs" },
+  { value: "lga", label: "Councils" }, { value: "sa2", label: "SA2s" }, { value: "sal", label: "Suburbs" },
 ];
 const STYLE = { light: "https://tiles.openfreemap.org/styles/positron", dark: "https://tiles.openfreemap.org/styles/dark" };
 const TOPIC: Record<string, string> = { people: "People", households: "Households", housing: "Housing", income: "Income and advantage", work: "Jobs and education", commute: "Transport" };
@@ -85,9 +85,9 @@ export default function MapTab() {
 
   useEffect(() => {
     let live = true;
-    loadGeo(level === "subregion" ? "custom" : level).then((fc) => {
+    loadGeo(level).then((fc) => {
       if (!live) return;
-      setGeo(level === "subregion" ? { ...fc, features: fc.features.filter((f) => f.properties.id.startsWith("subregion:")) } : fc);
+      setGeo(fc);
     });
     return () => { live = false; };
   }, [level]);
@@ -236,7 +236,7 @@ export default function MapTab() {
     if (!m || !ready) return;
     const want = [{ a: area, role: "sel" }, ...(cmp ? [{ a: cmp, role: "cmp" }] : [])];
     Promise.all(want.map(async ({ a, role }) => {
-      const kind = a.type === "region" || a.type === "subregion" ? "custom" : a.type === "lga" || a.type === "sa2" || a.type === "sal" ? a.type : null;
+      const kind = a.type === "region" ? "custom" : a.type === "lga" || a.type === "sa2" || a.type === "sal" ? a.type : null;
       if (!kind) return null;
       const f = (await loadGeo(kind)).features.find((x) => x.properties.id === a.id);
       return f ? { ...f, properties: { id: a.id, role } } : null;
@@ -366,7 +366,7 @@ export default function MapTab() {
             <div className="map-tip" style={{ left: Math.min(tip.x + 14, (box.current?.clientWidth ?? 400) - 220), top: tip.y + 14 }}>
               {tip.centre && <div className="tip-ctr"><strong>{tip.centre.name}</strong><small>{TIER[tip.centre.tier] ?? "Activity centre"}, ShapingSEQ 2023</small></div>}
               {tipArea && <>
-                <strong>{tipArea.name}</strong><small>{covers(site, tipArea) ?? TYPE_LABEL[tipArea.type]}</small>
+                <strong>{tipArea.name}</strong><small>{TYPE_LABEL[tipArea.type]}</small>
                 <div className="big">{fmtInd(ind, values.get(tip.id!) ?? null)}</div>
                 {caution(ind, tip.id!, y) && <small className="tip-warn">⚠ Use with caution: small survey sample</small>}
                 {ind2 && <div className="tip-2"><small>{ind2.label}{y2l !== yl ? `, ${y2l}` : ""}</small><b>{fmtInd(ind2, values2.get(tip.id!) ?? null)}</b></div>}

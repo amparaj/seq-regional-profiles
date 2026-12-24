@@ -8,7 +8,7 @@ import f700 from "@fontsource/overpass/files/overpass-latin-700-normal.woff?url"
 import f800 from "@fontsource/overpass/files/overpass-latin-800-normal.woff?url";
 import type { ReactNode } from "react";
 import { figure, TILES } from "../components/ContextBar";
-import { childLabel, children, covers, kindLine, methodOf, references, type Area, type Indicator, type Site } from "../data";
+import { childLabel, children, kindLine, methodOf, references, type Area, type Indicator, type Site } from "../data";
 import { fmt, fmtInd, tick, updated } from "../format";
 import { areaPlate, type Plate } from "../geo";
 import { surveyGap } from "../tabs/cards";
@@ -242,7 +242,7 @@ function Cover({ ctx, plate, url }: { ctx: Ctx; plate: Plate | null; url: string
           <Text style={{ fontSize: 9, color: "#ffffffbb", fontWeight: 700 }}>SEQ REGIONAL PROFILES</Text>
           <Text style={{ fontSize: area.name.length > 22 ? 28 : 36, fontWeight: 800, marginTop: 10, lineHeight: 1.05 }}>{area.name}</Text>
           <Text style={{ fontSize: 10, color: "#ffffffbb", marginTop: 6 }}>{kindLine(site, area)}</Text>
-          {cmp && <Text style={{ fontSize: 10, marginTop: 10, color: C.cmpOnFrame, fontWeight: 700 }}>Compared with {cmp.name}{covers(site, cmp) ? ` (${covers(site, cmp)})` : ""}</Text>}
+          {cmp && <Text style={{ fontSize: 10, marginTop: 10, color: C.cmpOnFrame, fontWeight: 700 }}>Compared with {cmp.name}</Text>}
           <Text style={{ fontSize: 8.5, color: "#ffffffbb", marginTop: 14 }}>Census 2021, population estimates to {Math.max(...site.indicator.get("erp")!.years)}, projections to 2046. Data built {updated(site.meta.generated)}</Text>
         </View>
         {plate && (
@@ -270,7 +270,7 @@ function Cover({ ctx, plate, url }: { ctx: Ctx; plate: Plate | null; url: string
           <View style={{ flex: 1 }}>
             <Text style={s.h3}>How to read this profile</Text>
             <Text style={{ fontSize: 8, lineHeight: 1.45, color: C.text }}>
-              {area.name} is drawn in maroon{cmp ? `, ${cmp.name} in teal` : ""}; reference areas ({references(site, area).map((r) => site.area.get(r)?.name).filter(Boolean).join(", ")}) are grey. Census figures are for 2011, 2016 and 2021 on 2021 boundaries, in each year's dollars. Population is ABS's estimated resident population at 30 June; projections are the Queensland Government's 2025 edition (medium series, with low and high where published). Values marked "estimate" are not published by ABS for this area and are interpolated from grouped counts; sub-region and region totals are sums of their councils and SA2s. ShapingSEQ sub-regions follow the official Map 21 of ShapingSEQ 2023; each is made of whole councils, with Toowoomba by its urban extent.
+              {area.name} is drawn in maroon{cmp ? `, ${cmp.name} in teal` : ""}; reference areas ({references(site, area).map((r) => site.area.get(r)?.name).filter(Boolean).join(", ")}) are grey. Census figures are for 2011, 2016 and 2021 on 2021 boundaries, in each year's dollars. Population is ABS's estimated resident population at 30 June; projections are the Queensland Government's 2025 edition (medium series, with low and high where published). Values marked "estimate" are not published by ABS for this area and are interpolated from grouped counts; South East Queensland's totals are sums of its councils, with Toowoomba by its urban extent (SA2s inside the ShapingSEQ boundary).
             </Text>
           </View>
           <View style={{ width: 120, alignItems: "center" }}>

@@ -67,23 +67,13 @@ comparators:
 
 # ---------------------------------------------------------------------------- areas
 
-# Custom areas are built from whole LGAs plus, for Toowoomba, the SA2s whose
+# The region is built from whole LGAs plus, for Toowoomba, the SA2s whose
 # representative point is inside the ShapingSEQ boundary (the "urban extent").
 regions:
   seq:
     name: South East Queensland
     lgas: ["31000", "33430", "33960", "34580", "34590", "35010", "35740", "36250", "36510", "36580", "36720"]
     partial_lgas: ["36910"]     # Toowoomba: only its SA2s inside the regional plan boundary
-  subregions:
-    # Official: ShapingSEQ 2023, Map 21 "SEQ sub-regions" (Queensland Government). Each sub-region is made of whole
-    # councils; the Western one takes Toowoomba's urban extent only.
-    # https://planning.qld.gov.au/__data/assets/pdf_file/0020/86024/Map21_Sub_Regions_SEQ.pdf (checked 2026-12-22)
-    verified: true
-    metro:    {name: Metro,    lgas: ["31000", "34590", "35010", "36250"]}                  # Brisbane, Logan, Moreton Bay, Redland
-    northern: {name: Northern, lgas: ["35740", "36720"]}                                    # Noosa, Sunshine Coast
-    southern: {name: Southern, lgas: ["33430"]}                                             # Gold Coast
-    western:  {name: Western,  lgas: ["33960", "34580", "36510", "36580"], partial_lgas: ["36910"]}  # Ipswich, Lockyer Valley, Scenic Rim, Somerset, urban Toowoomba
-
 # ---------------------------------------------------------------------------- indicators
 #
 # Each variable is "TABLE:COLUMN" from a DataPack. A leading "-" subtracts it.
@@ -96,7 +86,7 @@ regions:
 #   share   100 * num / den
 #   ratio   num / den
 #   median  the published value for ABS areas; for custom areas `estimate` (bins or ratio)
-# Custom areas (region, sub-regions) are summed from their parts; medians are interpolated.
+# The region (a custom area) is summed from its parts; its medians are interpolated.
 
 screens:
   - {id: overview,   label: Overview}
@@ -115,6 +105,7 @@ indicators:
     label: Population (Census)
     screen: people
     type: count
+    tb: {num: ["P5:persons"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: int
     description: People counted in the area on Census night by usual residence.
     gcp: {num: ["G01:Tot_P_P"]}
@@ -140,11 +131,14 @@ indicators:
     gcp: {num: ["G02:Median_age_persons"]}
     tsp: {num: ["T02:Med_age_persns_C{yyyy}"]}
     estimate:
+      bins_tb: P5
+      floor: true          # as ABS's: whole years, rounded down (matches the TSP's councils exactly)
       bins_gcp: age_single_years
   - id: children_share
     label: Children (0-14)
     screen: people
     type: share
+    tb: {num: ["P5:age_0_4", "P5:age_5_14"], den: ["P5:persons"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     gcp: {num: ["G01:Age_0_4_yr_P", "G01:Age_5_14_yr_P"], den: ["G01:Tot_P_P"]}
     tsp: {num: ["T01:Age_0_4_C{yy}_P", "T01:Age_5_14_C{yy}_P"], den: ["T01:Tot_persons_C{yy}_P"]}
@@ -152,6 +146,7 @@ indicators:
     label: Aged 65 and over
     screen: people
     type: share
+    tb: {num: ["P5:age_65_74", "P5:age_75_84", "P5:age_85_plus"], den: ["P5:persons"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     gcp: {num: ["G01:Age_65_74_yr_P", "G01:Age_75_84_yr_P", "G01:Age_85ov_P"], den: ["G01:Tot_P_P"]}
     tsp: {num: ["T01:Age_65_74_C{yy}_P", "T01:Age_75_84_C{yy}_P", "T01:Age_grp_85over_C{yy}_P"], den: ["T01:Tot_persons_C{yy}_P"]}
@@ -159,6 +154,7 @@ indicators:
     label: Aboriginal and Torres Strait Islander people
     screen: people
     type: share
+    tb: {num: ["P7:indigenous"], den: ["P7:Total"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     gcp: {num: ["G01:Indigenous_P_Tot_P"], den: ["G01:Tot_P_P"]}
     tsp: {num: ["T01:IP_Tot_{yyyy}_Ce_P"], den: ["T01:Tot_persons_C{yy}_P"]}
@@ -166,6 +162,7 @@ indicators:
     label: Born overseas
     screen: people
     type: share
+    tb: {num: ["P8:total", "-P8:australia", "-P8:not_stated"], den: ["P8:total", "-P8:not_stated"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     description: Share of people who stated a birthplace.
     gcp: {num: ["G01:Birthplace_Elsewhere_P"], den: ["G01:Birthplace_Australia_P", "G01:Birthplace_Elsewhere_P"]}
@@ -174,6 +171,7 @@ indicators:
     label: Speak a language other than English at home
     screen: people
     type: share
+    tb: {num: ["P9:other"], den: ["P9:english_only", "P9:other"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     gcp: {num: ["G01:Lang_used_home_Oth_Lang_P"], den: ["G01:Lang_used_home_Eng_only_P", "G01:Lang_used_home_Oth_Lang_P"]}
     tsp: {num: ["T01:LSH_Oth_Lan_{yyyy}_Ce_P"], den: ["T01:LSH_Eng_only_{yyyy}_Ce_P", "T01:LSH_Oth_Lan_{yyyy}_Ce_P"]}
@@ -181,6 +179,7 @@ indicators:
     label: Moved house in the last 5 years
     screen: people
     type: share
+    tb: {num: ["P10:different"], den: ["P10:same", "P10:different"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     gcp: {num: ["G43:Mign_Lvd_Diff_add_5_yrs_ago_P"], den: ["G43:Migtn_Lvd_sme_add_5_yrs_ago_P", "G43:Mign_Lvd_Diff_add_5_yrs_ago_P"]}
     tsp: {num: ["T29:Mi_Liv_DA_5yrs_ag_C{yy}_P"], den: ["T29:Mi_Liv_SA_5yrs_ag_C{yy}_P", "T29:Mi_Liv_DA_5yrs_ag_C{yy}_P"]}
@@ -190,6 +189,7 @@ indicators:
     label: Households
     screen: households
     type: count
+    tb: {num: ["D6:family", "D6:lone", "D6:group"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: int
     description: Family, lone-person and group households (excludes visitor-only and other non-classifiable households).
     gcp: {num: ["G35:Total_Total"]}
@@ -203,11 +203,13 @@ indicators:
     gcp: {num: ["G02:Average_household_size"]}
     tsp: {num: ["T02:Average_hh_size_C{yyyy}"]}
     estimate:
+      ratio_tb: {num: ["D3:persons"], den: ["D3:in_scope"]}
       ratio: {num: ["G36:OPDs_Tot_OPDs_Persons"], den: ["G36:OPDs_Tot_OPDs_Dwellings"]}
   - id: family_household_share
     label: Family households
     screen: households
     type: share
+    tb: {num: ["D6:family"], den: ["D6:family", "D6:lone", "D6:group"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     gcp: {num: ["G35:Total_FamHhold"], den: ["G35:Total_Total"]}
     tsp: {num: ["T14:C{yy}_Tot_FH_Tot"], den: ["T14:C{yy}_Tot_FH_Tot", "T14:C{yy}_Tot_LP_H", "T14:C{yy}_Tot_GH"]}
@@ -215,6 +217,7 @@ indicators:
     label: Lone-person households
     screen: households
     type: share
+    tb: {num: ["D6:lone"], den: ["D6:family", "D6:lone", "D6:group"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     gcp: {num: ["G35:Num_Psns_UR_1_Total"], den: ["G35:Total_Total"]}
     tsp: {num: ["T14:C{yy}_Tot_LP_H"], den: ["T14:C{yy}_Tot_FH_Tot", "T14:C{yy}_Tot_LP_H", "T14:C{yy}_Tot_GH"]}
@@ -246,6 +249,7 @@ indicators:
     label: Separate houses
     screen: housing
     type: share
+    tb: {num: ["D7:separate"], den: ["D7:total", "-D7:not_stated"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     gcp: {num: ["G36:OPDs_Separate_house_Dwellings"], den: ["G36:OPDs_Tot_OPDs_Dwellings", "-G36:OPDs_Dwlling_structur_NS_Dwgs"]}
     tsp: {num: ["T15:C{yy}_Se_h_Tot"], den: ["T15:C{yy}_Tot_Tot", "-T15:C{yy}_Dwg_st_NS_Tot"]}
@@ -253,6 +257,7 @@ indicators:
     label: Semi-detached, row and townhouses
     screen: housing
     type: share
+    tb: {num: ["D7:semi"], den: ["D7:total", "-D7:not_stated"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     gcp: {num: ["G36:OPDs_SD_r_t_h_th_Tot_Dwgs"], den: ["G36:OPDs_Tot_OPDs_Dwellings", "-G36:OPDs_Dwlling_structur_NS_Dwgs"]}
     tsp:
@@ -262,6 +267,7 @@ indicators:
     label: Flats and apartments
     screen: housing
     type: share
+    tb: {num: ["D7:flat"], den: ["D7:total", "-D7:not_stated"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     gcp: {num: ["G36:OPDs_Flt_apart_Tot_Dwgs"], den: ["G36:OPDs_Tot_OPDs_Dwellings", "-G36:OPDs_Dwlling_structur_NS_Dwgs"]}
     tsp: {num: ["T15:C{yy}_F_a_Tot_Tot"], den: ["T15:C{yy}_Tot_Tot", "-T15:C{yy}_Dwg_st_NS_Tot"]}
@@ -269,6 +275,7 @@ indicators:
     label: Owned outright
     screen: housing
     type: share
+    tb: {num: ["D8:owned_outright"], den: ["D8:in_scope", "-D8:not_stated"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     gcp: {num: ["G37:O_OR_Total"], den: ["G37:Total_Total", "-G37:Ten_type_NS_Total"]}
     tsp:
@@ -278,6 +285,7 @@ indicators:
     label: Owned with a mortgage
     screen: housing
     type: share
+    tb: {num: ["D8:mortgage"], den: ["D8:in_scope", "-D8:not_stated"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     gcp: {num: ["G37:O_MTG_Total"], den: ["G37:Total_Total", "-G37:Ten_type_NS_Total"]}
     tsp:
@@ -287,6 +295,7 @@ indicators:
     label: Renting
     screen: housing
     type: share
+    tb: {num: ["D8:rented"], den: ["D8:in_scope", "-D8:not_stated"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     gcp: {num: ["G37:R_Tot_Total"], den: ["G37:Total_Total", "-G37:Ten_type_NS_Total"]}
     tsp: {num: ["T18:C{yy}_R_Tot_Tot"], den: ["T18:C{yy}_Tot_Tot", "-T18:C{yy}_TT_NS_Tot"]}
@@ -294,6 +303,7 @@ indicators:
     label: Social housing
     screen: housing
     type: share
+    tb: {num: ["D9:sha", "D9:community"], den: ["D8:in_scope", "-D8:not_stated"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     description: Rented from a state housing authority or a community housing provider.
     gcp: {num: ["G37:R_ST_h_auth_Total", "G37:R_Com_Hp_Total"], den: ["G37:Total_Total", "-G37:Ten_type_NS_Total"]}
@@ -309,6 +319,7 @@ indicators:
     gcp: {num: ["G02:Median_rent_weekly"]}
     tsp: {num: ["T02:Med_rent_weekly_C{yyyy}"]}
     estimate:
+      bins_tb: D10
       bins_gcp: rent_weekly
   - id: median_mortgage
     label: Median monthly mortgage repayment
@@ -319,6 +330,7 @@ indicators:
     gcp: {num: ["G02:Median_mortgage_repay_monthly"]}
     tsp: {num: ["T02:Med_mortg_rep_mon_C{yyyy}"]}
     estimate:
+      bins_tb: D11
       bins_gcp: mortgage_monthly
 
   # ------------------------------------------------------------------ income
@@ -331,6 +343,7 @@ indicators:
     gcp: {num: ["G02:Median_tot_hhd_inc_weekly"]}
     tsp: {num: ["T02:Med_tot_hh_inc_wee_C{yyyy}"]}
     estimate:
+      bins_tb: D5
       bins_gcp: household_income_weekly
   - id: median_personal_income
     label: Median weekly personal income
@@ -341,6 +354,8 @@ indicators:
     description: People aged 15 and over.
     gcp: {num: ["G02:Median_tot_prsnl_inc_weekly"]}
     tsp: {num: ["T02:Med_person_inc_we_C{yyyy}"]}
+    estimate:
+      bins_tb: P13
   - id: median_family_income
     label: Median weekly family income
     screen: income
@@ -349,6 +364,8 @@ indicators:
     unit: $/week
     gcp: {num: ["G02:Median_tot_fam_inc_weekly"]}
     tsp: {num: ["T02:Med_Famly_inc_we_C{yyyy}"]}
+    estimate:
+      bins_tb: F1
   - id: low_income_household_share
     label: Households under $650 a week
     screen: income
@@ -358,7 +375,8 @@ indicators:
     gcp:
       num: ["G33:Negative_Nil_income_Tot", "G33:HI_1_149_Tot", "G33:HI_150_299_Tot", "G33:HI_300_399_Tot", "G33:HI_400_499_Tot", "G33:HI_500_649_Tot"]
       den: ["G33:Tot_Tot", "-G33:Partial_income_stated_Tot", "-G33:All_incomes_not_stated_Tot"]
-    tb: {num: {2016: ["D5:under_650"]}, den: {2016: ["D5:stated"]}}   # 2011 has no $650 band edge
+    tb: {num: ["D5:under_650"], den: ["D5:stated"]}
+    tb_estimated: [2011]   # 2011 has no $650 band edge: its $600-$799 band is split evenly
   - id: high_income_household_share
     label: Households on $3,000 a week or more
     screen: income
@@ -391,6 +409,7 @@ indicators:
     label: Bachelor degree or higher
     screen: work
     type: share
+    tb: {num: ["P12:postgrad", "P12:graddip", "P12:bachelor"], den: ["P11:in_scope"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     description: People aged 15 and over.
     gcp: {num: ["G43:non_sch_qual_PostGrad_Dgre_P", "G43:non_sch_qual_Gr_Dip_Gr_Crt_P", "G43:non_sch_qual_Bchelr_Degree_P"], den: ["G43:P_15_yrs_over_P"]}
@@ -399,6 +418,7 @@ indicators:
     label: Certificate III/IV or diploma
     screen: work
     type: share
+    tb: {num: ["P12:cert34", "P12:diploma"], den: ["P11:in_scope"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     description: People aged 15 and over whose highest qualification is a Certificate III or IV, diploma or advanced diploma.
     gcp: {num: ["G43:non_sch_qual_Cert3a4_Level_P", "G43:non_sch_qual_Advnd_Dip_Dip_P"], den: ["G43:P_15_yrs_over_P"]}
@@ -417,6 +437,7 @@ indicators:
     label: Labour force
     screen: work
     type: count
+    tb: {num: ["P11:ft", "P11:pt", "P11:away", "P11:unemployed"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: int
     gcp: {num: ["G43:lfs_Tot_LF_P"]}
     tsp: {num: ["T29:Lfs_Tot_LForc_C{yy}_P"]}
@@ -424,6 +445,7 @@ indicators:
     label: Labour force participation
     screen: work
     type: share
+    tb: {num: ["P11:ft", "P11:pt", "P11:away", "P11:unemployed"], den: ["P11:ft", "P11:pt", "P11:away", "P11:unemployed", "P11:nilf"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     gcp: {num: ["G43:lfs_Tot_LF_P"], den: ["G43:lfs_Tot_LF_P", "G43:lfs_N_the_labour_force_P"]}
     tsp: {num: ["T29:Lfs_Tot_LForc_C{yy}_P"], den: ["T29:Lfs_Tot_LForc_C{yy}_P", "T29:N_LForc_C{yy}_P"]}
@@ -431,6 +453,7 @@ indicators:
     label: Unemployment rate (Census)
     screen: work
     type: share
+    tb: {num: ["P11:unemployed"], den: ["P11:ft", "P11:pt", "P11:away", "P11:unemployed"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     gcp: {num: ["G43:lfs_Unmplyed_lookng_for_wrk_P"], den: ["G43:lfs_Tot_LF_P"]}
     tsp: {num: ["T29:Lfs_Unem_LFW_C{yy}_P"], den: ["T29:Lfs_Tot_LForc_C{yy}_P"]}
@@ -438,6 +461,7 @@ indicators:
     label: Employed full time
     screen: work
     type: share
+    tb: {num: ["P11:ft"], den: ["P11:ft", "P11:pt", "P11:away"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: pct1
     description: Share of employed people who worked 35 hours or more in the week before the Census.
     gcp: {num: ["G43:lfs_Emplyed_wrked_full_time_P"], den: ["G43:lfs_Emplyed_wrked_full_time_P", "G43:lfs_Emplyed_wrked_part_time_P", "G43:lfs_Employed_away_from_work_P"]}
@@ -552,6 +576,7 @@ indicators:
     label: Employed residents
     screen: work
     type: count
+    tb: {num: ["P11:ft", "P11:pt", "P11:away"]}   # suburbs, 2011 and 2016 (no Time Series Profile)
     format: int
     note: People aged 15 and over who live here and had a job.
     gcp: {num: ["G43:lfs_Tot_LF_P", "-G43:lfs_Unmplyed_lookng_for_wrk_P"]}
@@ -655,25 +680,25 @@ breakdowns:
     screen: people
     unit: people
     categories:
-      - {label: "0-4",   gcp: ["G01:Age_0_4_yr_P"],   tsp: ["T01:Age_0_4_C{yy}_P"]}
-      - {label: "5-14",  gcp: ["G01:Age_5_14_yr_P"],  tsp: ["T01:Age_5_14_C{yy}_P"]}
-      - {label: "15-19", gcp: ["G01:Age_15_19_yr_P"], tsp: ["T01:Age_15_19_C{yy}_P"]}
-      - {label: "20-24", gcp: ["G01:Age_20_24_yr_P"], tsp: ["T01:Age_20_24_C{yy}_P"]}
-      - {label: "25-34", gcp: ["G01:Age_25_34_yr_P"], tsp: ["T01:Age_25_34_C{yy}_P"]}
-      - {label: "35-44", gcp: ["G01:Age_35_44_yr_P"], tsp: ["T01:Age_35_44_C{yy}_P"]}
-      - {label: "45-54", gcp: ["G01:Age_45_54_yr_P"], tsp: ["T01:Age_45_54_C{yy}_P"]}
-      - {label: "55-64", gcp: ["G01:Age_55_64_yr_P"], tsp: ["T01:Age_55_64_C{yy}_P"]}
-      - {label: "65-74", gcp: ["G01:Age_65_74_yr_P"], tsp: ["T01:Age_65_74_C{yy}_P"]}
-      - {label: "75-84", gcp: ["G01:Age_75_84_yr_P"], tsp: ["T01:Age_75_84_C{yy}_P"]}
-      - {label: "85+",   gcp: ["G01:Age_85ov_P"],     tsp: ["T01:Age_grp_85over_C{yy}_P"]}
+      - {label: "0-4",   gcp: ["G01:Age_0_4_yr_P"],   tsp: ["T01:Age_0_4_C{yy}_P"], tb: ["P5:age_0_4"]}
+      - {label: "5-14",  gcp: ["G01:Age_5_14_yr_P"],  tsp: ["T01:Age_5_14_C{yy}_P"], tb: ["P5:age_5_14"]}
+      - {label: "15-19", gcp: ["G01:Age_15_19_yr_P"], tsp: ["T01:Age_15_19_C{yy}_P"], tb: ["P5:age_15_19"]}
+      - {label: "20-24", gcp: ["G01:Age_20_24_yr_P"], tsp: ["T01:Age_20_24_C{yy}_P"], tb: ["P5:age_20_24"]}
+      - {label: "25-34", gcp: ["G01:Age_25_34_yr_P"], tsp: ["T01:Age_25_34_C{yy}_P"], tb: ["P5:age_25_34"]}
+      - {label: "35-44", gcp: ["G01:Age_35_44_yr_P"], tsp: ["T01:Age_35_44_C{yy}_P"], tb: ["P5:age_35_44"]}
+      - {label: "45-54", gcp: ["G01:Age_45_54_yr_P"], tsp: ["T01:Age_45_54_C{yy}_P"], tb: ["P5:age_45_54"]}
+      - {label: "55-64", gcp: ["G01:Age_55_64_yr_P"], tsp: ["T01:Age_55_64_C{yy}_P"], tb: ["P5:age_55_64"]}
+      - {label: "65-74", gcp: ["G01:Age_65_74_yr_P"], tsp: ["T01:Age_65_74_C{yy}_P"], tb: ["P5:age_65_74"]}
+      - {label: "75-84", gcp: ["G01:Age_75_84_yr_P"], tsp: ["T01:Age_75_84_C{yy}_P"], tb: ["P5:age_75_84"]}
+      - {label: "85+",   gcp: ["G01:Age_85ov_P"],     tsp: ["T01:Age_grp_85over_C{yy}_P"], tb: ["P5:age_85_plus"]}
   - id: household_type
     label: Household type
     screen: households
     unit: households
     categories:
-      - {label: Family,       gcp: ["G35:Total_FamHhold"],   tsp: ["T14:C{yy}_Tot_FH_Tot"]}
-      - {label: Lone person,  gcp: ["G35:Num_Psns_UR_1_Total"], tsp: ["T14:C{yy}_Tot_LP_H"]}
-      - {label: Group,        gcp: ["G35:Total_NonFamHhold", "-G35:Num_Psns_UR_1_Total"], tsp: ["T14:C{yy}_Tot_GH"]}
+      - {label: Family,       gcp: ["G35:Total_FamHhold"],   tsp: ["T14:C{yy}_Tot_FH_Tot"], tb: ["D6:family"]}
+      - {label: Lone person,  gcp: ["G35:Num_Psns_UR_1_Total"], tsp: ["T14:C{yy}_Tot_LP_H"], tb: ["D6:lone"]}
+      - {label: Group,        gcp: ["G35:Total_NonFamHhold", "-G35:Num_Psns_UR_1_Total"], tsp: ["T14:C{yy}_Tot_GH"], tb: ["D6:group"]}
   - id: household_size
     label: People in the household
     screen: households
@@ -700,62 +725,68 @@ breakdowns:
     screen: housing
     unit: occupied dwellings
     categories:
-      - {label: Separate house, gcp: ["G36:OPDs_Separate_house_Dwellings"], tsp: ["T15:C{yy}_Se_h_Tot"]}
+      - {label: Separate house, gcp: ["G36:OPDs_Separate_house_Dwellings"], tsp: ["T15:C{yy}_Se_h_Tot"], tb: ["D7:separate"]}
       - label: Semi-detached or townhouse
+        tb: ["D7:semi"]
         gcp: ["G36:OPDs_SD_r_t_h_th_Tot_Dwgs"]
         tsp: {2011: ["T15:C11_SDRTHT_Tot"], 2016: ["T15:C16_SDRTHT_Tot_Tot"], 2021: ["T15:C21_SDRTHT_Tot_Tot"]}
-      - {label: Flat or apartment, gcp: ["G36:OPDs_Flt_apart_Tot_Dwgs"], tsp: ["T15:C{yy}_F_a_Tot_Tot"]}
-      - {label: Other, gcp: ["G36:OPDs_Other_dwelling_Tot_Dwgs"], tsp: ["T15:C{yy}_OD_Tot_Tot"]}
+      - {label: Flat or apartment, gcp: ["G36:OPDs_Flt_apart_Tot_Dwgs"], tsp: ["T15:C{yy}_F_a_Tot_Tot"], tb: ["D7:flat"]}
+      - {label: Other, gcp: ["G36:OPDs_Other_dwelling_Tot_Dwgs"], tsp: ["T15:C{yy}_OD_Tot_Tot"], tb: ["D7:other"]}
   - id: tenure
     label: Tenure
     screen: housing
     unit: occupied dwellings
     categories:
       - label: Owned outright
+        tb: ["D8:owned_outright"]
         gcp: ["G37:O_OR_Total"]
         tsp: {2011: ["T18:C11_Owned_Outright_Tot"], 2016: ["T18:C16_OO_Tot"], 2021: ["T18:C21_OO_Tot"]}
       - label: Mortgage
+        tb: ["D8:mortgage"]
         gcp: ["G37:O_MTG_Total"]
         tsp: {2011: ["T18:C11_Owned_with_mortgage_Tot"], 2016: ["T18:C16_OWM_Tot"], 2021: ["T18:C21_OWM_Tot"]}
       - label: Rented privately
+        tb: ["D8:rented", "-D9:sha", "-D9:community"]
         gcp: ["G37:R_Tot_Total", "-G37:R_ST_h_auth_Total", "-G37:R_Com_Hp_Total"]
         tsp: {2011: ["T18:C11_R_Tot_Tot", "-T18:C11_R_ST_House_Auth_Tot", "-T18:C11_R_CHP_Tot"], 2016: ["T18:C16_R_Tot_Tot", "-T18:C16_R_STHA_Tot", "-T18:C16_R_CHP_Tot"], 2021: ["T18:C21_R_Tot_Tot", "-T18:C21_R_STHA_Tot", "-T18:C21_R_CHP_Tot"]}
       - label: Social housing
+        tb: ["D9:sha", "D9:community"]
         gcp: ["G37:R_ST_h_auth_Total", "G37:R_Com_Hp_Total"]
         tsp: {2011: ["T18:C11_R_ST_House_Auth_Tot", "T18:C11_R_CHP_Tot"], 2016: ["T18:C16_R_STHA_Tot", "T18:C16_R_CHP_Tot"], 2021: ["T18:C21_R_STHA_Tot", "T18:C21_R_CHP_Tot"]}
-      - {label: Other, gcp: ["G37:Oth_ten_type_Total"], tsp: ["T18:C{yy}_OTT_Tot"]}
+      - {label: Other, gcp: ["G37:Oth_ten_type_Total"], tsp: ["T18:C{yy}_OTT_Tot"], tb: ["D8:other"]}
   - id: household_income
     label: Weekly household income
+    tb_estimated: [2011]   # 2011 has no $500 band edge: its $400-$599 band is split evenly
     screen: income
     unit: households
     categories:
-      - {label: "Under $500",      gcp: ["G33:Negative_Nil_income_Tot", "G33:HI_1_149_Tot", "G33:HI_150_299_Tot", "G33:HI_300_399_Tot", "G33:HI_400_499_Tot"], tb: {2016: ["D5:under_500"]}}
-      - {label: "$500-$999",       gcp: ["G33:HI_500_649_Tot", "G33:HI_650_799_Tot", "G33:HI_800_999_Tot"], tb: {2016: ["D5:500_999"]}}
-      - {label: "$1,000-$1,499",   gcp: ["G33:HI_1000_1249_Tot", "G33:HI_1250_1499_Tot"], tb: {2016: ["D5:1000_1499"]}}
-      - {label: "$1,500-$1,999",   gcp: ["G33:HI_1500_1749_Tot", "G33:HI_1750_1999_Tot"], tb: {2016: ["D5:1500_1999"]}}
-      - {label: "$2,000-$2,999",   gcp: ["G33:HI_2000_2499_Tot", "G33:HI_2500_2999_Tot"], tb: {2016: ["D5:2000_2999"]}}
-      - {label: "$3,000 or more",  gcp: ["G33:HI_3000_3499_Tot", "G33:HI_3500_3999_Tot", "G33:HI_4000_more_Tot"], tb: {2016: ["D5:3000_plus"]}}
+      - {label: "Under $500",      gcp: ["G33:Negative_Nil_income_Tot", "G33:HI_1_149_Tot", "G33:HI_150_299_Tot", "G33:HI_300_399_Tot", "G33:HI_400_499_Tot"], tb: ["D5:under_500"]}
+      - {label: "$500-$999",       gcp: ["G33:HI_500_649_Tot", "G33:HI_650_799_Tot", "G33:HI_800_999_Tot"], tb: ["D5:500_999"]}
+      - {label: "$1,000-$1,499",   gcp: ["G33:HI_1000_1249_Tot", "G33:HI_1250_1499_Tot"], tb: ["D5:1000_1499"]}
+      - {label: "$1,500-$1,999",   gcp: ["G33:HI_1500_1749_Tot", "G33:HI_1750_1999_Tot"], tb: ["D5:1500_1999"]}
+      - {label: "$2,000-$2,999",   gcp: ["G33:HI_2000_2499_Tot", "G33:HI_2500_2999_Tot"], tb: ["D5:2000_2999"]}
+      - {label: "$3,000 or more",  gcp: ["G33:HI_3000_3499_Tot", "G33:HI_3500_3999_Tot", "G33:HI_4000_more_Tot"], tb: ["D5:3000_plus"]}
   - id: qualification
     label: Highest qualification (aged 15+)
     screen: work
     unit: people
     categories:
-      - {label: Postgraduate,          gcp: ["G43:non_sch_qual_PostGrad_Dgre_P"],  tsp: ["T29:H_no_sc_qu_Po_De_C{yy}_P"]}
-      - {label: Graduate diploma,      gcp: ["G43:non_sch_qual_Gr_Dip_Gr_Crt_P"],  tsp: ["T29:H_n_s_q_Gr_D_G_Ce_C{yy}_P"]}
-      - {label: Bachelor,              gcp: ["G43:non_sch_qual_Bchelr_Degree_P"],  tsp: ["T29:H_n_s_q_BD_C{yy}_P"]}
-      - {label: Diploma,               gcp: ["G43:non_sch_qual_Advnd_Dip_Dip_P"],  tsp: ["T29:H_n_s_q_AdDip_DL_C{yy}_P"]}
-      - {label: Certificate III/IV,    gcp: ["G43:non_sch_qual_Cert3a4_Level_P"],  tsp: ["T29:H_n_s_q_Cert_III_IV_C{yy}_P"]}
-      - {label: Certificate I/II,      gcp: ["G43:non_sch_qual_Cert1a2_Level_P"],  tsp: ["T29:H_n_s_q_Cert_I_II_C{yy}_P"]}
+      - {label: Postgraduate,          gcp: ["G43:non_sch_qual_PostGrad_Dgre_P"],  tsp: ["T29:H_no_sc_qu_Po_De_C{yy}_P"], tb: ["P12:postgrad"]}
+      - {label: Graduate diploma,      gcp: ["G43:non_sch_qual_Gr_Dip_Gr_Crt_P"],  tsp: ["T29:H_n_s_q_Gr_D_G_Ce_C{yy}_P"], tb: ["P12:graddip"]}
+      - {label: Bachelor,              gcp: ["G43:non_sch_qual_Bchelr_Degree_P"],  tsp: ["T29:H_n_s_q_BD_C{yy}_P"], tb: ["P12:bachelor"]}
+      - {label: Diploma,               gcp: ["G43:non_sch_qual_Advnd_Dip_Dip_P"],  tsp: ["T29:H_n_s_q_AdDip_DL_C{yy}_P"], tb: ["P12:diploma"]}
+      - {label: Certificate III/IV,    gcp: ["G43:non_sch_qual_Cert3a4_Level_P"],  tsp: ["T29:H_n_s_q_Cert_III_IV_C{yy}_P"], tb: ["P12:cert34"]}
+      - {label: Certificate I/II,      gcp: ["G43:non_sch_qual_Cert1a2_Level_P"],  tsp: ["T29:H_n_s_q_Cert_I_II_C{yy}_P"], tb: ["P12:cert12"]}
   - id: labour_force_status
     label: Labour force status (aged 15+)
     screen: work
     unit: people
     categories:
-      - {label: Full time,           gcp: ["G43:lfs_Emplyed_wrked_full_time_P"], tsp: ["T29:Lfs_Em_FT_C{yy}_P"]}
-      - {label: Part time,           gcp: ["G43:lfs_Emplyed_wrked_part_time_P"], tsp: ["T29:Lfs_Em_PT_C{yy}_P"]}
-      - {label: Employed, away,      gcp: ["G43:lfs_Employed_away_from_work_P"], tsp: ["T29:Lfs_Em_AFWr_C{yy}_P"]}
-      - {label: Unemployed,          gcp: ["G43:lfs_Unmplyed_lookng_for_wrk_P"], tsp: ["T29:Lfs_Unem_LFW_C{yy}_P"]}
-      - {label: Not in labour force, gcp: ["G43:lfs_N_the_labour_force_P"],      tsp: ["T29:N_LForc_C{yy}_P"]}
+      - {label: Full time,           gcp: ["G43:lfs_Emplyed_wrked_full_time_P"], tsp: ["T29:Lfs_Em_FT_C{yy}_P"], tb: ["P11:ft"]}
+      - {label: Part time,           gcp: ["G43:lfs_Emplyed_wrked_part_time_P"], tsp: ["T29:Lfs_Em_PT_C{yy}_P"], tb: ["P11:pt"]}
+      - {label: Employed, away,      gcp: ["G43:lfs_Employed_away_from_work_P"], tsp: ["T29:Lfs_Em_AFWr_C{yy}_P"], tb: ["P11:away"]}
+      - {label: Unemployed,          gcp: ["G43:lfs_Unmplyed_lookng_for_wrk_P"], tsp: ["T29:Lfs_Unem_LFW_C{yy}_P"], tb: ["P11:unemployed"]}
+      - {label: Not in labour force, gcp: ["G43:lfs_N_the_labour_force_P"],      tsp: ["T29:N_LForc_C{yy}_P"], tb: ["P11:nilf"]}
   - id: commute_mode
     label: Travel to work on Census day
     screen: commute
@@ -778,47 +809,47 @@ breakdowns:
     screen: people
     unit: people
     categories:
-      - {label: "0-4", gcp: ["G04A:Age_yr_0_4_M"], tsp: ["T03A:Age_0_4_C{yy}_M"]}
-      - {label: "5-9", gcp: ["G04A:Age_yr_5_9_M"], tsp: ["T03A:Age_5_9_C{yy}_M"]}
-      - {label: "10-14", gcp: ["G04A:Age_yr_10_14_M"], tsp: ["T03A:Age_10_14_C{yy}_M"]}
-      - {label: "15-19", gcp: ["G04A:Age_yr_15_19_M"], tsp: ["T03B:Age_15_19_C{yy}_M"]}
-      - {label: "20-24", gcp: ["G04A:Age_yr_20_24_M"], tsp: ["T03B:Age_20_24_C{yy}_M"]}
-      - {label: "25-29", gcp: ["G04A:Age_yr_25_29_M"], tsp: ["T03B:Age_25_29_C{yy}_M"]}
-      - {label: "30-34", gcp: ["G04A:Age_yr_30_34_M"], tsp: ["T03B:Age_30_34_C{yy}_M"]}
-      - {label: "35-39", gcp: ["G04A:Age_yr_35_39_M"], tsp: ["T03C:Age_35_39_C{yy}_M"]}
-      - {label: "40-44", gcp: ["G04A:Age_yr_40_44_M"], tsp: ["T03C:Age_40_44_C{yy}_M"]}
-      - {label: "45-49", gcp: ["G04A:Age_yr_45_49_M"], tsp: ["T03C:Age_45_49_C{yy}_M"]}
-      - {label: "50-54", gcp: ["G04A:Age_yr_50_54_M"], tsp: ["T03C:Age_50_54_C{yy}_M"]}
-      - {label: "55-59", gcp: ["G04B:Age_yr_55_59_M"], tsp: ["T03D:Age_55_59_C{yy}_M"]}
-      - {label: "60-64", gcp: ["G04B:Age_yr_60_64_M"], tsp: ["T03D:Age_60_64_C{yy}_M"]}
-      - {label: "65-69", gcp: ["G04B:Age_yr_65_69_M"], tsp: ["T03D:Age_65_69_C{yy}_M"]}
-      - {label: "70-74", gcp: ["G04B:Age_yr_70_74_M"], tsp: ["T03E:Age_70_74_C{yy}_M"]}
-      - {label: "75-79", gcp: ["G04B:Age_yr_75_79_M"], tsp: ["T03E:Age_75_79_C{yy}_M"]}
-      - {label: "80-84", gcp: ["G04B:Age_yr_80_84_M"], tsp: ["T03E:Age_80_84_C{yy}_M"]}
-      - {label: "85+", gcp: ["G04B:Age_yr_85_89_M", "G04B:Age_yr_90_94_M", "G04B:Age_yr_95_99_M", "G04B:Age_yr_100_yr_over_M"], tsp: ["T03E:Age_85over_C{yy}_M"]}
+      - {label: "0-4", gcp: ["G04A:Age_yr_0_4_M"], tsp: ["T03A:Age_0_4_C{yy}_M"], tb: ["P6:0_4_M"]}
+      - {label: "5-9", gcp: ["G04A:Age_yr_5_9_M"], tsp: ["T03A:Age_5_9_C{yy}_M"], tb: ["P6:5_9_M"]}
+      - {label: "10-14", gcp: ["G04A:Age_yr_10_14_M"], tsp: ["T03A:Age_10_14_C{yy}_M"], tb: ["P6:10_14_M"]}
+      - {label: "15-19", gcp: ["G04A:Age_yr_15_19_M"], tsp: ["T03B:Age_15_19_C{yy}_M"], tb: ["P6:15_19_M"]}
+      - {label: "20-24", gcp: ["G04A:Age_yr_20_24_M"], tsp: ["T03B:Age_20_24_C{yy}_M"], tb: ["P6:20_24_M"]}
+      - {label: "25-29", gcp: ["G04A:Age_yr_25_29_M"], tsp: ["T03B:Age_25_29_C{yy}_M"], tb: ["P6:25_29_M"]}
+      - {label: "30-34", gcp: ["G04A:Age_yr_30_34_M"], tsp: ["T03B:Age_30_34_C{yy}_M"], tb: ["P6:30_34_M"]}
+      - {label: "35-39", gcp: ["G04A:Age_yr_35_39_M"], tsp: ["T03C:Age_35_39_C{yy}_M"], tb: ["P6:35_39_M"]}
+      - {label: "40-44", gcp: ["G04A:Age_yr_40_44_M"], tsp: ["T03C:Age_40_44_C{yy}_M"], tb: ["P6:40_44_M"]}
+      - {label: "45-49", gcp: ["G04A:Age_yr_45_49_M"], tsp: ["T03C:Age_45_49_C{yy}_M"], tb: ["P6:45_49_M"]}
+      - {label: "50-54", gcp: ["G04A:Age_yr_50_54_M"], tsp: ["T03C:Age_50_54_C{yy}_M"], tb: ["P6:50_54_M"]}
+      - {label: "55-59", gcp: ["G04B:Age_yr_55_59_M"], tsp: ["T03D:Age_55_59_C{yy}_M"], tb: ["P6:55_59_M"]}
+      - {label: "60-64", gcp: ["G04B:Age_yr_60_64_M"], tsp: ["T03D:Age_60_64_C{yy}_M"], tb: ["P6:60_64_M"]}
+      - {label: "65-69", gcp: ["G04B:Age_yr_65_69_M"], tsp: ["T03D:Age_65_69_C{yy}_M"], tb: ["P6:65_69_M"]}
+      - {label: "70-74", gcp: ["G04B:Age_yr_70_74_M"], tsp: ["T03E:Age_70_74_C{yy}_M"], tb: ["P6:70_74_M"]}
+      - {label: "75-79", gcp: ["G04B:Age_yr_75_79_M"], tsp: ["T03E:Age_75_79_C{yy}_M"], tb: ["P6:75_79_M"]}
+      - {label: "80-84", gcp: ["G04B:Age_yr_80_84_M"], tsp: ["T03E:Age_80_84_C{yy}_M"], tb: ["P6:80_84_M"]}
+      - {label: "85+", gcp: ["G04B:Age_yr_85_89_M", "G04B:Age_yr_90_94_M", "G04B:Age_yr_95_99_M", "G04B:Age_yr_100_yr_over_M"], tsp: ["T03E:Age_85over_C{yy}_M"], tb: ["P6:85_plus_M"]}
   - id: pyramid_female
     label: Females by age
     screen: people
     unit: people
     categories:
-      - {label: "0-4", gcp: ["G04A:Age_yr_0_4_F"], tsp: ["T03A:Age_0_4_C{yy}_F"]}
-      - {label: "5-9", gcp: ["G04A:Age_yr_5_9_F"], tsp: ["T03A:Age_5_9_C{yy}_F"]}
-      - {label: "10-14", gcp: ["G04A:Age_yr_10_14_F"], tsp: ["T03A:Age_10_14_C{yy}_F"]}
-      - {label: "15-19", gcp: ["G04A:Age_yr_15_19_F"], tsp: ["T03B:Age_15_19_C{yy}_F"]}
-      - {label: "20-24", gcp: ["G04A:Age_yr_20_24_F"], tsp: ["T03B:Age_20_24_C{yy}_F"]}
-      - {label: "25-29", gcp: ["G04A:Age_yr_25_29_F"], tsp: ["T03B:Age_25_29_C{yy}_F"]}
-      - {label: "30-34", gcp: ["G04A:Age_yr_30_34_F"], tsp: ["T03B:Age_30_34_C{yy}_F"]}
-      - {label: "35-39", gcp: ["G04A:Age_yr_35_39_F"], tsp: ["T03C:Age_35_39_C{yy}_F"]}
-      - {label: "40-44", gcp: ["G04A:Age_yr_40_44_F"], tsp: ["T03C:Age_40_44_C{yy}_F"]}
-      - {label: "45-49", gcp: ["G04A:Age_yr_45_49_F"], tsp: ["T03C:Age_45_49_C{yy}_F"]}
-      - {label: "50-54", gcp: ["G04A:Age_yr_50_54_F"], tsp: ["T03C:Age_50_54_C{yy}_F"]}
-      - {label: "55-59", gcp: ["G04B:Age_yr_55_59_F"], tsp: ["T03D:Age_55_59_C{yy}_F"]}
-      - {label: "60-64", gcp: ["G04B:Age_yr_60_64_F"], tsp: ["T03D:Age_60_64_C{yy}_F"]}
-      - {label: "65-69", gcp: ["G04B:Age_yr_65_69_F"], tsp: ["T03D:Age_65_69_C{yy}_F"]}
-      - {label: "70-74", gcp: ["G04B:Age_yr_70_74_F"], tsp: ["T03E:Age_70_74_C{yy}_F"]}
-      - {label: "75-79", gcp: ["G04B:Age_yr_75_79_F"], tsp: ["T03E:Age_75_79_C{yy}_F"]}
-      - {label: "80-84", gcp: ["G04B:Age_yr_80_84_F"], tsp: ["T03E:Age_80_84_C{yy}_F"]}
-      - {label: "85+", gcp: ["G04B:Age_yr_85_89_F", "G04B:Age_yr_90_94_F", "G04B:Age_yr_95_99_F", "G04B:Age_yr_100_yr_over_F"], tsp: ["T03E:Age_85over_C{yy}_F"]}
+      - {label: "0-4", gcp: ["G04A:Age_yr_0_4_F"], tsp: ["T03A:Age_0_4_C{yy}_F"], tb: ["P6:0_4_F"]}
+      - {label: "5-9", gcp: ["G04A:Age_yr_5_9_F"], tsp: ["T03A:Age_5_9_C{yy}_F"], tb: ["P6:5_9_F"]}
+      - {label: "10-14", gcp: ["G04A:Age_yr_10_14_F"], tsp: ["T03A:Age_10_14_C{yy}_F"], tb: ["P6:10_14_F"]}
+      - {label: "15-19", gcp: ["G04A:Age_yr_15_19_F"], tsp: ["T03B:Age_15_19_C{yy}_F"], tb: ["P6:15_19_F"]}
+      - {label: "20-24", gcp: ["G04A:Age_yr_20_24_F"], tsp: ["T03B:Age_20_24_C{yy}_F"], tb: ["P6:20_24_F"]}
+      - {label: "25-29", gcp: ["G04A:Age_yr_25_29_F"], tsp: ["T03B:Age_25_29_C{yy}_F"], tb: ["P6:25_29_F"]}
+      - {label: "30-34", gcp: ["G04A:Age_yr_30_34_F"], tsp: ["T03B:Age_30_34_C{yy}_F"], tb: ["P6:30_34_F"]}
+      - {label: "35-39", gcp: ["G04A:Age_yr_35_39_F"], tsp: ["T03C:Age_35_39_C{yy}_F"], tb: ["P6:35_39_F"]}
+      - {label: "40-44", gcp: ["G04A:Age_yr_40_44_F"], tsp: ["T03C:Age_40_44_C{yy}_F"], tb: ["P6:40_44_F"]}
+      - {label: "45-49", gcp: ["G04A:Age_yr_45_49_F"], tsp: ["T03C:Age_45_49_C{yy}_F"], tb: ["P6:45_49_F"]}
+      - {label: "50-54", gcp: ["G04A:Age_yr_50_54_F"], tsp: ["T03C:Age_50_54_C{yy}_F"], tb: ["P6:50_54_F"]}
+      - {label: "55-59", gcp: ["G04B:Age_yr_55_59_F"], tsp: ["T03D:Age_55_59_C{yy}_F"], tb: ["P6:55_59_F"]}
+      - {label: "60-64", gcp: ["G04B:Age_yr_60_64_F"], tsp: ["T03D:Age_60_64_C{yy}_F"], tb: ["P6:60_64_F"]}
+      - {label: "65-69", gcp: ["G04B:Age_yr_65_69_F"], tsp: ["T03D:Age_65_69_C{yy}_F"], tb: ["P6:65_69_F"]}
+      - {label: "70-74", gcp: ["G04B:Age_yr_70_74_F"], tsp: ["T03E:Age_70_74_C{yy}_F"], tb: ["P6:70_74_F"]}
+      - {label: "75-79", gcp: ["G04B:Age_yr_75_79_F"], tsp: ["T03E:Age_75_79_C{yy}_F"], tb: ["P6:75_79_F"]}
+      - {label: "80-84", gcp: ["G04B:Age_yr_80_84_F"], tsp: ["T03E:Age_80_84_C{yy}_F"], tb: ["P6:80_84_F"]}
+      - {label: "85+", gcp: ["G04B:Age_yr_85_89_F", "G04B:Age_yr_90_94_F", "G04B:Age_yr_95_99_F", "G04B:Age_yr_100_yr_over_F"], tsp: ["T03E:Age_85over_C{yy}_F"], tb: ["P6:85_plus_F"]}
   - id: jobs_industry
     label: Jobs located here, by industry
     screen: work

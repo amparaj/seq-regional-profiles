@@ -89,7 +89,7 @@ function Summary() {
                 const st = view === "peers" ? strip(r.id, y1) : null;
                 return (
                   <tr key={r.id}>
-                    <td>{r.label ?? ind.label} <Chip method={methodOf(site, r.id, area)} /></td>
+                    <td>{r.label ?? ind.label} <Chip method={methodOf(site, r.id, area, y1)} /></td>
                     <td className="sp">
                       {view === "peers" ? (st ? (
                         <span className="pstrip" title={`Among ${st.n} areas of this kind`}>

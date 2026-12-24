@@ -23,7 +23,7 @@ export default function Methods() {
         {qa?.medians && (
           <>
             <h2>How close the estimated medians are</h2>
-            <p>Medians for sub-regions, the region and urban Toowoomba are estimated from ABS's grouped counts. The same method, run for councils and SA2s where ABS publishes the median, lands this close:</p>
+            <p>Medians for the region and urban Toowoomba are estimated from ABS's grouped counts. The same method, run for councils and SA2s where ABS publishes the median, lands this close:</p>
             <table><thead><tr><th>Median</th><th>Areas tested</th><th>Typical gap</th><th>9 in 10 within</th></tr></thead>
               <tbody>{qa.medians.map((m) => <tr key={m.indicator}><td>{site.indicator.get(m.indicator)?.label ?? m.indicator}</td><td>{m.areas}</td><td>{m.median_abs_pct_err.toFixed(1)}%</td><td>{m.p90_abs_pct_err.toFixed(1)}%</td></tr>)}</tbody>
             </table>

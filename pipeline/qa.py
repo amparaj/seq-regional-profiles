@@ -61,13 +61,40 @@ def medians_check(frames, area_df) -> list[dict]:
         published = frame[ind["gcp"]["num"][0]]
         if "bins_gcp" in est:
             estimate = indicators.estimate_from_bins(frame, census.bins(est["bins_gcp"]))
-        else:
+        elif "ratio" in est:
             r = est["ratio"]
             estimate = indicators._div(indicators.spec.total(frame, r["num"]), indicators.spec.total(frame, r["den"]))
+        else:
+            continue                        # only estimated from TableBuilder (see tablebuilder_medians_check)
         ok = published.notna() & (published > 0) & estimate.notna()
         err = ((estimate[ok] - published[ok]) / published[ok]).abs()
         out.append({"indicator": ind["id"], "areas": int(ok.sum()), "median_abs_pct_err": float(err.median() * 100),
                     "p90_abs_pct_err": float(err.quantile(0.9) * 100), "max_abs_pct_err": float(err.max() * 100)})
+    return out
+
+
+def tablebuilder_medians_check(frames, area_df) -> list[dict]:
+    """2011 and 2016 medians estimated from TableBuilder's ranges (as for suburbs and the region) against the TSP's
+    published medians, for councils and SA2s, which have both."""
+    out, tsp = [], frames["TSP"]
+    std = set(area_df.loc[area_df["type"].isin(["lga", "sa2"]), "area_id"])
+    for year, tb in tablebuilder.load().items():
+        common = sorted(std & set(tb.index) & set(tsp.index))
+        for ind in config.load()["indicators"]:
+            est = ind.get("estimate") or {}
+            if ind["type"] != "median" or not ({"bins_tb", "ratio_tb"} & set(est)):
+                continue
+            try:
+                e = indicators.evaluate(ind, tb.loc[common], "TB", year, pd.Index([]))["value"]
+            except KeyError:
+                continue
+            p = indicators.evaluate(ind, tsp.loc[common], "TSP", year, pd.Index([]))["value"]
+            ok = p.notna() & (p > 0) & e.notna()
+            err = ((e[ok] - p[ok]) / p[ok]).abs()
+            if len(err):
+                out.append({"indicator": ind["id"], "year": year, "areas": int(ok.sum()),
+                            "median_abs_pct_err": float(err.median() * 100), "p90_abs_pct_err": float(err.quantile(0.9) * 100),
+                            "max_abs_pct_err": float(err.max() * 100)})
     return out
 
 
@@ -77,7 +104,7 @@ def census_vs_erp(ind_df, ext_df, area_df) -> dict:
     ratio = (erp / pop).dropna()
     types = area_df.set_index("area_id")["type"]
     out = {}
-    for t in ("lga", "sa2", "region", "subregion", "ste", "gccsa"):
+    for t in ("lga", "sa2", "region", "ste", "gccsa"):
         r = ratio[ratio.index.map(types) == t]
         if len(r):
             out[t] = {"areas": len(r), "min": float(r.min()), "median": float(r.median()), "max": float(r.max()),
@@ -111,6 +138,8 @@ def tablebuilder_vs_tsp(frames) -> list[dict]:
                 if col not in tb or pd.isna(tb.at[a, col]):
                     continue
                 parts = [p for p in tablebuilder.parts_of(a) if p in tsp.index]
+                if not parts:       # suburbs: the TSP has none to check against
+                    continue
                 ref = indicators.spec.total(tsp.loc[parts], spec_, None).sum()
                 got, n = tb.at[a, col], n + 1
                 # as the import checks it: within 0.5%, or a few people either way in a small area
@@ -133,6 +162,7 @@ def run() -> dict:
         "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
         "tsp_vs_gcp": tsp_vs_gcp(frames, area_df),
         "medians": medians_check(frames, area_df),
+        "tablebuilder_medians": tablebuilder_medians_check(frames, area_df),
         "census_vs_erp": census_vs_erp(ind_df, ext_df, area_df),
         "coverage": coverage(ind_df, area_df),
         "tablebuilder_vs_tsp": tablebuilder_vs_tsp(frames),

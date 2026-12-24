@@ -1,7 +1,8 @@
 # ABS TableBuilder exports (2011 and 2016 Census)
 
 Fills the measures that ABS's Time Series Profile doesn't publish: travel to work, cars, dwellings, bedrooms, household
-size, household income bands, Year 12, industry and occupation, and jobs by place of work. The files are exported by
+size, household income bands, Year 12, industry and occupation, and jobs by place of work. And, for suburbs (which
+have no Time Series Profile), every measure: tables P5-P13, D6-D11 and F1 below. The files are exported by
 hand from ABS TableBuilder (free login, CC BY 4.0), so they are kept here, unedited, as the archived source. Don't
 open and re-save them in Excel.
 
@@ -9,9 +10,14 @@ open and re-save them in Excel.
 
 Everything needed to rebuild the site without going back to TableBuilder is in the repo:
 
-- `2016/`, `2011/`: every export, unedited (councils, Greater Brisbane, Queensland and SA2s).
-- `<year>/sa2_groups.csv`: which 2016 mesh blocks or 2011 SA1s make up each 2021 SA2; `2011/sa2_inexact.txt`: the 46
-  SA2s whose 2011 figures are left out.
+- `2016/`, `2011/`: every export, unedited (councils, Greater Brisbane, Queensland, SA2s, suburbs and Destination
+  Zones).
+- `<year>/sa2_groups.csv`, `<year>/sal_groups.csv`: which 2016 mesh blocks or 2011 SA1s make up each 2021 SA2 and
+  suburb group; `2011/sa2_inexact.txt`: the 46 SA2s an SA1 is split between.
+- `<year>/apportion.csv`: the split units (`U11 <SA1>`, `U16 <mesh block>`, exported as groups of their own) and the
+  share of each that goes to each suburb or SA2 (`w_p` persons, `w_d` dwellings). A weight of -1 takes a split SA1
+  back out of the 2011 SA2 group that held it whole.
+- `<year>/dzn_sa2.csv`: Destination Zones and their share in each 2021 SA2, for jobs.
 - `correspondences/`: Queensland cuts of the ABS correspondences the groups are built from. ABS has already retired
   the link for the 2011 SA1 file, so these are the copy to rely on.
 - `templates/`: one custom group saved from each TableBuilder dataset, which gives the upload file's dataset fields.
@@ -46,6 +52,16 @@ SA2 files (`*_SA2*.csv`) use custom areas: `tools/tablebuilder_sa2.py` groups th
 them with `--upload-sa2` (Custom data, "SA2 <code>" groups), and `--level SA2` exports the tables, in batches of SA2s
 small enough to download directly.
 
+Suburbs work the same way (`tools/tablebuilder_groups.py` makes the groups and the apportion and DZN files;
+`--upload-sal` uploads them to the persons, dwellings and families datasets; `--level SAL` exports). Jobs come from
+the place-of-work dataset's Destination Zones (`--level DZN`), which TableBuilder lists under each SA2.
+
+`--everything` does it all in one browser session: TableBuilder's login doesn't outlast the browser, and it expires
+after roughly 40 minutes idle or so, after which the page goes blank. The script then waits for you to log in again.
+Two TableBuilder rules shaped the tables: it takes categories from one level of a hierarchy only (so BPLP, QALLP
+and HHCD are taken at their second level), and visitor-only households need a second variable to leave out (STRD is
+crossed with NPRD, whose "Not applicable" is exactly what the TSP's dwelling structure table leaves out).
+
 The rest of this page is what the script picks, if you'd rather do it by hand.
 
 ## Step 0: check the geography first
@@ -78,8 +94,29 @@ Leave totals on. Add no filters beyond the geography.
 | D3 | D | NPRD Number of Persons Usually Resident in Dwelling | no filter: "Not applicable" = unoccupied and non-private | household size |
 | D4 | D | BEDRD Number of Bedrooms in Private Dwelling | no filter: "Not applicable" = unoccupied and non-private | bedrooms |
 | D5 | D | HIND Total Household Income (weekly) | no filter: "Not applicable" = unoccupied and non-private; all ranges | income bands, under $650, $3,000+ |
-| W1 | W | INDP Industry of Employment, 1-digit | place-of-work geography (POW LGA / POW SA2) | jobs, jobs by industry, jobs per worker |
+| W1 | W | INDP Industry of Employment, 1-digit | place-of-work geography (POW LGA; DZN for SA2s) | jobs, jobs by industry, jobs per worker |
 | W2 | W | OCCP Occupation, 1-digit | place-of-work geography | jobs by occupation |
+
+Suburb tables (councils too, to check against the TSP; P5, D10 and D11 also for SA2s, for the region's medians):
+
+| # | Dataset | Variable (columns) | Feeds |
+|---|---|---|---|
+| P5 | P | AGEP single years | population, age groups, median age |
+| P6 | P | AGE5P by SEXP | age pyramid |
+| P7 | P | INGP | Aboriginal and Torres Strait Islander people |
+| P8 | P | BPLP, 2nd level | born overseas |
+| P9 | P | ENGLP | language other than English |
+| P10 | P | UAI5P | moved in the last 5 years |
+| P11 | P | LFSP | labour force, participation, unemployment, full time, people 15+ |
+| P12 | P | QALLP, 2nd level | qualifications |
+| P13 | P | INCP | median personal income |
+| D6 | D | HHCD, 2nd level | households, household type |
+| D7 | D | STRD by NPRD | dwelling structure (occupied, as T15) |
+| D8 | D | TEND by NPRD | tenure |
+| D9 | D | LLDD by NPRD | social housing |
+| D10 | D | RNTRD | median rent |
+| D11 | D | MRERD | median mortgage repayments |
+| F1 | F | FINF (Counting Families dataset) | median family income |
 
 ## Geography levels (fallback, if 2021 areas aren't offered)
 
@@ -109,6 +146,35 @@ For W tables use the place-of-work versions of these levels (POW State, POW LGA,
 | 2016 | 2016 Census - Counting Persons, Place of Usual Residence (MB); Counting Dwellings, Place of Enumeration (MB); Counting Employed Persons, Place of Work (POW) | 2026-12-22 (script) |
 | 2011 | 2011 Census - Counting Persons, Place of Usual Residence; Counting Dwellings, Place of Enumeration; Counting Employed Persons, Place of Work | 2026-12-22 (script) |
 | 2016, 2011 | SA2 tables, from the custom "SA2 <code>" groups in the same Persons and Dwellings datasets | 2026-12-23 (script) |
+
+## Still to download (TableBuilder offline until 4 January 2027)
+
+ABS took its website and TableBuilder offline on 24 December 2026, so the suburb export stopped part-way. The site
+is built from what came in; the rest shows as gaps (never as wrong numbers: an area missing from a table is left
+out of it, and the region is blank if any of its parts is). Councils, Greater Brisbane, Queensland and the region
+are complete for both years.
+
+Missing suburb (SAL) tables, plus the SA2 tables marked:
+
+- 2016: F1 (families). Single batches missing from P1 (part 3), P5 (part 3, and SA2 part 3) and D5 (part 2).
+- 2011: P1, P2, P7, P9, P10, P11, P13, D6, D9, D10 (and SA2), D11 (and SA2), F1. Batches missing from P5 (SAL
+  parts 2, 8-10, 12, 14, 15; SA2 parts 1 and 3).
+
+All the groups are already uploaded. Once TableBuilder is back, one run picks up what's missing (it skips every
+file already here):
+
+    uv run --group tablebuilder python tools/tablebuilder_export.py --everything
+
+Then rebuild (`uv run python -m pipeline all`). Before rebuilding, check that each new file holds every group and
+every category. Damaged downloads (a batch saved while TableBuilder was still tabulating, or with only some of
+its categories ticked) were moved to `raw/tablebuilder-bad/`. The split batches of a table must be taken out
+together, since the export re-downloads a table only when none of its files is here. So for the single missing
+batches above, move that table's other parts out too (or put them back in `raw/tablebuilder-parts/` under their
+`_s<size>of<total>_partNN` names, which the export resumes from).
+
+The families dataset sometimes won't open in TableBuilder (it goes back to the dataset list). The export reloads
+the dataset page and tries "New table" up to three times. If F1 still won't come, try it on its own:
+`--only 2016:F1:SAL`.
 
 ## Next Census (2026)
 

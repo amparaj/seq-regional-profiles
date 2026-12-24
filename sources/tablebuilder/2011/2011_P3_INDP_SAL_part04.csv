@@ -1,0 +1,28 @@
+Australian Bureau of Statistics
+
+"2011 Census - Counting Persons, Place of Usual Residence"
+"SA1 by INDP - 1 Digit Level"
+"Counting: Persons, Place of Usual Residence"
+
+Filters:
+"Default summation","Persons, Place of Usual Residence"
+
+"INDP - 1 Digit Level","Agriculture, Forestry and Fishing","Mining","Manufacturing","Electricity, Gas, Water and Waste Services","Construction","Wholesale Trade","Retail Trade","Accommodation and Food Services","Transport, Postal and Warehousing","Information Media and Telecommunications","Financial and Insurance Services","Rental, Hiring and Real Estate Services","Professional, Scientific and Technical Services","Administrative and Support Services","Public Administration and Safety","Education and Training","Health Care and Social Assistance","Arts and Recreation Services","Other Services","Inadequately described","Not stated","Not applicable","Total",
+"SA1",
+"U11 3145130",50,0,8,0,3,3,8,3,3,0,0,0,0,4,6,7,9,0,0,3,0,133,241,
+"U11 3145131",14,0,10,0,3,3,8,7,4,0,0,3,3,0,4,5,21,0,3,3,0,89,180,
+"U11 3145133",8,3,15,0,10,6,19,5,8,0,0,0,5,4,4,18,18,0,8,0,3,164,301,
+"U11 3145713",0,3,7,3,9,5,11,16,8,0,9,3,11,9,10,17,43,4,6,0,0,244,422,
+"U11 3145726",0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,3,4,0,0,0,0,7,18,
+"U11 3145727",7,0,3,0,8,11,13,13,3,0,7,11,28,3,3,27,57,0,0,4,3,314,522,
+"U11 3145807",12,6,52,4,37,27,42,24,8,7,17,6,20,8,41,33,47,5,19,0,4,415,835,
+"U11 3145818",10,3,14,0,21,6,11,7,24,3,5,0,8,0,7,6,16,4,8,0,0,165,320,
+"Total",95,16,111,10,102,52,113,73,57,17,41,32,82,32,74,119,214,13,41,13,9,1535,2847,
+
+"Data source: Census of Population and Housing, 2011, TableBuilder"
+
+"INFO","Cells in this table have been randomly adjusted to avoid the release of confidential data. The sum of cells may differ to table totals. No reliance can be placed on small cells, as adjustments can have a greater impact."
+
+
+"Copyright Commonwealth of Australia, 2026, see abs.gov.au/copyright"
+"ABS data licensed under Creative Commons, see abs.gov.au/ccby"

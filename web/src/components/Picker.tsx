@@ -1,22 +1,21 @@
 // The area picker: search, filter by kind, browse. Every row in the area picker also has a Compare action. The compare picker
-// suggests the larger areas around the selected one first (its council, Greater Brisbane, its ShapingSEQ sub-region, SEQ,
-// Queensland), then areas of the same kind. A sub-region's row names the councils it is made of.
+// suggests the larger areas around the selected one first (its council, Greater Brisbane, SEQ, Queensland), then areas of the
+// same kind.
 
 import { Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { compareSuggestions, covers, TYPE_LABEL, type Area, type AreaType } from "../data";
+import { compareSuggestions, TYPE_LABEL, type Area, type AreaType } from "../data";
 import { useApp } from "../state";
 
 const KINDS: { id: string; label: string; types: AreaType[] }[] = [
-  { id: "all", label: "All", types: ["region", "subregion", "lga", "sa2", "sal", "gccsa", "ste"] },
-  { id: "region", label: "SEQ and its sub-regions", types: ["region", "subregion"] },
+  { id: "all", label: "All", types: ["region", "lga", "sa2", "sal", "gccsa", "ste"] },
   { id: "lga", label: "Councils", types: ["lga"] },
   { id: "sal", label: "Suburbs", types: ["sal"] },
   { id: "sa2", label: "SA2s", types: ["sa2"] },
-  { id: "wider", label: "Queensland and Greater Brisbane", types: ["ste", "gccsa"] },
+  { id: "wider", label: "SEQ, Greater Brisbane and Queensland", types: ["region", "gccsa", "ste"] },
 ];
-const GROUP: Record<AreaType, string> = { region: "Region", subregion: "ShapingSEQ sub-regions", lga: "Councils", sal: "Suburbs and localities", sa2: "SA2s", gccsa: "Wider areas", ste: "Wider areas" };
-const ORDER: AreaType[] = ["region", "subregion", "lga", "sal", "sa2", "gccsa", "ste"];
+const GROUP: Record<AreaType, string> = { region: "Region", lga: "Councils", sal: "Suburbs and localities", sa2: "SA2s", gccsa: "Wider areas", ste: "Wider areas" };
+const ORDER: AreaType[] = ["region", "lga", "sal", "sa2", "gccsa", "ste"];
 
 export default function Picker() {
   const { site, area, cmp, picker, setPicker, go } = useApp();
@@ -65,7 +64,7 @@ export default function Picker() {
       <li key={`${a.id}-${n}`} id={`pick-${n}`} role="option" aria-selected={n === cur} aria-current={a.id === (mode === "compare" ? cmp?.id : area.id) ? "true" : undefined}
           onClick={() => pick(a)} onMouseEnter={() => setCur(n)}>
         <span className="name">{a.name}</span>
-        <span className="kind">{a.type === "subregion" ? covers(site, a) : <>{TYPE_LABEL[a.type]}{a.parent && site.area.get(a.parent) ? `, ${site.area.get(a.parent)!.name}` : ""}</>}</span>
+        <span className="kind">{TYPE_LABEL[a.type]}{a.parent && site.area.get(a.parent) ? `, ${site.area.get(a.parent)!.name}` : ""}</span>
         {mode === "area" && a.id !== area.id && <button className="act" onClick={(e) => { e.stopPropagation(); pick(a, true); }}>Compare</button>}
       </li>
     );
@@ -86,7 +85,7 @@ export default function Picker() {
             <button className="more-btn" style={{ marginLeft: "auto" }} onClick={() => setPicker(null)} aria-label="Close"><X size={18} /></button>
           </div>
           <div className="q"><Search size={18} className="muted" />
-            <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={key} placeholder="Council, suburb, SA2 or sub-region" aria-label="Search areas" role="combobox" aria-expanded="true" aria-controls="pick-list" />
+            <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={key} placeholder="Council, suburb or SA2" aria-label="Search areas" role="combobox" aria-expanded="true" aria-controls="pick-list" />
           </div>
           <div className="kinds">{KINDS.map((k) => <button key={k.id} aria-pressed={kind === k.id} onClick={() => setKind(k.id)}>{k.label}</button>)}</div>
         </div>

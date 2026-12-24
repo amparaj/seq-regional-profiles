@@ -5,7 +5,7 @@
 
 import { ChevronDown, Pause, Play, Plus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { covers, kindLine, methodOf, peers, type Area, type Indicator, type Site } from "../data";
+import { kindLine, methodOf, peers, type Area, type Indicator, type Site } from "../data";
 import { change, fmt, fmtInd } from "../format";
 import { areaMark, areaPlate, type Mark, type Plate } from "../geo";
 import { CENSUS_YEARS, SUBS, useApp, yearFor } from "../state";
@@ -41,7 +41,7 @@ export interface Figure {
   compare: string | null; raw: number | null;
 }
 
-const NOUN: Record<string, string> = { lga: "councils", sa2: "SA2s", sal: "suburbs", subregion: "sub-regions" };
+const NOUN: Record<string, string> = { lga: "councils", sa2: "SA2s", sal: "suburbs" };
 
 /** One key figure for the selected area: its value, change over the last five years, where it sits among areas of its kind, and
  *  the compared area's value. Shared with the PDF report. */
@@ -75,7 +75,7 @@ export function figure(site: Site, spec: TileSpec, area: Area, cmp: Area | null,
   }
   const cv = cmp ? site.value(ind.id, cmp.id, y) : null;
   return {
-    id: ind.id, label: spec.label ?? ind.label, value: fmtInd(ind, v), year: y, method: methodOf(site, ind.id, area), raw: v,
+    id: ind.id, label: spec.label ?? ind.label, value: fmtInd(ind, v), year: y, method: methodOf(site, ind.id, area, y), raw: v,
     change: chg, since: spec.at === 2046 ? `from ${then}` : `since ${then}`,
     strip, compare: cmp ? fmtInd(ind, cv) : null,
   };
@@ -100,7 +100,7 @@ function Tiles({ specs }: { specs: TileSpec[] }) {
             {f.strip ? (
               <button className="rank" title="Open on the map"
                       aria-label={`${f.label}: ${rankText}. Open on the map.`}
-                      onClick={() => go({ tab: "map", set: { ind: f.id === "proj_pop" ? "erp" : f.id, lvl: area.type === "subregion" ? "subregion" : area.type, y: String(f.year) } })}>
+                      onClick={() => go({ tab: "map", set: { ind: f.id === "proj_pop" ? "erp" : f.id, lvl: area.type, y: String(f.year) } })}>
                 <span className="track">
                   {f.strip.ticks.map((x, i) => <i key={i} style={{ left: `${x}%` }} />)}
                   {f.strip.sel !== null && <span className="fill" style={{ width: `${f.strip.sel}%` }} />}
@@ -119,11 +119,10 @@ function Tiles({ specs }: { specs: TileSpec[] }) {
 }
 
 function ComparePill() {
-  const { site, cmp, setPicker, go } = useApp();
+  const { cmp, setPicker, go } = useApp();
   if (!cmp) return <button className="cmp-pill" onClick={() => setPicker("compare")}><Plus size={16} />Compare with another area</button>;
   return (
-    <span className="cmp-pill on" title={covers(site, cmp) ? `${cmp.name}: ${covers(site, cmp)}` : undefined}><i className="dot cmp" />vs <b>{cmp.name}</b>
-      {covers(site, cmp) && <span className="cmp-covers">{covers(site, cmp)}</span>}
+    <span className="cmp-pill on"><i className="dot cmp" />vs <b>{cmp.name}</b>
       <button onClick={() => setPicker("compare")} aria-label="Change the area to compare with"><ChevronDown size={16} /></button>
       <button onClick={() => go({ set: { vs: null } })} aria-label="Stop comparing"><X size={16} /></button>
     </span>

@@ -1,0 +1,22 @@
+Australian Bureau of Statistics
+
+"2016 Census - Counting Dwellings, Place of Enumeration (MB)"
+"MB by TEND Tenure Type and NPRD Number of Persons Usually Resident in Dwelling"
+"Counting: Dwellings Location on Census Night"
+
+Filters:
+"Default summation","Dwellings Location on Census Night"
+
+"TEND Tenure Type","Owned outright",,,,,,,,,"Owned with a mortgage",,,,,,,,,"Being purchased under a shared equity scheme",,,,,,,,,"Rented",,,,,,,,,"Being occupied rent-free",,,,,,,,,"Being occupied under a life tenure scheme",,,,,,,,,"Other tenure type",,,,,,,,,"Not stated",,,,,,,,,"Not applicable",,,,,,,,,"Total",,,,,,,,,
+"NPRD Number of Persons Usually Resident in Dwelling","One person","Two persons","Three persons","Four persons","Five persons","Six persons","Seven persons","Eight or more persons","Not applicable","One person","Two persons","Three persons","Four persons","Five persons","Six persons","Seven persons","Eight or more persons","Not applicable","One person","Two persons","Three persons","Four persons","Five persons","Six persons","Seven persons","Eight or more persons","Not applicable","One person","Two persons","Three persons","Four persons","Five persons","Six persons","Seven persons","Eight or more persons","Not applicable","One person","Two persons","Three persons","Four persons","Five persons","Six persons","Seven persons","Eight or more persons","Not applicable","One person","Two persons","Three persons","Four persons","Five persons","Six persons","Seven persons","Eight or more persons","Not applicable","One person","Two persons","Three persons","Four persons","Five persons","Six persons","Seven persons","Eight or more persons","Not applicable","One person","Two persons","Three persons","Four persons","Five persons","Six persons","Seven persons","Eight or more persons","Not applicable","One person","Two persons","Three persons","Four persons","Five persons","Six persons","Seven persons","Eight or more persons","Not applicable","One person","Two persons","Three persons","Four persons","Five persons","Six persons","Seven persons","Eight or more persons","Not applicable",
+"MB",
+"U16 30588270000",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+"Total",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+
+"Data source: Census of Population and Housing, 2016, TableBuilder"
+
+"INFO","Cells in this table have been randomly adjusted to avoid the release of confidential data. The sum of cells may differ to table totals. No reliance can be placed on small cells, as adjustments can have a greater impact."
+
+
+"Copyright Commonwealth of Australia, 2026, see abs.gov.au/copyright"
+"ABS data licensed under Creative Commons, see abs.gov.au/ccby"

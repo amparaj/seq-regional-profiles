@@ -6,8 +6,7 @@ Gold Coast and the Beaudesert and Tamborine - Canungra parts of Scenic Rim. Lock
 Toowoomba aren't in it.
 
 Each household is placed by its home SA1 (2021): in its SA2, Greater Brisbane, the region, its council (when the whole
-council was sampled) and its sub-region (Metro, Northern and Southern, which were wholly sampled), and in the suburb
-holding most of its SA1's dwellings. Figures are about residents of an area, wherever they travelled.
+council was sampled), and in the suburb holding most of its SA1's dwellings. Figures are about residents of an area, wherever they travelled.
 
 Estimates are weighted ratios (TMR's person weights, which it says to use for trips as well). Their uncertainty comes from
 a Poisson bootstrap over households (households, not people or trips, were sampled). Following ABS practice, an estimate
@@ -138,14 +137,10 @@ def _places(t: dict[str, pd.DataFrame], area_df: pd.DataFrame) -> pd.DataFrame:
     in_region = hh["sa2"].radd("sa2:").isin(known)
     rows.append(hh.loc[in_region, ["HHID"]].assign(area_id=f"region:{cfg['scope']['region']}"))
 
-    # Councils and sub-regions: only where TMR sampled the whole council
+    # Councils: only where TMR sampled the whole council
     whole = {str(k): v for k, v in _src()["strata"].items()}        # stratum -> LGA code, whole councils only
     lga = hh["STRATA_LGA"].astype(str).map(whole)
     rows.append(hh.loc[lga.notna(), ["HHID"]].assign(area_id="lga:" + lga[lga.notna()]))
-    for key, sub in cfg["regions"]["subregions"].items():
-        if key == "verified" or sub.get("partial_lgas") or not set(sub["lgas"]) <= set(whole.values()):
-            continue
-        rows.append(hh.loc[lga.isin(sub["lgas"]), ["HHID"]].assign(area_id=f"subregion:{key}"))
 
     # Suburbs: the one holding most of the SA1's dwellings (SA1s nearly always sit inside one suburb)
     mb = pd.read_parquet(SAL_MB)

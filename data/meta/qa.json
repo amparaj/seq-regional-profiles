@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-22T22:35Z",
+  "built": "2026-12-24T02:40Z",
   "tsp_vs_gcp": [
     {
       "indicator": "population",
@@ -318,6 +318,120 @@
       "max_abs_pct_err": 50.09236453201971
     }
   ],
+  "tablebuilder_medians": [
+    {
+      "indicator": "median_age",
+      "year": 2011,
+      "areas": 190,
+      "median_abs_pct_err": 0.0,
+      "p90_abs_pct_err": 0.0,
+      "max_abs_pct_err": 24.242424242424242
+    },
+    {
+      "indicator": "household_size",
+      "year": 2011,
+      "areas": 350,
+      "median_abs_pct_err": 0.8933472580622237,
+      "p90_abs_pct_err": 1.9648121347519234,
+      "max_abs_pct_err": 34.615384615384606
+    },
+    {
+      "indicator": "median_rent",
+      "year": 2011,
+      "areas": 10,
+      "median_abs_pct_err": 1.5437610726698427,
+      "p90_abs_pct_err": 2.398980398767145,
+      "max_abs_pct_err": 2.44881573665195
+    },
+    {
+      "indicator": "median_mortgage",
+      "year": 2011,
+      "areas": 10,
+      "median_abs_pct_err": 0.5619570065320479,
+      "p90_abs_pct_err": 1.2374403733063593,
+      "max_abs_pct_err": 1.4621212121212126
+    },
+    {
+      "indicator": "median_household_income",
+      "year": 2011,
+      "areas": 349,
+      "median_abs_pct_err": 0.30079172751951117,
+      "p90_abs_pct_err": 1.0280874026776174,
+      "max_abs_pct_err": 8.925318761384334
+    },
+    {
+      "indicator": "median_personal_income",
+      "year": 2011,
+      "areas": 10,
+      "median_abs_pct_err": 0.0814959917102543,
+      "p90_abs_pct_err": 0.1685505989016447,
+      "max_abs_pct_err": 0.20473046661992653
+    },
+    {
+      "indicator": "median_family_income",
+      "year": 2011,
+      "areas": 10,
+      "median_abs_pct_err": 0.04917687807292431,
+      "p90_abs_pct_err": 0.06413066515512515,
+      "max_abs_pct_err": 0.08074393110368987
+    },
+    {
+      "indicator": "median_age",
+      "year": 2016,
+      "areas": 282,
+      "median_abs_pct_err": 0.0,
+      "p90_abs_pct_err": 0.0,
+      "max_abs_pct_err": 9.090909090909092
+    },
+    {
+      "indicator": "household_size",
+      "year": 2016,
+      "areas": 357,
+      "median_abs_pct_err": 0.9386834259930673,
+      "p90_abs_pct_err": 1.9601248361183161,
+      "max_abs_pct_err": 100.0
+    },
+    {
+      "indicator": "median_rent",
+      "year": 2016,
+      "areas": 353,
+      "median_abs_pct_err": 0.8307159421140755,
+      "p90_abs_pct_err": 2.4772834692189596,
+      "max_abs_pct_err": 17.045454545454543
+    },
+    {
+      "indicator": "median_mortgage",
+      "year": 2016,
+      "areas": 353,
+      "median_abs_pct_err": 0.9408860678335635,
+      "p90_abs_pct_err": 2.597853949380962,
+      "max_abs_pct_err": 5.790711346266896
+    },
+    {
+      "indicator": "median_household_income",
+      "year": 2016,
+      "areas": 354,
+      "median_abs_pct_err": 0.2960509586443795,
+      "p90_abs_pct_err": 0.9887071195862502,
+      "max_abs_pct_err": 49.94438264738598
+    },
+    {
+      "indicator": "median_personal_income",
+      "year": 2016,
+      "areas": 12,
+      "median_abs_pct_err": 0.07505217612757759,
+      "p90_abs_pct_err": 0.1744429617066259,
+      "max_abs_pct_err": 0.20822630193862549
+    },
+    {
+      "indicator": "median_family_income",
+      "year": 2016,
+      "areas": 12,
+      "median_abs_pct_err": 0.03614324994072583,
+      "p90_abs_pct_err": 0.07370221113696838,
+      "max_abs_pct_err": 0.09793905341930201
+    }
+  ],
   "census_vs_erp": {
     "lga": {
       "areas": 12,
@@ -341,13 +455,6 @@
       "min": 1.0152597649942006,
       "median": 1.0152597649942006,
       "max": 1.0152597649942006,
-      "outside_0.9_1.15": []
-    },
-    "subregion": {
-      "areas": 4,
-      "min": 1.0117064780525475,
-      "median": 1.0146008250398109,
-      "max": 1.016288843864474,
       "outside_0.9_1.15": []
     },
     "ste": {
@@ -376,7 +483,7 @@
     {
       "year": 2011,
       "count": "people",
-      "areas": 316,
+      "areas": 314,
       "max_rel_diff": 0.0017196904557179593,
       "worst_area": "sa2:309101269",
       "outside_tolerance": [],
@@ -385,7 +492,7 @@
     {
       "year": 2011,
       "count": "employed",
-      "areas": 316,
+      "areas": 314,
       "max_rel_diff": 0.005063291139240533,
       "worst_area": "sa2:316071546",
       "outside_tolerance": [],
@@ -394,11 +501,13 @@
     {
       "year": 2011,
       "count": "occupied dwellings",
-      "areas": 316,
+      "areas": 358,
       "max_rel_diff": 0.006476683937823857,
       "worst_area": "sa2:309101268",
-      "outside_tolerance": [],
-      "ok": true
+      "outside_tolerance": [
+        "sa2:313041376"
+      ],
+      "ok": false
     },
     {
       "year": 2016,

@@ -1,8 +1,7 @@
 # SEQ Regional Profiles
 
 Facts and figures for South East Queensland, area by area: every council, SA2 and suburb in the
-ShapingSEQ region, plus its sub-regions, compared with each other, with Greater Brisbane, with the
-region and with Queensland. Overview, People, Housing, Economy, Transport, an all-indicators table and a map; a
+ShapingSEQ region, compared with each other, with Greater Brisbane, with the region and with Queensland. Overview, People, Housing, Economy, Transport, an all-indicators table and a map; a
 compare-two-areas mode; three Censuses of change, population every year since 2001 and projections to
 2046; and a PDF report for any area.
 

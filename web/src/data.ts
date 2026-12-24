@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 
-export type AreaType = "region" | "subregion" | "lga" | "sa2" | "sal" | "ste" | "gccsa";
+export type AreaType = "region" | "lga" | "sa2" | "sal" | "ste" | "gccsa";
 
 export interface Area {
   id: string;
@@ -10,7 +10,6 @@ export interface Area {
   code: string;
   name: string;
   parent: string | null;      // parent LGA id, for SA2s and suburbs
-  subregion: string | null;   // sub-region id
   partial: boolean;           // an LGA only partly in the region (Toowoomba)
   sqkm: number | null;
   lon: number;
@@ -37,8 +36,7 @@ export interface Indicator {
   tb?: boolean;
   years: number[];
   methods: Partial<Record<AreaType, Method>>;
-  /** Areas whose value for a year is an estimate although their kind's usual values aren't, by year (survey figures to use
-   *  with caution). */
+  /** Areas whose value for a year is an estimate although their kind's usual values aren't, by year. */
   estimates?: Record<string, string[]>;
 }
 
@@ -57,7 +55,6 @@ export interface Breakdown {
 export interface Meta {
   generated: string;
   region: string;
-  subregions_verified: boolean;
   screens: { id: string; label: string }[];
   overview: string[];
   indicators: Indicator[];
@@ -156,11 +153,11 @@ function build(meta: Meta, values: Values, breakdowns: Breakdowns): Site {
 // ---------------------------------------------------------------- areas
 
 export const TYPE_LABEL: Record<AreaType, string> = {
-  region: "Region", subregion: "ShapingSEQ sub-region", lga: "Council (LGA)", sa2: "SA2", sal: "Suburb or locality",
+  region: "Region", lga: "Council (LGA)", sa2: "SA2", sal: "Suburb or locality",
   ste: "State", gccsa: "Capital city area",
 };
 
-export const TYPE_ORDER: AreaType[] = ["region", "subregion", "lga", "sal", "sa2", "gccsa", "ste"];
+export const TYPE_ORDER: AreaType[] = ["region", "lga", "sal", "sa2", "gccsa", "ste"];
 
 export const STATE_ID = "ste:3";
 export const CITY_ID = "gccsa:3GBRI";
@@ -196,14 +193,12 @@ export function inCity(site: Site, a: Area): boolean {
 /**
  * The areas a profile is read against, drawn as grey reference lines: the next area up, then the wider ones.
  * SA2s and suburbs: their council, SEQ, Queensland. Councils: Greater Brisbane (when they're in it), SEQ, Queensland.
- * SEQ and its sub-regions: Greater Brisbane or SEQ, and Queensland. Sub-regions are offered in the compare picker instead,
- * so the charts carry at most three grey lines.
+ * SEQ: Greater Brisbane and Queensland. So the charts carry at most three grey lines.
  */
 export function references(site: Site, a: Area): string[] {
   const ids: (string | null)[] =
     a.type === "sa2" || a.type === "sal" ? [a.parent, site.regionId, STATE_ID]
     : a.type === "lga" ? [inCity(site, a) ? CITY_ID : null, site.regionId, STATE_ID]
-    : a.type === "subregion" ? [site.regionId, STATE_ID]
     : a.type === "region" ? [CITY_ID, STATE_ID]
     : a.type === "gccsa" ? [site.regionId, STATE_ID]
     : [site.regionId, CITY_ID];
@@ -224,30 +219,22 @@ export function referencesWith(site: Site, a: Area, cmp: Area | null): string[] 
   return ids;
 }
 
-/** The areas the compare picker offers first: the references, plus Greater Brisbane for small areas inside it and the area's
- *  ShapingSEQ sub-region, placed before SEQ. */
+/** The areas the compare picker offers first: the references, plus Greater Brisbane for small areas inside it. */
 export function compareSuggestions(site: Site, a: Area): string[] {
   const ids = references(site, a);
   if ((a.type === "sa2" || a.type === "sal") && inCity(site, a)) ids.splice(1, 0, CITY_ID);
-  const sub = a.subregion ? site.area.get(a.subregion) : undefined;
-  // Skip a sub-region that is this council and nothing else (Southern is the Gold Coast).
-  if (sub && a.type !== "subregion" && !(sub.components?.length === 1 && sub.components[0] === a.id)) {
-    const at = ids.indexOf(site.regionId);
-    ids.splice(at < 0 ? ids.length : at, 0, sub.id);
-  }
   for (const id of [site.regionId, CITY_ID, STATE_ID]) if (!ids.includes(id) && id !== a.id && site.area.has(id)) ids.push(id);
   return ids;
 }
 
 /**
  * Areas inside an area, for its "Areas within" table: one kind per table, so rows never repeat.
- * Councils for the region and sub-regions; SA2s for a council (suburbs often share an SA2's
+ * Councils for the region; SA2s for a council (suburbs often share an SA2's
  * boundary and name, and have no population estimates or jobs).
  */
 export function children(site: Site, a: Area): Area[] {
   const all = site.meta.areas;
   if (a.type === "region") return all.filter((x) => x.type === "lga");
-  if (a.type === "subregion") return all.filter((x) => x.type === "lga" && x.subregion === a.id);
   if (a.type === "lga") return all.filter((x) => x.type === "sa2" && x.parent === a.id);
   return [];
 }
@@ -274,28 +261,15 @@ export function methodOf(site: Site, ind: string, a: Area, year?: number): Metho
   return i?.methods[a.type];
 }
 
-/**
- * The councils a ShapingSEQ sub-region is made of, e.g. "Brisbane, Logan, Moreton Bay and Redland", so a reader always knows
- * what a sub-region's figures add up. Null for any other kind of area.
- */
-export function covers(site: Site, a: Area): string | null {
-  if (a.type !== "subregion") return null;
-  const lgas = (a.components ?? []).map((c) => site.area.get(c)).filter((x): x is Area => !!x && x.type === "lga").map((x) => x.name);
-  const all = [...lgas, ...((a.components ?? []).some((c) => c.startsWith("sa2:")) ? ["urban Toowoomba"] : [])];
-  return all.length > 1 ? `${all.slice(0, -1).join(", ")} and ${all.at(-1)}` : all[0] ?? null;
-}
-
-/** "Council (LGA), part of Greater Brisbane, in the Metro sub-region" and the like. */
+/** "Council (LGA), part of Greater Brisbane" and the like. */
 export function kindLine(site: Site, a: Area): string {
   const parts: string[] = [TYPE_LABEL[a.type]];
   if (a.type === "region") {
     const lgas = site.meta.areas.filter((x) => x.type === "lga");
     return `${lgas.length} councils, from Noosa to the Gold Coast and west to Toowoomba`;
   }
-  if (a.type === "subregion") return `ShapingSEQ sub-region: ${covers(site, a)}`;
   if (a.parent) { const p = site.area.get(a.parent); if (p) parts.push(`in ${p.name}`); }
   if (a.type === "lga" && inCity(site, a)) parts.push("part of Greater Brisbane");
-  if (a.type === "lga" && a.subregion) { const s = site.area.get(a.subregion); if (s) parts.push(`in the ${s.name}`); }
   if (a.partial) parts.push("urban part inside the region");
   return parts.join(", ");
 }

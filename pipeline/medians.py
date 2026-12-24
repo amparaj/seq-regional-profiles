@@ -1,4 +1,4 @@
-"""Medians from binned counts, for areas ABS doesn't publish (the region and sub-regions).
+"""Medians from binned counts, for areas ABS doesn't publish (the region).
 
 Linear interpolation within the bin that holds the middle observation (the usual grouped-data
 median). If the middle falls in the open top bin, its lower bound is returned."""

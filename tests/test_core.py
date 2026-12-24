@@ -95,15 +95,17 @@ def test_config_columns_are_well_formed():
 
 # ---------------------------------------------------------------- TableBuilder
 
-def test_tablebuilder_income_ranges_skip_split_bands():
+def test_tablebuilder_income_ranges_split_bands_evenly():
     from pipeline import tablebuilder
     df = pd.DataFrame({"Negative income": [1.0], "Nil income": [2.0], "$1-$399 ($1-$20,799)": [3.0],
                        "$400-$599 ($20,800-$31,199)": [4.0], "$600-$2,999 (x)": [5.0], "$3,000 or more (x)": [6.0]})
     out = tablebuilder._income(df)
     assert out["D5:stated"].iloc[0] == 21
     assert out["D5:3000_plus"].iloc[0] == 6
-    assert "D5:under_650" not in out          # 650 falls inside $600-$2,999: left out, not estimated
-    assert "D5:under_500" not in out
+    # an edge inside a band takes the band's share below it, as if spread evenly (marked as estimates: tb_estimated)
+    assert out["D5:under_650"].iloc[0] == pytest.approx(1 + 2 + 3 + 4 + 5 * 50 / 2400)    # 650 inside $600-$2,999
+    assert out["D5:under_500"].iloc[0] == pytest.approx(1 + 2 + 3 + 4 * 100 / 200)        # 500 inside $400-$599
+    assert out["D5:2000_2999"].iloc[0] == pytest.approx(5 * 1000 / 2400)
 
 
 def test_tablebuilder_travel_groups_like_g62():
@@ -127,8 +129,8 @@ def test_tablebuilder_counts_fold_into_top_band():
 
 
 def test_custom_area_uses_merged_row():
-    area_df = pd.DataFrame({"area_id": ["subregion:n"], "type": ["subregion"], "components": [["lga:35740", "lga:36720"]]})
+    area_df = pd.DataFrame({"area_id": ["region:x"], "type": ["region"], "components": [["lga:35740", "lga:36720"]]})
     frame = pd.DataFrame({"X:a": [5.0, 7.0]}, index=["lga:35740+36720", "lga:31000"])
     out = indicators.with_custom(frame, area_df)
-    assert out.at["subregion:n", "X:a"] == 5
+    assert out.at["region:x", "X:a"] == 5
     assert "lga:35740+36720" not in out.index

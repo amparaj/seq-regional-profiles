@@ -2,8 +2,8 @@
 
 - LGAs: the region's LGAs (config regions.seq), kept whole.
 - SA2s and suburbs (SAL): kept when their representative point lies inside the regional plan
-  boundary. Each gets a parent LGA (the LGA containing that point) and a sub-region.
-- Custom areas: the region and its sub-regions, as lists of components ("lga:31000", "sa2:...").
+  boundary. Each gets a parent LGA (the LGA containing that point).
+- The region, a custom area: a list of components ("lga:31000", "sa2:...").
   A partial LGA (Toowoomba) contributes only its SA2s inside the boundary.
 - Comparators: Queensland and Greater Brisbane, from ABS directly.
 
@@ -51,12 +51,6 @@ def build(refresh: bool = False) -> pd.DataFrame:
     reg = cfg["regions"]
     seq_lgas = set(reg["seq"]["lgas"])
     partial = set(reg["seq"].get("partial_lgas", []))
-    sub_of_lga = {}
-    for key, sub in reg["subregions"].items():
-        if key == "verified":
-            continue
-        for code in sub["lgas"] + sub.get("partial_lgas", []):
-            sub_of_lga[code] = key
 
     region_geom = boundaries.region_boundary(refresh)
     region_prep = prep(region_geom)
@@ -82,7 +76,7 @@ def build(refresh: bool = False) -> pd.DataFrame:
         aid = area_id("lga", l["code"])
         pt = l["geometry"].representative_point()
         rows.append({"area_id": aid, "type": "lga", "code": l["code"], "name": l["name"],
-                     "parent_lga": None, "subregion": sub_of_lga.get(l["code"]),
+                     "parent_lga": None,
                      "partial": l["code"] in partial, "area_sqkm": l["props"].get("area_albers_sqkm"),
                      "lon": pt.x, "lat": pt.y, "components": None})
         geoms[aid] = l["geometry"]
@@ -101,7 +95,7 @@ def build(refresh: bool = False) -> pd.DataFrame:
                 continue
             aid = area_id(kind, a["code"])
             rows.append({"area_id": aid, "type": kind, "code": a["code"], "name": a["name"],
-                         "parent_lga": parent, "subregion": sub_of_lga.get(parent), "partial": False,
+                         "parent_lga": parent, "partial": False,
                          "area_sqkm": a["props"].get("area_albers_sqkm"), "lon": pt.x, "lat": pt.y,
                          "components": None})
             geoms[aid] = a["geometry"]
@@ -118,17 +112,12 @@ def build(refresh: bool = False) -> pd.DataFrame:
 
     customs = [("region", cfg["scope"]["region"], reg["seq"]["name"],
                 components(reg["seq"]["lgas"], reg["seq"].get("partial_lgas", [])))]
-    for key, sub in reg["subregions"].items():
-        if key == "verified":
-            continue
-        customs.append(("subregion", key, f"{sub['name']} sub-region",
-                        components(sub["lgas"], sub.get("partial_lgas", []))))
     for kind, code, name, comps in customs:
         aid = area_id(kind, code)
         g = unary_union([geoms[c] for c in comps]).buffer(0)
         pt = g.representative_point()
         rows.append({"area_id": aid, "type": kind, "code": code, "name": name, "parent_lga": None,
-                     "subregion": code if kind == "subregion" else None, "partial": False,
+                     "partial": False,
                      "area_sqkm": None, "lon": pt.x, "lat": pt.y, "components": comps})
         geoms[aid] = g.simplify(0.0005)
 
@@ -138,7 +127,7 @@ def build(refresh: bool = False) -> pd.DataFrame:
         aid = area_id(comp["type"], comp["code"])
         pt = a["geometry"].representative_point()
         rows.append({"area_id": aid, "type": comp["type"], "code": comp["code"], "name": comp["label"],
-                     "parent_lga": None, "subregion": None, "partial": False,
+                     "parent_lga": None, "partial": False,
                      "area_sqkm": a["props"].get("area_albers_sqkm"), "lon": pt.x, "lat": pt.y,
                      "components": None})
 
@@ -152,7 +141,7 @@ def build(refresh: bool = False) -> pd.DataFrame:
 
     for kind in ("lga", "sa2", "sal"):
         _write_geo(kind, [(aid, geoms[aid]) for aid in df.loc[df["type"] == kind, "area_id"]])
-    _write_geo("custom", [(aid, geoms[aid]) for aid in df.loc[df["type"].isin(["region", "subregion"]), "area_id"]])
+    _write_geo("custom", [(aid, geoms[aid]) for aid in df.loc[df["type"] == "region", "area_id"]])
     print(f"  areas: {len(df)} ({df['type'].value_counts().to_dict()})")
     return df
 

@@ -12,7 +12,6 @@ from scratch. This page explains where each number comes from and how far to tru
 | SA2 | Statistical Area Level 2: ABS's "suburb-sized" areas of about 3,000-25,000 people | ABS |
 | Suburb or locality | ABS's approximation of gazetted suburbs and localities (SAL) | ABS |
 | South East Queensland | The ShapingSEQ 2023 regional plan area | Queensland Government, built from ABS areas |
-| Sub-regions | Metro, Northern, Southern and Western sub-regions of ShapingSEQ 2023 (Map 21) | Queensland Government, built from ABS areas |
 | Queensland, Greater Brisbane | Shown for comparison | ABS |
 
 **The region.** ShapingSEQ covers 11 whole councils (Brisbane, Gold Coast, Ipswich, Lockyer Valley, Logan,
@@ -26,52 +25,47 @@ lies inside the regional plan boundary. Each is placed in the council that conta
 suburbs don't always nest inside councils, so a few straddle a council boundary. In total the SA2s kept hold
 100% of the region's Census population and the suburbs 99.9%.
 
-**Sub-regions** are the four in ShapingSEQ 2023's
-[Map 21, "SEQ sub-regions"](https://planning.qld.gov.au/__data/assets/pdf_file/0020/86024/Map21_Sub_Regions_SEQ.pdf).
-Each is made of whole councils, so each is the sum of its councils here:
-
-| Sub-region | Councils |
-| --- | --- |
-| Metro | Brisbane, Logan, Moreton Bay, Redland |
-| Northern | Noosa, Sunshine Coast |
-| Southern | Gold Coast |
-| Western | Ipswich, Lockyer Valley, Scenic Rim, Somerset, Toowoomba (urban extent, as for the region) |
-
-The site names these councils wherever a sub-region can be chosen or compared. The grouping lives in
-`config/config.yml`.
-
 **Comparisons.** Each profile is drawn against grey reference lines: the next area up, then the wider ones.
 An SA2 or suburb gets its council, South East Queensland and Queensland. A council in Greater Brisbane gets
 Greater Brisbane, South East Queensland and Queensland, and any other council gets South East Queensland and
 Queensland. A council counts as in Greater Brisbane when most of its 2021 residents live inside the ABS
-boundary, which takes in Lockyer Valley (52%) and Scenic Rim (64%). Sub-regions aren't reference lines, but the
-compare picker offers an area's sub-region.
+boundary, which takes in Lockyer Valley (52%) and Scenic Rim (64%). South East Queensland itself is read against
+Greater Brisbane and Queensland. The site doesn't break the region into ShapingSEQ's sub-regions.
 
 ## Sources
 
 - **2021 Census General Community Profile (GCP) DataPacks** (ABS): every 2021 Census figure, for councils,
   SA2s, suburbs, Queensland and Greater Brisbane.
 - **2021 Census Time Series Profile (TSP) DataPacks** (ABS): the 2011 and 2016 Censuses recast onto 2021
-  boundaries, so the three years compare like with like. ABS doesn't publish a TSP for suburbs, so suburbs
-  show 2021 only.
-- **2011 and 2016 Census TableBuilder** (ABS): the earlier years for measures the TSP doesn't carry: travel
-  to work, cars per household, private and unoccupied dwellings, bedrooms, people per household, household
-  income bands, Year 12, and residents' and jobs' industry and occupation. Exported table by table for every
-  Queensland council, Greater Brisbane and Queensland, and archived unedited in `sources/tablebuilder/`.
-  These are ABS's own counts, not estimates: the councils (and Greater Brisbane and Queensland) are on the same
-  boundaries in 2016 as in 2021, and in 2011 too, except that Noosa was still part of Sunshine Coast. So Noosa
-  and Sunshine Coast have no 2011 figures for these measures, but their combined 2011 count fills the Northern
-  sub-region.
-  SA2s use custom areas uploaded to TableBuilder: each 2021 SA2 is built from the 2016 mesh blocks or 2011 SA1s
-  that fall inside it (ABS correspondences; the area lists are in `sources/tablebuilder/<year>/sa2_groups.csv`),
-  so TableBuilder sums whole small areas and applies its privacy adjustment once per SA2. In 2016 every SEQ mesh
-  block lies wholly inside one 2021 SA2, so the SA2 figures are exact. In 2011, 46 SA2s share an SA1 with a
-  neighbour (listed in `sources/tablebuilder/2011/sa2_inexact.txt`); those show no 2011 figure for these measures,
-  but they still count towards the region and Western sub-region, which they share whole. The region and Western
-  sub-region therefore have 2011 and 2016 figures too. Suburbs stay 2021 only, and jobs (counted where people work)
-  stay at council level, because TableBuilder's place-of-work data can't be grouped into custom areas.
-  The 2011 income bands break at $600, not $650, so the share of households
-  under $650 a week and the income chart start in 2016.
+  boundaries, so the three years compare like with like. ABS doesn't publish a TSP for suburbs; their 2011 and
+  2016 figures come from TableBuilder (below).
+- **2011 and 2016 Census TableBuilder** (ABS): the earlier years wherever the TSP falls short. For every area,
+  the measures the TSP doesn't carry: travel to work, cars per household, private and unoccupied dwellings,
+  bedrooms, people per household, household income bands, Year 12, and residents' and jobs' industry and
+  occupation. For suburbs, every measure (age and sex, birthplace, language, Indigenous status, moving house,
+  labour force, qualifications, incomes, household type, dwelling structure, tenure and landlord, rent and
+  mortgage repayments too). Exported table by table and archived unedited in `sources/tablebuilder/`.
+  - **Councils, Greater Brisbane and Queensland** are ABS's own counts: the same boundaries in 2016 as in 2021,
+    and in 2011 too, except that Noosa was still part of Sunshine Coast. Noosa's and Sunshine Coast's 2011
+    figures are the sums of their 2021 SA2s.
+  - **SA2s and suburbs** use custom areas uploaded to TableBuilder, built from the smallest areas of that
+    Census: 2016 mesh blocks and 2011 SA1s (TableBuilder has no 2011 mesh blocks; even ABS's 2011 suburbs were
+    built from SA1s). The member lists are in `sources/tablebuilder/<year>/sa2_groups.csv` and `sal_groups.csv`.
+    TableBuilder sums whole small areas and applies its privacy adjustment once per area. Where a 2021 boundary
+    cuts through one of those small areas (17 mesh blocks in 2016, 409 SA1s in 2011), that small area is exported
+    on its own and its counts are shared between the areas it covers, in proportion to where its people lived
+    (2021 mesh block counts of persons, or dwellings for dwelling tables; ABS's population-weighted
+    correspondences link 2011 SA1s and 2016 mesh blocks to 2021). The weights are in
+    `sources/tablebuilder/<year>/apportion.csv`. A value that relies on shared areas for more than 1% of its count
+    is marked as an estimate for that year. That fills every SA2 (46 of them partly estimated in 2011) and every
+    suburb with residents (951 of 979 exact in 2016; about 350 exact in 2011, the rest partly estimated).
+  - **Jobs** (counted where people work) can't use custom areas, so SA2s are built from Destination Zones
+    (ABS's mesh block allocation for 2016; ABS's population-weighted correspondence for 2011 zones). Zones that
+    cross a 2021 SA2 boundary are shared in the same way (15 in 2016, 74 in 2011). Jobs aren't published for
+    suburbs in any year.
+  - The 2011 household income bands break at $400, $600 and $800, not at $500 and $650, so 2011's share of
+    households under $650 a week and the income chart's lowest two bands split the band the edge falls in
+    evenly, and are marked as estimates.
 - **Estimated resident population (ERP)** (ABS Data API): 30 June each year from 2001. Councils come from
   *ERP by LGA* (2001-2021) and *Data by Region* (2020 on), both on 2021 council boundaries. SA2s, Queensland
   and Greater Brisbane come from the annual ERP series. ERP isn't published for suburbs.
@@ -105,29 +99,37 @@ Each value is tagged with how it was produced:
 | --- | --- |
 | Published | ABS's own figure: a count, or a median ABS publishes for that area |
 | Derived | A share or ratio calculated from ABS counts for an ABS area (for example renters ÷ households with a stated tenure) |
-| Aggregated | A count, share or ratio for the region or a sub-region, from the summed counts of its parts |
-| Estimated | A median for the region or a sub-region, interpolated from grouped counts (marked "est.") |
+| Aggregated | A count, share or ratio for the region, from the summed counts of its parts |
+| Estimated | A median ABS doesn't publish for the area (the region; suburbs in 2011 and 2016), interpolated from grouped counts; or a 2011 or 2016 figure partly built from small areas shared between areas, or from a split income band (marked "Estimate") |
 
 **Shares** leave out "not stated" answers from the denominator where ABS publishes them separately. Each
 indicator's exact columns are in `config/config.yml`.
 
-**Medians for custom areas.** ABS doesn't publish medians for areas it doesn't define. For the region and
-sub-regions the pipeline sums the grouped counts (weekly rent bands, income bands, single years of age) and
+**Medians for custom areas.** ABS doesn't publish medians for areas it doesn't define. For the region
+the pipeline sums the grouped counts (weekly rent bands, income bands, single years of age) and
 interpolates within the group that holds the middle value. The same method applied to councils and SA2s, where
 ABS does publish the median, lands within about 1-2% of ABS's figure (the Methods checks below give the exact
-numbers). Medians for 2011 and 2016 aren't estimated for custom areas, because the TSP groups change between
-Censuses. Average household size for custom areas is people in occupied private dwellings ÷ occupied private
-dwellings.
+numbers). For 2011 and 2016 the region's and suburbs' medians come from TableBuilder's ranges in
+the same way (single years of age; weekly rent and monthly repayments including nil; household, family and
+personal income). Checked against the TSP's council medians for 2011 and 2016: median age matches exactly (ABS gives it in
+whole years, rounded down), incomes within 1%, rent and repayments within about 2.5%. Average household size is
+people in occupied private dwellings ÷ occupied private dwellings (for suburbs in 2011 and 2016, from the
+people-per-dwelling counts, with "eight or more" counted as 8.9).
 
 **Matching TableBuilder to the 2021 tables.** Each measure uses the 2021 definition. Method of travel is
 grouped as in GCP table G62: public transport is train, bus, ferry or tram alone, or any two or three methods
 that include a train or bus. Occupied private dwellings leave out visitor-only households, as the 2021 tables
 do, so dwelling counts and the unoccupied share line up across the years. The pipeline checks the people,
 employed people and occupied dwellings in every TableBuilder table against the TSP; all agree to within 0.1%.
+The suburb measures were checked the same way on councils, which have both sources (2011 and 2016): most shares
+agree within 0.1 percentage points. The exceptions: speaking a language other than English (within 0.3 points:
+TableBuilder's proficiency classification counts a few more people than the TSP's language one), and tenure
+(within 0.9 points for owned, mortgaged and rented; 0.3 for social housing: the TSP puts slightly more households
+in ownership and fewer in renting than TableBuilder's tables, with the same total).
 
 **Population growth** is the average annual growth in ERP over the five years to the year shown.
 
-**Projections** for the region and sub-regions are sums of their councils (and Toowoomba's urban SA2s). For
+**Projections** for the region are sums of its councils (and Toowoomba's urban SA2s). For
 an SA2 in a council only partly in the region, the low and high series are scaled from its council's ratio to
 the medium series, and marked estimated.
 
@@ -140,7 +142,7 @@ paying over 30% of income). ABS publishes rent stress through TableBuilder only,
 
 **Daily travel** figures are weighted with TMR's person weights, which TMR set council by council. Each household
 counts towards the areas around its home: its SA2, the suburb holding most of its SA1's dwellings, its council,
-sub-region, Greater Brisbane and the region. So the figures describe residents' travel, wherever they went.
+Greater Brisbane and the region. So the figures describe residents' travel, wherever they went.
 - Trips per person counts everyone, including people who made no trips that day.
 - Mode is the trip's main mode, in TMR's own grouping. "Car" includes motorbikes and trucks, and public transport
   includes school buses.
@@ -177,15 +179,15 @@ smaller areas they show the nearest area that has one (usually the council) and 
 - **Daily travel covers most of South East Queensland, not all of it.** TMR's SEQ sample takes in Noosa, Sunshine
   Coast, Moreton Bay, Brisbane, Ipswich, Logan, Redland, Gold Coast, and the Beaudesert and Tamborine – Canungra
   parts of Scenic Rim. It leaves out Lockyer Valley, Somerset, Boonah and Toowoomba, which have no figures; nor
-  do Scenic Rim as a whole, the Western sub-region or Queensland. The South East Queensland and Greater Brisbane
+  do Scenic Rim as a whole or Queensland. The South East Queensland and Greater Brisbane
   figures cover their sampled parts (about 94% and 98% of their residents). The survey pools three years, so there's no
   trend yet, and it isn't comparable with the Census's method of travel to work, which counts one trip, by
   workers, on one day.
-- **SEIFA** scores rank areas. They can't be added up, so the region and sub-regions have no SEIFA score.
+- **SEIFA** scores rank areas. They can't be added up, so the region has no SEIFA score.
 
 ## The map
 
-- **One indicator**: the areas shown (sub-regions, councils, SA2s or suburbs) are split into five equal-sized
+- **One indicator**: the areas shown (councils, SA2s or suburbs) are split into five equal-sized
   groups.
 - **Two indicators**: each is split into thirds over the areas shown, and the thirds are crossed into a 3×3 grid
   of nine colours. Redder means higher on the first indicator, bluer higher on the second, and dark means high on

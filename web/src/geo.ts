@@ -15,7 +15,7 @@ export function loadGeo(kind: string): Promise<FC> {
 }
 
 export function kindOf(a: Area): string | null {
-  if (a.type === "region" || a.type === "subregion") return "custom";
+  if (a.type === "region") return "custom";
   if (a.type === "lga" || a.type === "sa2" || a.type === "sal") return a.type;
   return null;   // Queensland and Greater Brisbane have no boundary in the site's data
 }
@@ -95,11 +95,11 @@ export async function areaPlate(a: Area, cmp: Area | null, width = 640, height =
   const region = custom.features.find((f) => f.properties.id.startsWith("region:")) ?? null;
   const focus = self ?? region;
   if (!focus) return null;
-  const wide = a.type === "region" || a.type === "subregion" || a.type === "ste" || a.type === "gccsa";
+  const wide = a.type === "region" || a.type === "ste" || a.type === "gccsa";
   const both = !!(self && other);
   const box = both ? union(bbox(self!.geometry), bbox(other!.geometry)) : bbox(focus.geometry);
   // The plate fades out towards its edges, so leave a margin: wider for a lone small area, to show its surroundings.
-  const v = viewAround(box, width, height, a.type === "region" || !self ? 1.25 : both ? 1.6 : a.type === "subregion" ? 1.5 : 2.4);
+  const v = viewAround(box, width, height, a.type === "region" || !self ? 1.25 : both ? 1.6 : 2.4);
   const nk = wide || a.type === "lga" ? "lga" : a.type;
   const nbrs = (await loadGeo(nk)).features.filter((f) => f.properties.id !== a.id && intersects(bbox(f.geometry), v.box));
   return {

@@ -84,15 +84,18 @@ def run() -> None:
                     arr[pos[a]] = _clean(v, digits)
             by_year[str(int(year))] = arr
         values[ind["id"]] = by_year
-        methods = sub.drop_duplicates(["area_id"]).set_index("area_id")["method"]
         types = area_df.set_index("area_id")["type"]
+        latest = sub.sort_values("year", ascending=False)
+        methods = latest.drop_duplicates(["area_id"]).set_index("area_id")["method"]
         method_by_type = {t: m for t, m in zip(methods.index.map(types), methods)}
-        estimates = {}
+        # values that are estimates where their kind of area's latest values aren't (2011 and 2016 TableBuilder
+        # figures built partly from shared units, interpolated suburb medians, split income bands)
+        est = sub[(sub["method"] == "estimated") & (sub["area_id"].map(types).map(method_by_type) != "estimated")]
         if ind["type"] == "survey":
             # survey figures are judged area by area (use with caution where the RSE is 25-50%): list every one flagged
             method_by_type = {t: "derived" for t in method_by_type}
             est = sub[sub["method"] == "estimated"]
-            estimates = {str(int(y)): sorted(g["area_id"]) for y, g in est.groupby("year")}
+        estimates = {str(int(y)): sorted(g["area_id"]) for y, g in est.groupby("year")}
         ind_meta.append({k: ind.get(k) for k in ("id", "label", "screen", "type", "format", "unit", "description", "note")}
                         | ({"period": ind["period"]} if ind.get("period") else {})
                         | {"years": sorted(int(y) for y in by_year), "methods": method_by_type}
@@ -124,7 +127,6 @@ def run() -> None:
     for r in area_df.itertuples():
         area_rows.append({"id": r.area_id, "type": r.type, "code": r.code, "name": r.name,
                           "parent": f"lga:{r.parent_lga}" if isinstance(r.parent_lga, str) else None,
-                          "subregion": f"subregion:{r.subregion}" if isinstance(r.subregion, str) and r.type != "subregion" else None,
                           "partial": bool(r.partial), "sqkm": _clean(r.area_sqkm, 1),
                           "lon": round(r.lon, 4), "lat": round(r.lat, 4),
                           "components": list(r.components) if r.components is not None else None})
@@ -134,7 +136,6 @@ def run() -> None:
     meta = {
         "generated": (qa or {}).get("built") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
         "region": cfg["scope"]["region"],
-        "subregions_verified": bool(cfg["regions"]["subregions"].get("verified")),
         "screens": cfg["screens"],
         "overview": cfg["overview"],
         "indicators": ind_meta,

@@ -2,15 +2,16 @@
 
 - 2021 from the General Community Profile (all area types, suburbs included).
 - 2011 and 2016 from the Time Series Profile (LGAs, SA2s, comparators and custom areas).
-- 2011 and 2016 for measures the Time Series Profile lacks, from TableBuilder exports (`tb` in the config):
-  councils, Greater Brisbane and Queensland only, see tablebuilder.py.
-- Custom areas (region, sub-regions) are the sums of their parts; their medians are estimated.
+- 2011 and 2016 from TableBuilder exports (`tb` in the config, see tablebuilder.py) for measures the Time Series
+  Profile lacks, and for every area it doesn't cover (suburbs; the region's medians).
+- The region (a custom area) is the sum of its parts; its medians are estimated.
 
 Each value carries a method:
   published   ABS's own figure (counts, and medians for ABS areas)
   derived     a share or ratio calculated from ABS counts for an ABS area
   aggregated  a count, share or ratio for a custom area, from summed ABS counts
-  estimated   a median for a custom area, interpolated from binned counts (or a ratio of sums)
+  estimated   a median ABS doesn't publish for the area, interpolated from binned counts (or a ratio of sums); or
+              a TableBuilder value built partly from units shared between areas, or from a split income band
 
 Writes data/indicators.parquet and data/breakdowns.parquet."""
 
@@ -22,7 +23,7 @@ import pandas as pd
 from . import areas, census, config, medians, spec, tablebuilder
 from .paths import DATA
 
-CUSTOM_TYPES = ("region", "subregion")
+CUSTOM_TYPES = ("region",)
 
 
 def with_custom(frame: pd.DataFrame, area_df: pd.DataFrame) -> pd.DataFrame:
@@ -66,18 +67,59 @@ def evaluate(ind: dict, frame: pd.DataFrame, pack: str, year: int, custom: pd.In
             value = value * 100
         method = np.where(is_custom, "aggregated", "derived")
     elif kind == "median":
-        value = spec.total(frame, s["num"], y).where(~is_custom)
-        method = np.where(is_custom, "estimated", "published")
         est = ind.get("estimate") or {}
-        if pack == "GCP" and is_custom.any():
-            sub = frame.loc[is_custom]
-            if "ratio" in est:
-                value.loc[is_custom] = _div(spec.total(sub, est["ratio"]["num"]), spec.total(sub, est["ratio"]["den"]))
-            elif "bins_gcp" in est:
-                value.loc[is_custom] = estimate_from_bins(sub, census.bins(est["bins_gcp"]))
+        if pack == "TB":                    # TableBuilder has no medians: every value is interpolated
+            method = np.full(len(frame), "estimated", dtype=object)
+            if "ratio_tb" in est:
+                value = _div(spec.total(frame, est["ratio_tb"]["num"]), spec.total(frame, est["ratio_tb"]["den"]))
+            else:
+                cols, bounds = tablebuilder.bin_columns(frame, est["bins_tb"])
+                if not cols:
+                    raise KeyError(f"no {est['bins_tb']} bins")
+                value = frame[cols].apply(lambda row: medians.interpolate(row.to_numpy(), bounds), axis=1)
+            if est.get("floor"):            # ABS gives median age in whole years, rounded down
+                value = np.floor(value)
+        else:
+            value = spec.total(frame, s["num"], y).where(~is_custom)
+            method = np.where(is_custom, "estimated", "published")
+            if pack == "GCP" and is_custom.any():
+                sub = frame.loc[is_custom]
+                if "ratio" in est:
+                    value.loc[is_custom] = _div(spec.total(sub, est["ratio"]["num"]), spec.total(sub, est["ratio"]["den"]))
+                elif "bins_gcp" in est:
+                    value.loc[is_custom] = estimate_from_bins(sub, census.bins(est["bins_gcp"]))
     else:
         raise ValueError(f"{ind['id']}: type {kind} isn't computed from the Census")
     return pd.DataFrame({"value": value.astype(float), "method": method}, index=frame.index)
+
+
+def _tb_spec_kinds(ind_or_cat) -> set[str]:
+    """Which TableBuilder datasets (P, D, F, W) a tb spec reads."""
+    out = set()
+    def walk(x):
+        if isinstance(x, dict):
+            for v in x.values():
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+        elif isinstance(x, str):
+            out.add(x.lstrip("-")[0])
+    walk(ind_or_cat)
+    return out
+
+
+def _mark_estimates(v: pd.DataFrame, shared: pd.DataFrame, kinds: set[str], year: int, estimated_years) -> pd.DataFrame:
+    """A TableBuilder value is an estimate where its area leans on shared units for more than 1% of a dataset it
+    reads (tablebuilder.SHARED), or where the config says the year's bands are split (tb_estimated)."""
+    if year in (estimated_years or []):
+        v["method"] = "estimated"
+        return v
+    cols = [f"shared:{k}" for k in kinds if f"shared:{k}" in shared]
+    if cols:
+        lean = shared.reindex(v.index)[cols].max(axis=1).fillna(0) > tablebuilder.SHARED
+        v.loc[lean.to_numpy(), "method"] = "estimated"
+    return v
 
 
 def estimate_from_bins(frame: pd.DataFrame, bins: list[list]) -> pd.Series:
@@ -106,18 +148,44 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame]:
     frames = census.load()
     gcp = with_custom(frames["GCP"], area_df)
     tsp = with_custom(frames["TSP"], area_df)
-    tb = {y: with_custom(f, area_df) for y, f in tablebuilder.load().items()}
-    tb = {y: f.drop(index=[i for i in tablebuilder.hidden(y) if i in f.index]) for y, f in tb.items()}
+    tb, shared = {}, {}
+    for y, f in tablebuilder.load().items():
+        sc = [c for c in f.columns if c.startswith("shared:")]
+        shared[y] = f[sc]                   # custom areas' sums aren't affected by sharing within them: none
+        f = with_custom(f.drop(columns=sc), area_df)
+        tb[y] = f.drop(index=[i for i in tablebuilder.hidden(y) if i in f.index])
+
+    def tb_run(ind_or_cat, year, fn):
+        """fn(frame) on TableBuilder's frame for the year; None if the tables it needs aren't there yet."""
+        try:
+            return fn(tb[year])
+        except KeyError as e:
+            print(f"  ({ind_or_cat.get('id') or ind_or_cat.get('label')} {year}: no TableBuilder figures yet: {e})")
+            return None
 
     out = []
     for ind in cfg["indicators"]:
         if ind["type"] in ("external", "survey"):
             continue
-        runs = [("GCP", gcp, 2021)] + [("TSP", tsp, y) for y in _years(ind.get("tsp"))]
-        if not ind.get("tsp") and ind.get("tb"):
-            runs += [("TB", tb[y], y) for y in sorted(tb) if _has(ind["tb"], y)]
-        for pack, frame, year in runs:
-            v = evaluate(ind, frame, pack, year, custom)
+        has_tb = bool(ind.get("tb") or {"bins_tb", "ratio_tb"} & set(ind.get("estimate") or {}))
+        kinds = _tb_spec_kinds(ind.get("tb")) | {(ind.get("estimate") or {}).get("bins_tb", " ")[0]} - {" "}
+        if "ratio_tb" in (ind.get("estimate") or {}):
+            kinds |= _tb_spec_kinds(ind["estimate"]["ratio_tb"])
+        runs = [(evaluate(ind, gcp, "GCP", 2021, custom), 2021)]
+        for y in sorted(tb) if (ind.get("tsp") or has_tb) else []:
+            have = None
+            if ind.get("tsp"):
+                have = evaluate(ind, tsp, "TSP", y, custom)
+                have = have[have["value"].notna()]
+                runs.append((have, y))
+            if has_tb and (not ind.get("tb") or _has(ind["tb"], y)):
+                v = tb_run(ind, y, lambda f: evaluate(ind, f, "TB", y, custom))
+                if v is not None:
+                    if have is not None:            # the Time Series Profile wins where it has a value
+                        v = v[~v.index.isin(have.index)]
+                    runs.append((_mark_estimates(v, shared[y], kinds, y, ind.get("tb_estimated")), y))
+        for v, year in runs:
+            v = v.copy()
             v["area_id"], v["indicator"], v["year"] = v.index, ind["id"], year
             out.append(v.reset_index(drop=True))
     ind_df = pd.concat(out, ignore_index=True)
@@ -128,13 +196,27 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame]:
         if bd.get("source"):                # built by its own module (qhts)
             continue
         has_tsp = all(c.get("tsp") for c in bd["categories"])
-        runs = [("GCP", gcp, None, 2021)] + ([("TSP", tsp, y, y) for y in (2011, 2016)] if has_tsp else [])
-        if not has_tsp:
-            runs += [("TB", tb[y], y, y) for y in sorted(tb) if all(_has(c.get("tb"), y) for c in bd["categories"])]
-        for pack, frame, y, year in runs:
-            for cat in bd["categories"]:
-                val = spec.total(frame, cat[pack.lower()], y)
-                out.append(pd.DataFrame({"area_id": frame.index, "breakdown": bd["id"], "category": cat["label"],
+        has_tb = all(c.get("tb") for c in bd["categories"])
+        cats = [(c, gcp, "gcp", None) for c in bd["categories"]]
+        rows = [(2021, gcp, "gcp", None, None)]
+        for y in sorted(tb):
+            if has_tsp:
+                rows.append((y, tsp, "tsp", y, None))
+            if has_tb and all(_has(c["tb"], y) for c in bd["categories"]):
+                rows.append((y, tb[y], "tb", y, tsp.index if has_tsp else None))
+        for year, frame, key, y, skip in rows:
+            vals = {}
+            try:
+                for cat in bd["categories"]:
+                    vals[cat["label"]] = spec.total(frame, cat[key], y)
+            except KeyError as e:
+                print(f"  ({bd['id']} {year}: no TableBuilder figures yet: {e})")
+                continue
+            for label, val in vals.items():
+                if skip is not None:                # Time Series Profile areas keep its figures
+                    tsp_ok = spec.total(tsp, next(c for c in bd["categories"] if c["label"] == label)["tsp"], y).dropna()
+                    val = val[~val.index.isin(tsp_ok.index)]
+                out.append(pd.DataFrame({"area_id": val.index, "breakdown": bd["id"], "category": label,
                                          "year": year, "value": val.to_numpy()}))
     bd_df = pd.concat(out, ignore_index=True)
     bd_df = bd_df[bd_df["value"].notna()]
